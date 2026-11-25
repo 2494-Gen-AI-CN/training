@@ -1,0 +1,138 @@
+{
+  "day": "w08d2",
+  "page": "docs/weeks/week-08/day-2-vector-databases-chroma-and-pinecone.html",
+  "assessed": "2026-11-25",
+  "verdict": "partial",
+  "summary": "The day lends itself to four small pure-Python tasks on the arithmetic and bookkeeping under every vector store (cosine similarity, top-k nearest first, a SQLite lookup with placeholders, reading a Chroma result as distances), and not to its Chroma, Pinecone and key-handling steps, whose libraries and console do not run in the page and whose judgements the Check yourself step already asks.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Vectors: a list of numbers that places a thing",
+      "suitable": true,
+      "reason": "Cosine similarity is a return value a check can see, and the step's formula (dot product over the product of lengths) is pure arithmetic with math.sqrt, sum and zip. Check yourself asks for one pair worked by hand; the task asks for the function and tests it on pairs that catch the bare dot product and a missing square root.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Vector similarity search: text in, nearest texts out",
+      "suitable": true,
+      "reason": "Scoring stored vectors against a query and keeping the top k, highest first, is a returned list a check can see, written with sum, zip and sorted on hand-made unit vectors. The page names the ascending-order mistake (argsort without the minus) and the missing threshold, and Check yourself only asks for the walk-through in words.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "Storing and retrieving vectors in SQLite",
+      "suitable": true,
+      "reason": "sqlite3 in memory is part of the runtime, and a lookup that narrows rows with WHERE through a ? placeholder returns rows a check can read, including a crafted value the page's f-string warning names. The float32 BLOB round trip needs NumPy, so the task keeps to the placeholder and WHERE half, which Check yourself does not ask for.",
+      "task": "t3"
+    },
+    {
+      "step": 3,
+      "title": "Vector databases: what they add and where they are used",
+      "suitable": false,
+      "reason": "left out: weaker than the tasks kept. The step teaches what an index and metadata add and lists use cases; a choice on metadata filters against a score cut-off is possible, but Check yourself already asks what approximate costs, and filter operators are Wednesday's.",
+      "task": null
+    },
+    {
+      "step": 4,
+      "title": "Chroma DB setup: install, clients and where the data lives",
+      "suitable": false,
+      "reason": "The step teaches a pip install and three client constructors, and Chroma does not run in the page. The one judgement it teaches, which client to pick, is exactly Check yourself's fifth question.",
+      "task": null
+    },
+    {
+      "step": 5,
+      "title": "A local vector database with Chroma",
+      "suitable": true,
+      "reason": "Chroma itself does not run in the page, but its query result is a plain dictionary of nested lists, so reading it into (id, similarity) pairs nearest first is a return value a check can see. The page names both mistakes it catches (reading the outer list, and treating a distance as a score sorted high to low), and Check yourself only asks what one distance means.",
+      "task": "t4"
+    },
+    {
+      "step": 6,
+      "title": "Pinecone: a managed vector database",
+      "suitable": false,
+      "reason": "The step teaches Pinecone's object nesting, plan limits and the pod against serverless comparison, which is concept and vocabulary; the comparison is Check yourself's seventh question. A read and write unit calculator is possible but rests on rounding the page does not pin down.",
+      "task": null
+    },
+    {
+      "step": 7,
+      "title": "Pinecone setup: keys, permissions and an index",
+      "suitable": false,
+      "reason": "left out: weaker than the tasks kept. The step teaches console work and keeping a key in Colab Secrets, none of which runs in the page, and Check yourself's eighth question already asks the leaked-key judgement.",
+      "task": null
+    },
+    {
+      "step": 8,
+      "title": "CRUD with vector data in Pinecone",
+      "suitable": false,
+      "reason": "The Pinecone client does not run in the page, and its named mistakes (NumPy in values, a positional call, a missing include_metadata) need the real client to show. The eventual-consistency judgement is Check yourself's ninth question, and what upsert does beyond adding is Wednesday's.",
+      "task": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "Cosine similarity",
+      "step": 0,
+      "idea": "The reader writes cosine(a, b) for two equal-length lists of numbers with math.sqrt, sum and zip: the dot product divided by the product of the two lengths. cosine([9, 1], [8, 2]) returns about 0.99 and cosine([3, 4], [4, -3]) returns 0.0.",
+      "checks": [
+        "cosine([3, 4], [6, 8]) is 1.0; returning the bare dot product gives 50, because the dot product equals the cosine only for vectors of length 1.",
+        "cosine([9, 1], [1, 9]) rounds to 0.22; dividing by the sum of the lengths, or by the sums of squares without the square root, gives another number.",
+        "cosine([3, 4], [-3, -4]) is -1.0; wrapping the result in abs() turns opposite directions into a perfect match."
+      ],
+      "approved": true,
+      "q": "Write <code>cosine(a, b)</code> for two lists of numbers of the same length. It returns their cosine similarity: the dot product divided by the product of the two lengths. The dot product multiplies the numbers in matching positions and adds the results, and a length is the square root of the sum of the squared numbers. NumPy does not run in this page, so use <code>zip</code>, <code>sum</code> and <code>math.sqrt</code>, which returns the square root of a number once <code>import math</code> has run. <code>cosine([3, 4], [6, 8])</code> returns <code>1.0</code>, <code>round(cosine([9, 1], [1, 9]), 2)</code> is <code>0.22</code>, and two vectors pointing in opposite directions, such as <code>[3, 4]</code> and <code>[-3, -4]</code>, give <code>-1.0</code>.",
+      "starter": "import math\n\ndef cosine(a, b):\n    ...",
+      "tests": "assert cosine([3, 4], [6, 8]) == 1.0, \"a vector and its double score 1.0, because cosine ignores length\"\nassert round(cosine([9, 1], [1, 9]), 2) == 0.22, \"divides by the product of the two lengths, each one a square root\"\nassert cosine([3, 4], [-3, -4]) == -1.0, \"opposite directions score -1.0, not 1.0\""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Similarity search",
+      "step": 1,
+      "idea": "The reader writes top_k(query, stored, k), where query is a list of numbers of length 1 and stored is a dict from article id to a vector of length 1; it scores each stored vector by its dot product with the query and returns the k ids with the highest scores, highest first. With three short help-centre vectors and k=2 it returns, for example, [\"kb-001\", \"kb-004\"].",
+      "checks": [
+        "The ids come back highest score first; sorting without reverse=True returns the worst matches, the page's argsort-without-the-minus mistake.",
+        "Exactly k ids come back even when every score is low; a cut-off such as score > 0.8 returns an empty list, and the page says search has no threshold built in.",
+        "The ids are ranked by the dot product with the query; ranking by a single number of each vector, or by how long each vector is, puts the wrong article first."
+      ],
+      "approved": true,
+      "q": "Write <code>top_k(query, stored, k)</code>. <code>query</code> is a vector of length 1, given as a list of numbers, and <code>stored</code> is a dictionary from article id to a vector of length 1. Score each stored vector by its dot product with the query, which for vectors of length 1 is their cosine similarity, and return a list of the <code>k</code> ids with the highest scores, highest first. Always return <code>k</code> ids, however low the scores are, since search has no cut-off. With <code>stored = {\"kb-015\": [1.0, 0.0], \"kb-004\": [0.8, 0.6], \"kb-001\": [0.6, 0.8]}</code>, <code>top_k([0.6, 0.8], stored, 2)</code> returns <code>[\"kb-001\", \"kb-004\"]</code>.",
+      "starter": "def top_k(query, stored, k):\n    ...",
+      "tests": "stored = {\"kb-015\": [1.0, 0.0], \"kb-004\": [0.8, 0.6], \"kb-001\": [0.6, 0.8]}\nassert top_k([0.6, 0.8], stored, 2) == [\"kb-001\", \"kb-004\"], \"returns the best match first, then the next best\"\nassert top_k([-1.0, 0.0], stored, 2) == [\"kb-001\", \"kb-004\"], \"returns k ids even when every score is low\"\nassert top_k([0.0, 1.0], stored, 1) == [\"kb-001\"], \"ranks the articles by their dot product with the query\""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "SQLite lookup",
+      "step": 2,
+      "idea": "The reader writes ids_in_category(con, category), which runs SELECT id FROM articles WHERE category = ? with the category passed as a parameter, and returns the ids as a sorted list of strings. On a small in-memory articles table built by the check, ids_in_category(con, \"billing\") returns [\"kb-008\", \"kb-009\"].",
+      "checks": [
+        "Only the rows of the asked category come back; leaving out the WHERE clause returns every article.",
+        "A crafted value such as \"x' OR '1'='1\" returns an empty list; pasting the value into the SQL with an f-string returns every row, the injection the page warns about.",
+        "The result is a list of id strings; returning fetchall() as it comes gives one-item tuples such as ('kb-008',), the shape the page shows for COUNT(*)."
+      ],
+      "approved": true,
+      "q": "Write <code>ids_in_category(con, category)</code>. <code>con</code> is an open <code>sqlite3</code> connection to a database with a table <code>articles</code> that has an <code>id</code> and a <code>category</code> column. Run <code>SELECT id FROM articles WHERE category = ?</code> with the category passed as a parameter, the one-item tuple <code>(category,)</code>, so it never becomes part of the SQL text. Return the ids as a sorted list of strings. On the check's table, <code>ids_in_category(con, \"billing\")</code> returns <code>[\"kb-008\", \"kb-009\"]</code>, and a crafted value such as <code>\"x' OR '1'='1\"</code> returns <code>[]</code>.",
+      "starter": "def ids_in_category(con, category):\n    ...",
+      "tests": "import sqlite3\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE articles (id TEXT PRIMARY KEY, title TEXT, category TEXT)\")\ncon.executemany(\"INSERT INTO articles VALUES (?, ?, ?)\", [(\"kb-009\", \"Two entries for one purchase\", \"billing\"), (\"kb-001\", \"Resetting a forgotten password\", \"account\"), (\"kb-008\", \"Ending a plan\", \"billing\"), (\"kb-015\", \"Tracking an order that has not arrived\", \"shipping\")])\nassert ids_in_category(con, \"billing\") == [\"kb-008\", \"kb-009\"], \"returns the ids of the asked category and no others, sorted\"\nassert ids_in_category(con, \"x' OR '1'='1\") == [], \"a crafted value matches no row instead of rewriting the query\"\nassert ids_in_category(con, \"shipping\") == [\"kb-015\"], \"the ids come back as plain strings, not one-item tuples\""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Chroma query results",
+      "step": 5,
+      "idea": "The reader writes as_similarities(result), where result is a Chroma-shaped query answer such as {\"ids\": [[\"kb-001\", \"kb-004\"]], \"distances\": [[0.54, 0.67]]}; it returns a list of (id, similarity) pairs with similarity = round(1 - distance, 2), nearest first. That example returns [(\"kb-001\", 0.46), (\"kb-004\", 0.33)].",
+      "checks": [
+        "The pairs come from the first and only inner list; zipping result[\"ids\"] and result[\"distances\"] themselves pairs whole lists, the reason the page's helper reads [0].",
+        "Each similarity is 1 minus the distance, so 0.54 becomes 0.46; reporting the distance as the score says the worst article is the best.",
+        "The pair with the smallest distance comes first; sorting the distances from high to low, as if they were scores, puts the worst match first."
+      ],
+      "approved": true,
+      "q": "Chroma's <code>query</code> answers with a dictionary that holds one inner list per query. Write <code>as_similarities(result)</code> for the answer to one query, such as <code>{\"ids\": [[\"kb-001\", \"kb-004\"]], \"distances\": [[0.54, 0.67]]}</code>. Return a list of <code>(id, similarity)</code> pairs, where the similarity is <code>round(1 - distance, 2)</code>, with the smallest distance first even when the lists arrive in another order. That example returns <code>[(\"kb-001\", 0.46), (\"kb-004\", 0.33)]</code>.",
+      "starter": "def as_similarities(result):\n    ...",
+      "tests": "assert as_similarities({\"ids\": [[\"kb-001\"]], \"distances\": [[0.54]]}) == [(\"kb-001\", 0.46)], \"reads the ids and distances from the first and only inner list\"\nassert as_similarities({\"ids\": [[\"kb-001\", \"kb-004\"]], \"distances\": [[0.54, 0.67]]}) == [(\"kb-001\", 0.46), (\"kb-004\", 0.33)], \"each similarity is 1 minus the distance, rounded to 2 places\"\nassert as_similarities({\"ids\": [[\"kb-005\", \"kb-001\", \"kb-004\"]], \"distances\": [[0.68, 0.54, 0.67]]}) == [(\"kb-001\", 0.46), (\"kb-004\", 0.33), (\"kb-005\", 0.32)], \"the smallest distance, the nearest article, comes first\""
+    }
+  ]
+}

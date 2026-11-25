@@ -909,6 +909,39 @@ mean 0.50, standard deviation 0.11</pre>
         </div>
       </section>
 
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task" data-id="t1" data-title="Frequency encoding" data-q="Write &lt;code&gt;frequency_encode(train_values, values)&lt;/code&gt;. It learns each value&#x27;s share of &lt;code&gt;train_values&lt;/code&gt;, the number of rows holding that value divided by the number of rows, and returns a list of floats, one for each item of &lt;code&gt;values&lt;/code&gt; in order. The shares come from &lt;code&gt;train_values&lt;/code&gt; alone, as an encoder learns from the training rows only, and a value &lt;code&gt;train_values&lt;/code&gt; never held becomes &lt;code&gt;0.0&lt;/code&gt;. With &lt;code&gt;train_values = [&quot;new car&quot;, &quot;new car&quot;, &quot;radio/tv&quot;, &quot;business&quot;]&lt;/code&gt; and &lt;code&gt;values = [&quot;new car&quot;, &quot;drone&quot;]&lt;/code&gt; it returns &lt;code&gt;[0.5, 0.0]&lt;/code&gt;.">
+<pre class="task-starter"><code>def frequency_encode(train_values, values):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert frequency_encode(["new car", "new car", "radio/tv", "business"], ["new car", "radio/tv"]) == [0.5, 0.25], "each value becomes its share of the training rows, not its count"
+assert frequency_encode(["new car", "business"], ["drone"]) == [0.0], "a value the training rows never held comes back as 0.0"
+assert frequency_encode(["new car", "new car", "radio/tv", "business"], ["new car", "drone", "drone", "drone"]) == [0.5, 0.0, 0.0, 0.0], "the shares are learned from train_values alone"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t2" data-title="Missing values" data-q="Write &lt;code&gt;fill_and_flag(train_amounts, amounts)&lt;/code&gt;, where &lt;code&gt;None&lt;/code&gt; marks a blank. It takes the median of the known amounts in &lt;code&gt;train_amounts&lt;/code&gt;, skipping their blanks, and returns two lists: &lt;code&gt;amounts&lt;/code&gt; with every &lt;code&gt;None&lt;/code&gt; replaced by that median and every known amount as it was, and a list holding &lt;code&gt;1&lt;/code&gt; for each cell it filled and &lt;code&gt;0&lt;/code&gt; for the rest. After &lt;code&gt;import statistics&lt;/code&gt;, &lt;code&gt;statistics.median(numbers)&lt;/code&gt; gives the median of a list of numbers. With &lt;code&gt;train_amounts = [1000, None, 3000, 9000]&lt;/code&gt; and &lt;code&gt;amounts = [None, 2500]&lt;/code&gt; it returns &lt;code&gt;([3000, 2500], [1, 0])&lt;/code&gt;.">
+<pre class="task-starter"><code>def fill_and_flag(train_amounts, amounts):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert fill_and_flag([1000, None, 3000, 9000], [None])[0] == [3000], "a blank is filled with the median of the known training amounts, which the large 9000 does not pull"
+assert fill_and_flag([1000, None, 3000, 9000], [None, 2500, 2500])[0] == [3000, 2500, 2500], "the median comes from the known training amounts alone, and known amounts stay as they were"
+assert fill_and_flag([1000, None, 3000, 9000], [None, 2500, None])[1] == [1, 0, 1], "the flags hold 1 for each filled cell and 0 for each known one"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t3" data-title="Precision, recall and F1" data-q="Write &lt;code&gt;defaulter_scores(tn, fp, fn, tp)&lt;/code&gt;, which takes the four counts of a confusion matrix in the order &lt;code&gt;.ravel()&lt;/code&gt; gives them and returns &lt;code&gt;(precision, recall, f1)&lt;/code&gt; for the defaulters. F1 is the harmonic mean of precision and recall. When the model predicts no defaulter at all, &lt;code&gt;tp&lt;/code&gt; and &lt;code&gt;fp&lt;/code&gt; are both 0, and precision and F1 come back as &lt;code&gt;0.0&lt;/code&gt;, as &lt;code&gt;classification_report&lt;/code&gt; reports them. With the page&#x27;s counts, &lt;code&gt;defaulter_scores(111, 29, 36, 24)&lt;/code&gt; returns about &lt;code&gt;(0.45, 0.40, 0.42)&lt;/code&gt;.">
+<pre class="task-starter"><code>def defaulter_scores(tn, fp, fn, tp):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert [round(s, 2) for s in defaulter_scores(111, 29, 36, 24)[:2]] == [0.45, 0.4], "precision divides by the predicted defaulters, recall by the real ones"
+assert round(defaulter_scores(0, 0, 9, 1)[2], 2) == 0.18, "F1 is the harmonic mean, close to the weaker of precision 1.0 and recall 0.1"
+assert tuple(defaulter_scores(140, 0, 60, 0)) == (0.0, 0.0, 0.0), "a model that predicts no defaulter gets precision and F1 of 0.0"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t4" data-title="Choosing the threshold" data-q="Write &lt;code&gt;best_threshold(labels, probas, thresholds)&lt;/code&gt;. &lt;code&gt;labels&lt;/code&gt; holds 1 for a defaulter and 0 for a good applicant, and &lt;code&gt;probas&lt;/code&gt; holds each applicant&#x27;s probability of default, in the same order. At a threshold &lt;code&gt;t&lt;/code&gt; an applicant is refused when its probability is at least &lt;code&gt;t&lt;/code&gt; and approved otherwise; a defaulter approved costs 5 and a good applicant refused costs 1. Try every threshold in &lt;code&gt;thresholds&lt;/code&gt; and return the &lt;code&gt;(threshold, cost)&lt;/code&gt; pair with the lowest total cost. With &lt;code&gt;labels = [1, 0, 0, 0, 1, 0]&lt;/code&gt;, &lt;code&gt;probas = [0.4, 0.1, 0.2, 0.15, 0.3, 0.35]&lt;/code&gt; and &lt;code&gt;thresholds = [0.1, 0.3, 0.5]&lt;/code&gt; it returns &lt;code&gt;(0.3, 1)&lt;/code&gt;.">
+<pre class="task-starter"><code>def best_threshold(labels, probas, thresholds):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert tuple(best_threshold([1, 0, 0], [0.2, 0.6, 0.7], [0.5])) == (0.5, 7), "a defaulter approved costs 5 and a good applicant refused costs 1"
+assert tuple(best_threshold([1, 0], [0.3, 0.1], [0.3])) == (0.3, 0), "an applicant whose probability equals the threshold is refused"
+assert tuple(best_threshold([1, 0, 0, 0, 1, 0], [0.4, 0.1, 0.2, 0.15, 0.3, 0.35], [0.5, 0.3, 0.1])) == (0.3, 1), "the pair is the threshold with the lowest total cost, and that cost"</code></pre>
+        </div>
+      </section>
+
       <section class="step" data-diagram="0" data-step="8">
         <div class="tag">Check yourself</div>
         <h2>Check yourself</h2>

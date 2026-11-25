@@ -973,6 +973,44 @@ if pc.has_index("posts-thursday"):
         </div>
       </section>
 
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task" data-id="t2" data-title="Preprocessing" data-q="Write &lt;code&gt;prepare(texts, min_chars=100)&lt;/code&gt;, which takes a list of post texts and returns a new list of the cleaned texts worth keeping, in their original order. Clean each text the way &lt;code&gt;clean_text&lt;/code&gt; does: every run of whitespace becomes one space and both ends are trimmed. Then drop a text whose cleaned length is under &lt;code&gt;min_chars&lt;/code&gt;, and drop one whose cleaned text is identical to a text already kept. &lt;code&gt;prepare([&quot;Thanks!&quot;, &quot;My  car\n\nwill not start&quot;, &quot;My car will not start&quot;], min_chars=10)&lt;/code&gt; returns &lt;code&gt;[&quot;My car will not start&quot;]&lt;/code&gt;.">
+<pre class="task-starter"><code>def prepare(texts, min_chars=100):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>post = "My car will not start on cold mornings. The battery is new and the starter motor was checked last week."
+other = "Apollo 13 lost an oxygen tank on the way to the Moon, and the crew used the lunar module as a lifeboat to get home."
+assert prepare(["Me too" + " \n" * 60]) == [], "a post is judged by its cleaned length, so padding does not keep a short post"
+assert prepare([post, other, post.replace(" ", "\n  ")]) == [post, other], "posts that differ only in whitespace come back once, in their original order"
+assert prepare(["\t" + post.replace(". ", ".\n\n") + "  \n"]) == [post], "a kept post has single spaces only and nothing at either end"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t3" data-title="NER helper" data-q="The starter holds the page&#x27;s &lt;code&gt;KEEP&lt;/code&gt; dict and, as &lt;code&gt;honda_post&lt;/code&gt;, the entities spaCy found in one post as a list of &lt;code&gt;(text, label)&lt;/code&gt; pairs. Write &lt;code&gt;group_entities(pairs)&lt;/code&gt;, which returns a dict with the keys &lt;code&gt;&quot;orgs&quot;&lt;/code&gt;, &lt;code&gt;&quot;people&quot;&lt;/code&gt; and &lt;code&gt;&quot;places&quot;&lt;/code&gt;, each holding a list of names. &lt;code&gt;KEEP&lt;/code&gt; decides which list a label goes to, and a label it does not hold is skipped. All three keys are there even when a list is empty, each name is listed once in the order first seen, and each list stops at 10 names. &lt;code&gt;group_entities(honda_post)&lt;/code&gt; returns &lt;code&gt;{&quot;orgs&quot;: [&quot;Honda&quot;], &quot;people&quot;: [], &quot;places&quot;: [&quot;Ottawa&quot;]}&lt;/code&gt;.">
+<pre class="task-starter"><code>KEEP = {"ORG": "orgs", "PERSON": "people", "GPE": "places", "LOC": "places"}
+
+# What spaCy found in "My Honda Civic broke down in Ottawa, so I called Bob at CAA."
+honda_post = [("Honda", "ORG"), ("Civic", "PRODUCT"), ("Ottawa", "GPE")]
+
+def group_entities(pairs):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert group_entities(honda_post) == {"orgs": ["Honda"], "people": [], "places": ["Ottawa"]}, "a post with no person still has all three keys, with people as an empty list"
+assert group_entities([("NASA", "ORG"), ("JPL", "ORG")] + [("NASA", "ORG")] * 11)["orgs"] == ["NASA", "JPL"], "a name seen twelve times is listed once, in the order first seen"
+assert group_entities([(f"Org {n}", "ORG") for n in range(15)])["orgs"] == [f"Org {n}" for n in range(10)], "fifteen different organisations stop at the first 10"
+assert group_entities([("Houston", "GPE"), ("Mars", "LOC"), ("Saturn V", "PRODUCT")]) == {"orgs": [], "people": [], "places": ["Houston", "Mars"]}, "a GPE and a LOC both go to places, and a PRODUCT is skipped"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t4" data-title="Metadata" data-q="Write &lt;code&gt;matches(meta, topic=None, org=None)&lt;/code&gt;, the test a filtered search applies to one stored metadata dict such as the starter&#x27;s &lt;code&gt;space_post&lt;/code&gt;. It returns &lt;code&gt;True&lt;/code&gt; when the post passes both filters and &lt;code&gt;False&lt;/code&gt; otherwise. A filter left at &lt;code&gt;None&lt;/code&gt; passes every post. The topic filter passes when it equals the post&#x27;s &lt;code&gt;&quot;topic&quot;&lt;/code&gt;, and the org filter passes when the post&#x27;s &lt;code&gt;&quot;orgs&quot;&lt;/code&gt; list holds that name. &lt;code&gt;make_metadata&lt;/code&gt; leaves out an empty list, so a post with no &lt;code&gt;&quot;orgs&quot;&lt;/code&gt; key does not match an org filter: &lt;code&gt;matches&lt;/code&gt; returns &lt;code&gt;False&lt;/code&gt; for it without an error. &lt;code&gt;matches(space_post, topic=&quot;sci.space&quot;, org=&quot;NASA&quot;)&lt;/code&gt; returns &lt;code&gt;True&lt;/code&gt;.">
+<pre class="task-starter"><code>space_post = {"topic": "sci.space", "orgs": ["NASA", "JPL"], "chars": 612}
+
+def matches(meta, topic=None, org=None):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>autos_nasa = {"topic": "rec.autos", "orgs": ["NASA"]}
+assert matches({"topic": "rec.autos", "people": ["Bob"]}, org="NASA") == False, "a post with no orgs key does not match an org filter, and raises no error"
+assert matches(space_post, org="JPL") == True, "an org filter matches any name in the post's orgs list"
+assert [matches(space_post, topic="sci.space", org="NASA"), matches(autos_nasa, topic="sci.space", org="NASA")] == [True, False], "with both filters set, a post has to pass both"
+assert matches({"topic": "comp.graphics", "chars": 140}) == True, "with no filters, every post matches"</code></pre>
+        </div>
+      </section>
+
       <section class="step" data-diagram="0" data-step="9">
         <div class="tag">Check yourself</div>
         <h2>Check yourself</h2>

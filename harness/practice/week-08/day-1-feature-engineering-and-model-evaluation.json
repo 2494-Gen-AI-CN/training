@@ -1,0 +1,131 @@
+{
+  "day": "w08d1",
+  "page": "docs/weeks/week-08/day-1-feature-engineering-and-model-evaluation.html",
+  "assessed": "2026-11-25",
+  "verdict": "partial",
+  "summary": "The day lends itself to four small pure-Python tasks on lists and counts (frequency shares learned from training rows, a median fill with an indicator, the defaulter's precision, recall and F1 from confusion-matrix counts, and a cost-based threshold sweep); its pandas, scikit-learn and Keras calls, its feature rankings and its regularisation runs need packages the in-page Python does not have.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Feature engineering: new columns from old, and columns you may not use",
+      "suitable": false,
+      "reason": "left out: weaker than the tasks kept. A right-closed duration band in pure Python is checkable, but the page teaches it through pd.cut and the step's ix-predict already asks for the band of a 24-month loan; the protected-columns rule is a judgement the Check yourself step already asks.",
+      "task": null
+    },
+    {
+      "step": 1,
+      "title": "Encoding categorical data: one-hot, ordinal and frequency",
+      "suitable": true,
+      "reason": "Frequency encoding is a share per value learned from the training rows and a lookup with 0.0 for an unseen value, which a function over two lists returns and a check can read. The page names the mistakes that change the result: counts instead of shares, shares taken over rows other than the training ones, and an unseen value that breaks the lookup; Check yourself only asks why one-hot is wrong, not for the encoding itself.",
+      "task": "t1"
+    },
+    {
+      "step": 2,
+      "title": "Handling missing values and outliers",
+      "suitable": true,
+      "reason": "A median fill learned from the training rows plus a 0-or-1 indicator is a pair of lists a check can read, with None standing in for a blank. The page names the wrong ways (a mean pulled by extremes, a median taken from rows other than the training ones, no flag for the filled cell); Check yourself asks which fill to choose, not to compute one.",
+      "task": "t2"
+    },
+    {
+      "step": 3,
+      "title": "Feature selection techniques",
+      "suitable": false,
+      "reason": "Mutual information and permutation importance both need a fitted scikit-learn model or estimator, which the in-page Python cannot load, and a hand-rolled version would fake the step. What is left is the judgement of which rows to rank on, which Check yourself already asks.",
+      "task": null
+    },
+    {
+      "step": 4,
+      "title": "Model evaluation: choosing a metric with the people who own the decision",
+      "suitable": false,
+      "reason": "left out: weaker than the tasks kept. Balanced accuracy or the total cost from counts is checkable, but the cost arithmetic is practised in t4 and the 70% accuracy trap is a Check yourself item.",
+      "task": null
+    },
+    {
+      "step": 5,
+      "title": "Accuracy, precision, recall and F1 for the defaulters",
+      "suitable": true,
+      "reason": "Precision, recall and F1 for the defaulters from tn, fp, fn and tp are return values a check can read. The page names the mistakes that change them: an arithmetic mean in place of the harmonic one, precision and recall swapped, and the 0 / 0 precision of a model that never predicts bad; Check yourself asks which average to report, not to compute the scores.",
+      "task": "t3"
+    },
+    {
+      "step": 6,
+      "title": "Reading a confusion matrix as costs, and choosing the threshold",
+      "suitable": true,
+      "reason": "A sweep that turns probabilities into decisions at each threshold, prices each mistake at 5 and 1 and returns the lowest-cost pair is a pure-Python function over lists, the step's best_cost_threshold without NumPy. Swapped costs, a strict > in place of >= and returning the lowest threshold instead of the lowest cost each give a different pair; Check yourself asks for the cost rule's 0.17, not for a sweep.",
+      "task": "t4"
+    },
+    {
+      "step": 7,
+      "title": "Avoiding overfitting: regularisation and cross-validation",
+      "suitable": false,
+      "reason": "Regularisation runs need scikit-learn or Keras, which the in-page Python cannot load. The one pure-Python piece, the mean and spread of fold scores, and the direction of C are both what Check yourself already asks.",
+      "task": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "Frequency encoding",
+      "step": 1,
+      "idea": "The reader writes frequency_encode(train_values, values), which learns each value's share of train_values and returns a list of floats, one per item of values, with 0.0 for a value train_values never held. With train_values = [\"new car\", \"new car\", \"radio/tv\", \"business\"] and values = [\"new car\", \"drone\"] it returns [0.5, 0.0].",
+      "checks": [
+        "Each value becomes its share of the training rows, 0.5 for a value held by 2 of 4 rows; returning the count 2 fails, because frequency encoding uses shares.",
+        "A value missing from train_values comes back as 0.0; a plain dictionary lookup raises KeyError on it.",
+        "The shares come from train_values alone, so a value that appears only in values still gets 0.0 and the others keep their training share; counting over both lists learns from rows other than the training ones."
+      ],
+      "approved": true,
+      "q": "Write <code>frequency_encode(train_values, values)</code>. It learns each value's share of <code>train_values</code>, the number of rows holding that value divided by the number of rows, and returns a list of floats, one for each item of <code>values</code> in order. The shares come from <code>train_values</code> alone, as an encoder learns from the training rows only, and a value <code>train_values</code> never held becomes <code>0.0</code>. With <code>train_values = [\"new car\", \"new car\", \"radio/tv\", \"business\"]</code> and <code>values = [\"new car\", \"drone\"]</code> it returns <code>[0.5, 0.0]</code>.",
+      "starter": "def frequency_encode(train_values, values):\n    ...",
+      "tests": "assert frequency_encode([\"new car\", \"new car\", \"radio/tv\", \"business\"], [\"new car\", \"radio/tv\"]) == [0.5, 0.25], \"each value becomes its share of the training rows, not its count\"\nassert frequency_encode([\"new car\", \"business\"], [\"drone\"]) == [0.0], \"a value the training rows never held comes back as 0.0\"\nassert frequency_encode([\"new car\", \"new car\", \"radio/tv\", \"business\"], [\"new car\", \"drone\", \"drone\", \"drone\"]) == [0.5, 0.0, 0.0, 0.0], \"the shares are learned from train_values alone\""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Missing values",
+      "step": 2,
+      "idea": "The reader writes fill_and_flag(train_amounts, amounts), where None marks a blank. It takes the median of the known training amounts and returns two lists: amounts with every None replaced by that median, and a list of 1 for each cell it filled and 0 for the rest. With train_amounts = [1000, None, 3000, 9000] and amounts = [None, 2500] it returns ([3000, 2500], [1, 0]).",
+      "checks": [
+        "A blank is filled with the median of the known training amounts, 3000 here; the mean, about 4333, fails, because the mean is pulled by the extreme 9000.",
+        "The median comes from train_amounts alone and skips their blanks; taking it over amounts as well, or counting None, gives another fill value.",
+        "The indicator list holds 1 for each filled cell and 0 for each known one, and known amounts come back unchanged; returning the filled list with no flags loses the fact that a value was missing."
+      ],
+      "approved": true,
+      "q": "Write <code>fill_and_flag(train_amounts, amounts)</code>, where <code>None</code> marks a blank. It takes the median of the known amounts in <code>train_amounts</code>, skipping their blanks, and returns two lists: <code>amounts</code> with every <code>None</code> replaced by that median and every known amount as it was, and a list holding <code>1</code> for each cell it filled and <code>0</code> for the rest. After <code>import statistics</code>, <code>statistics.median(numbers)</code> gives the median of a list of numbers. With <code>train_amounts = [1000, None, 3000, 9000]</code> and <code>amounts = [None, 2500]</code> it returns <code>([3000, 2500], [1, 0])</code>.",
+      "starter": "def fill_and_flag(train_amounts, amounts):\n    ...",
+      "tests": "assert fill_and_flag([1000, None, 3000, 9000], [None])[0] == [3000], \"a blank is filled with the median of the known training amounts, which the large 9000 does not pull\"\nassert fill_and_flag([1000, None, 3000, 9000], [None, 2500, 2500])[0] == [3000, 2500, 2500], \"the median comes from the known training amounts alone, and known amounts stay as they were\"\nassert fill_and_flag([1000, None, 3000, 9000], [None, 2500, None])[1] == [1, 0, 1], \"the flags hold 1 for each filled cell and 0 for each known one\""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "Precision, recall and F1",
+      "step": 5,
+      "idea": "The reader writes defaulter_scores(tn, fp, fn, tp), which returns (precision, recall, f1) for the defaulters, with precision 0.0 when the model predicts no defaulter at all. With the page's counts (111, 29, 36, 24) it returns about (0.45, 0.40, 0.42).",
+      "checks": [
+        "Precision is tp / (tp + fp) and recall tp / (tp + fn), about 0.45 and 0.40 for the page's counts; swapping the two denominators gives them the other way round.",
+        "F1 is the harmonic mean, about 0.18 for precision 1.0 and recall 0.1; the plain average gives 0.55.",
+        "With no predicted defaulter (tp and fp both 0) precision and F1 come back as 0.0, as classification_report reports them; dividing 0 by 0 raises ZeroDivisionError."
+      ],
+      "approved": true,
+      "q": "Write <code>defaulter_scores(tn, fp, fn, tp)</code>, which takes the four counts of a confusion matrix in the order <code>.ravel()</code> gives them and returns <code>(precision, recall, f1)</code> for the defaulters. F1 is the harmonic mean of precision and recall. When the model predicts no defaulter at all, <code>tp</code> and <code>fp</code> are both 0, and precision and F1 come back as <code>0.0</code>, as <code>classification_report</code> reports them. With the page's counts, <code>defaulter_scores(111, 29, 36, 24)</code> returns about <code>(0.45, 0.40, 0.42)</code>.",
+      "starter": "def defaulter_scores(tn, fp, fn, tp):\n    ...",
+      "tests": "assert [round(s, 2) for s in defaulter_scores(111, 29, 36, 24)[:2]] == [0.45, 0.4], \"precision divides by the predicted defaulters, recall by the real ones\"\nassert round(defaulter_scores(0, 0, 9, 1)[2], 2) == 0.18, \"F1 is the harmonic mean, close to the weaker of precision 1.0 and recall 0.1\"\nassert tuple(defaulter_scores(140, 0, 60, 0)) == (0.0, 0.0, 0.0), \"a model that predicts no defaulter gets precision and F1 of 0.0\""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Choosing the threshold",
+      "step": 6,
+      "idea": "The reader writes best_threshold(labels, probas, thresholds): labels are 1 for a defaulter and 0 for a good applicant, an applicant is refused when its probability is at least the threshold, a defaulter approved costs 5 and a good applicant refused costs 1. It returns the (threshold, cost) pair with the lowest total cost. With labels [1, 0, 0, 0, 1, 0], probas [0.4, 0.1, 0.2, 0.15, 0.3, 0.35] and thresholds [0.1, 0.3, 0.5] it returns (0.3, 1).",
+      "checks": [
+        "A defaulter approved costs 5 and a good applicant refused costs 1; swapping the two costs picks another pair.",
+        "An applicant whose probability equals the threshold is refused; a strict > approves it and changes the cost.",
+        "The pair returned is the one with the lowest cost, not the lowest threshold or the first one tried, and its cost is the total at that threshold."
+      ],
+      "approved": true,
+      "q": "Write <code>best_threshold(labels, probas, thresholds)</code>. <code>labels</code> holds 1 for a defaulter and 0 for a good applicant, and <code>probas</code> holds each applicant's probability of default, in the same order. At a threshold <code>t</code> an applicant is refused when its probability is at least <code>t</code> and approved otherwise; a defaulter approved costs 5 and a good applicant refused costs 1. Try every threshold in <code>thresholds</code> and return the <code>(threshold, cost)</code> pair with the lowest total cost. With <code>labels = [1, 0, 0, 0, 1, 0]</code>, <code>probas = [0.4, 0.1, 0.2, 0.15, 0.3, 0.35]</code> and <code>thresholds = [0.1, 0.3, 0.5]</code> it returns <code>(0.3, 1)</code>.",
+      "starter": "def best_threshold(labels, probas, thresholds):\n    ...",
+      "tests": "assert tuple(best_threshold([1, 0, 0], [0.2, 0.6, 0.7], [0.5])) == (0.5, 7), \"a defaulter approved costs 5 and a good applicant refused costs 1\"\nassert tuple(best_threshold([1, 0], [0.3, 0.1], [0.3])) == (0.3, 0), \"an applicant whose probability equals the threshold is refused\"\nassert tuple(best_threshold([1, 0, 0, 0, 1, 0], [0.4, 0.1, 0.2, 0.15, 0.3, 0.35], [0.5, 0.3, 0.1])) == (0.3, 1), \"the pair is the threshold with the lowest total cost, and that cost\""
+    }
+  ]
+}

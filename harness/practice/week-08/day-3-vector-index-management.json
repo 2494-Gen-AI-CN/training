@@ -1,0 +1,125 @@
+{
+  "day": "w08d3",
+  "page": "docs/weeks/week-08/day-3-vector-index-management.html",
+  "assessed": "2026-11-25",
+  "verdict": "partial",
+  "summary": "The day lends itself to four small pure-Python tasks that rebuild its rules on plain lists and dictionaries (recall of an approximate index, upsert by stable id, a where-filter matcher, and ranking by Chroma's three distance spaces); its Pinecone lifecycle, collection lifecycle and namespace steps are library calls Pyodide cannot run, and their judgements are already asked by Check yourself.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Index management: finding near vectors without reading every row",
+      "suitable": true,
+      "reason": "Recall, the share of the exact top 10 the index returns, is arithmetic on two lists of ids per query, so a function's return value shows it with no NumPy or Chroma. Check yourself asks for one recall number from given counts; the task asks for the function that counts the shared ids, which that item does not.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Index management in Pinecone: lifecycle, performance and backups",
+      "suitable": false,
+      "reason": "The step is Pinecone SDK calls (create_index, describe_index, configure_index, the 403 refusal) and plan options, none of which run in standard-library Pyodide; its judgements (lifecycle, deletion protection, backups and rollback) are two Check yourself items already. Left out: weaker than the tasks kept.",
+      "task": null
+    },
+    {
+      "step": 2,
+      "title": "Collections: one model, one size, one lifecycle",
+      "suitable": false,
+      "reason": "The lifecycle is Chroma calls Pyodide cannot import, and the judgements it teaches (create_collection against get_or_create_collection, the refused 768-number add) are a Check yourself item word for word. Left out: weaker than the tasks kept.",
+      "task": null
+    },
+    {
+      "step": 3,
+      "title": "Upsert: insert what is new, replace what exists",
+      "suitable": true,
+      "reason": "Upsert's rule (insert a new id, replace an existing one, decide by the record's own id) shows up as the state of a plain dictionary keyed by id, and the page names the two wrong writes (add skips existing ids, row-number ids duplicate on a rerun). Check yourself asks what goes wrong in a nightly job; the task asks for the write itself.",
+      "task": "t2"
+    },
+    {
+      "step": 4,
+      "title": "Partitioning vectors: collections and namespaces",
+      "suitable": false,
+      "reason": "Namespaces and per-partition collections are Pinecone and Chroma calls, and the step's judgement (one namespace per tenant, offboarding by delete_namespace) is a Check yourself item; the partition-or-filter choice is taught on the next step's table. Left out: weaker than the tasks kept.",
+      "task": null
+    },
+    {
+      "step": 5,
+      "title": "Vector partitioning using metadata: filters",
+      "suitable": true,
+      "reason": "Whether a metadata dictionary passes a where filter is a boolean a function returns, and the page names the mistakes a check can catch: a bare value is shorthand for $eq, $and needs every part, and $gte refuses the text \"2025\". Check yourself asks the reader to write one filter dictionary; the task asks for the code that applies filters, which it does not.",
+      "task": "t3"
+    },
+    {
+      "step": 6,
+      "title": "Distance metrics: cosine, dot product and Euclidean",
+      "suitable": true,
+      "reason": "The three measures are a few lines with math.sqrt and sum, and the page's worked vectors [3, 4], [6, 8] and [4, 3] give a ranking a check can read: Euclidean and cosine pick different nearest vectors, l2 is squared, and every Chroma space is a distance where lower is closer. Check yourself asks why they agree on unit vectors; the task asks for the ranking on vectors that are not.",
+      "task": "t4"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "Recall",
+      "step": 0,
+      "idea": "The reader writes recall(exact, found): two lists with one inner list of ids per query, the exact top k and what the index returned, and returns the share of all true neighbours the index found. For exact [[\"1\", \"2\"], [\"3\", \"4\"]] and found [[\"2\", \"1\"], [\"3\", \"9\"]] it returns 0.75.",
+      "checks": [
+        "recall([[\"1\", \"2\"]], [[\"2\", \"1\"]]) is 1.0; comparing the two lists position by position gives 0.0, while the page counts the ids both lists share with exact & set(got).",
+        "Over two queries of 10 neighbours each with 9 and 7 found, recall is 16 / 20 = 0.8; dividing the hits by the number of queries instead of by queries times k, the page's 20 x 10 = 200, gives 8.0.",
+        "An id the index returned that is not in that query's exact list adds nothing; counting the length of found as hits reports 1.0 for an index that missed neighbours."
+      ],
+      "approved": true,
+      "q": "Write <code>recall(exact, found)</code>. Both arguments are lists with one inner list of ids per query, in the same order: <code>exact</code> holds each query's true top k from an exact search, and <code>found</code> holds what the index returned for that query. Return the share of all true neighbours the index found: for each query, count the ids its two lists share, wherever they sit in the list, add the counts up over every query, and divide by the number of true neighbours in <code>exact</code>. For <code>exact = [[\"1\", \"2\"], [\"3\", \"4\"]]</code> and <code>found = [[\"2\", \"1\"], [\"3\", \"9\"]]</code> it returns <code>0.75</code>: three of the four true neighbours came back.",
+      "starter": "def recall(exact, found):\n    ...",
+      "tests": "assert recall([[\"1\", \"2\"]], [[\"2\", \"1\"]]) == 1.0, \"counts an id the index found in any position of the list\"\nexact = [[str(i) for i in range(10)], [str(i) for i in range(10, 20)]]\nfound = [[str(i) for i in range(9)] + [\"x\"], [str(i) for i in range(10, 17)] + [\"x\", \"y\", \"z\"]]\nassert round(recall(exact, found), 6) == 0.8, \"divides by every true neighbour over all queries, 2 queries times 10 here\"\nassert recall([[\"1\", \"2\"], [\"3\", \"4\"]], [[\"2\", \"1\"], [\"3\", \"9\"]]) == 0.75, \"an id that is not in the query's exact list adds nothing\""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Upsert",
+      "step": 3,
+      "idea": "The reader writes upsert(store, batch): store is a dictionary from an article's id to its article dictionary, batch a list of article dictionaries with an \"id\" key, and the function inserts the new ids, replaces the existing ones and returns the store. Upserting the 60-day kb-019 and the new kb-031 into a store holding the 30-day kb-019 leaves two records, kb-019 saying 60 days.",
+      "checks": [
+        "An article whose id already exists is replaced by the batch's version; skipping existing ids, as Chroma's add does without an error, keeps the 30-day text.",
+        "An article whose id is new is inserted, so the store grows by one; replacing only existing ids, as update does, drops the new article silently.",
+        "The key is the article's own a[\"id\"]: upserting the same batch twice leaves the same number of records, while ids built from the row position write the batch again under new keys and duplicate it."
+      ],
+      "approved": true,
+      "q": "Write <code>upsert(store, batch)</code>. <code>store</code> is a dictionary from an article's id to its article dictionary, and <code>batch</code> is a list of article dictionaries, each with an <code>\"id\"</code> key. For every article in the batch, insert it when its id is new and replace the stored article when its id is already there, keyed by the article's own <code>\"id\"</code> and never by its position in the list. Return the store. Upserting the 60-day <code>kb-019</code> and the new <code>kb-031</code> into a store that holds only the 30-day <code>kb-019</code> leaves two records, and <code>kb-019</code> says 60 days.",
+      "starter": "def upsert(store, batch):\n    ...",
+      "tests": "old_019 = {\"id\": \"kb-019\", \"title\": \"Returning an item\", \"text\": \"Most items can be returned within 30 days of delivery.\", \"updated\": 2024}\nnew_019 = {\"id\": \"kb-019\", \"title\": \"Returning an item\", \"text\": \"Most items can be returned within 60 days of delivery.\", \"updated\": 2026}\nkb_031 = {\"id\": \"kb-031\", \"title\": \"Buying a gift card\", \"text\": \"Gift cards come in amounts from 10 to 500 dollars and never expire.\", \"updated\": 2026}\nkb_012 = {\"id\": \"kb-012\", \"title\": \"Refund timelines\", \"text\": \"Once a return is approved, the refund goes back to the original payment method.\", \"updated\": 2025}\nstore = upsert({\"kb-012\": kb_012, \"kb-019\": old_019}, [new_019, kb_031])\nassert store[\"kb-019\"][\"text\"] == new_019[\"text\"], \"replaces an article whose id is already stored\"\nassert sorted(store) == [\"kb-012\", \"kb-019\", \"kb-031\"], \"inserts an article whose id is new, so the store grows by one\"\nagain = upsert(upsert({\"kb-019\": old_019}, [new_019, kb_031]), [new_019, kb_031])\nassert len(again) == 2, \"keys each article by its own id, so the same batch upserted twice adds nothing\""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "Metadata filters",
+      "step": 5,
+      "idea": "The reader writes passes(meta, where), which returns True when the metadata dictionary meta passes a Chroma-style filter holding one field or one $and: a bare value, {\"$eq\": ...}, {\"$gte\": ...} or {\"$in\": [...]} on the field, and $and over a list of such filters. For kb-019's metadata (mobile, updated 2026), {\"$and\": [{\"product\": \"mobile\"}, {\"updated\": {\"$gte\": 2025}}]} returns True.",
+      "checks": [
+        "{\"category\": \"billing\"} behaves exactly like {\"category\": {\"$eq\": \"billing\"}}; code that only reads operator dictionaries fails on the page's bare-value shorthand.",
+        "An $and is True only when every filter in its list passes; kb-024 (web, 2023) fails the recent-mobile filter, and code that passes on any one part keeps it.",
+        "{\"updated\": {\"$gte\": \"2025\"}} raises ValueError, as Chroma refuses the text year; comparing it anyway either raises TypeError or compares as text.",
+        "{\"category\": {\"$in\": [\"billing\", \"shipping\"]}} passes a shipping article and fails an account one; testing equality with the whole list passes nothing."
+      ],
+      "approved": true,
+      "q": "Write <code>passes(meta, where)</code>. It returns <code>True</code> when the metadata dictionary <code>meta</code> passes the Chroma-style filter <code>where</code>, and <code>False</code> when it does not. A filter holds one field or one <code>$and</code>. On a field it holds a bare value, which is shorthand for <code>$eq</code>, or one of <code>{\"$eq\": value}</code>, <code>{\"$gte\": number}</code> and <code>{\"$in\": [values]}</code>. <code>$and</code> holds a list of such field filters and passes only when every one of them passes. As in Chroma, <code>$gte</code> takes numbers only: when its value is not an int or a float, raise <code>ValueError</code>. For <code>kb-019</code>'s metadata <code>{\"category\": \"shipping\", \"product\": \"mobile\", \"updated\": 2026}</code>, the filter <code>{\"$and\": [{\"product\": \"mobile\"}, {\"updated\": {\"$gte\": 2025}}]}</code> returns <code>True</code>.",
+      "starter": "def passes(meta, where):\n    ...",
+      "tests": "kb_019 = {\"category\": \"shipping\", \"product\": \"mobile\", \"updated\": 2026}\nkb_008 = {\"category\": \"billing\", \"product\": \"web\", \"updated\": 2025}\nkb_001 = {\"category\": \"account\", \"product\": \"web\", \"updated\": 2025}\nkb_024 = {\"category\": \"technical\", \"product\": \"web\", \"updated\": 2023}\nrecent_mobile = {\"$and\": [{\"product\": \"mobile\"}, {\"updated\": {\"$gte\": 2025}}]}\nbilling_or_shipping = {\"category\": {\"$in\": [\"billing\", \"shipping\"]}}\nassert [passes(kb_008, {\"category\": \"billing\"}), passes(kb_019, {\"category\": \"billing\"}), passes(kb_019, {\"category\": {\"$eq\": \"shipping\"}})] == [True, False, True], \"a bare value works exactly like $eq\"\nassert [passes(kb_019, recent_mobile), passes(kb_001, recent_mobile), passes(kb_024, recent_mobile)] == [True, False, False], \"an $and passes only when every filter in its list passes\"\nassert raises(ValueError, passes, kb_019, {\"updated\": {\"$gte\": \"2025\"}}), \"$gte refuses a year written as text, with ValueError\"\nassert [passes(kb_019, billing_or_shipping), passes(kb_001, billing_or_shipping)] == [True, False], \"$in passes a value that is one of the list's values\""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Distance metrics",
+      "step": 6,
+      "idea": "The reader writes nearest(query, vectors, space): vectors is a dictionary from a name to a list of numbers, space is \"cosine\", \"ip\" or \"l2\" as Chroma names them, and the function returns (name, distance) for the closest vector, with distance 1 - cosine, 1 - dot product or the squared Euclidean distance. For query [3, 4] and {\"b\": [6, 8], \"c\": [4, 3]}, \"cosine\" returns (\"b\", 0.0) and \"l2\" returns (\"c\", 2).",
+      "checks": [
+        "With \"cosine\" the nearest to [3, 4] is [6, 8] and with \"l2\" it is [4, 3]; a function that ignores space, or uses the dot product for l2, returns the same vector for both, while the page shows length makes the measures disagree.",
+        "The l2 distance from [3, 4] to [6, 8] is 25, the squared distance; taking the square root gives 5.0, the plain distance Chroma's l2 does not report.",
+        "The vector returned has the lowest distance in every space; picking the highest number, reading a Chroma distance as if it were a similarity score, returns the farthest vector."
+      ],
+      "approved": true,
+      "q": "Write <code>nearest(query, vectors, space)</code>. <code>query</code> is a list of numbers, <code>vectors</code> a dictionary from a name to a list of numbers of the same length, and <code>space</code> one of Chroma's three names: <code>\"cosine\"</code>, <code>\"ip\"</code> or <code>\"l2\"</code>. Return the tuple <code>(name, distance)</code> for the vector closest to the query, with the distance Chroma reports: 1 − cosine similarity for <code>\"cosine\"</code>, 1 − dot product for <code>\"ip\"</code>, and the squared Euclidean distance for <code>\"l2\"</code>. All three are distances, so the closest vector has the lowest. There is no numpy here, so work on the plain lists: a vector's length is the square root of the sum of its numbers squared, and <code>x ** 0.5</code> is the square root of <code>x</code>. For query <code>[3, 4]</code> and <code>{\"b\": [6, 8], \"c\": [4, 3]}</code>, <code>\"cosine\"</code> returns <code>(\"b\", 0.0)</code> and <code>\"l2\"</code> returns <code>(\"c\", 2)</code>.",
+      "starter": "def nearest(query, vectors, space):\n    ...",
+      "tests": "vecs = {\"b\": [6, 8], \"c\": [4, 3]}\nassert [nearest([3, 4], vecs, \"cosine\"), nearest([3, 4], vecs, \"l2\")] == [(\"b\", 0.0), (\"c\", 2)], \"cosine and l2 pick different vectors when their lengths differ\"\nassert nearest([3, 4], {\"b\": [6, 8]}, \"l2\") == (\"b\", 25), \"reports l2 as the squared distance, with no square root\"\nthree = {\"b\": [6, 8], \"c\": [4, 3], \"d\": [-3, -4]}\nassert [nearest([3, 4], three, s)[0] for s in [\"cosine\", \"ip\", \"l2\"]] == [\"b\", \"b\", \"c\"], \"returns the vector with the lowest distance in every space\"\nassert nearest([3, 4], vecs, \"ip\") == (\"b\", -49), \"reports ip as 1 minus the dot product\""
+    }
+  ]
+}

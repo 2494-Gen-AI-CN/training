@@ -1,0 +1,140 @@
+{
+  "day": "w08d4",
+  "page": "docs/weeks/week-08/day-4-semantic-search-and-embeddings.html",
+  "assessed": "2026-11-25",
+  "verdict": "partial",
+  "summary": "The day lends itself to four standard-library tasks on the pipeline's plain-Python logic (cosine ranking, cleaning and dropping posts, the fixed-shape entity helper, matching a metadata filter), and not to the steps whose point is a model, a library or a database call (MiniLM, fetch_20newsgroups, spaCy, encode batches, Chroma and Pinecone upserts), nor to judgements the Check yourself step already asks.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Semantic search: matching meaning instead of words",
+      "suitable": true,
+      "reason": "Ranking stored vectors by cosine similarity to a query vector is plain arithmetic a check can read from a returned list, and the page names the mistakes: a bare dot product is the cosine only when every vector has length 1, and the best match sits at the high end. Check yourself asks why TF-IDF misses and when keywords win, not how a ranking is computed.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Vector embedding models: what turns a text into 384 numbers",
+      "suitable": false,
+      "reason": "The step is about a model (sentence-transformers, which cannot run in the in-page Python) and the choice of one; its one judgement, the same model at upsert and query, is already Check yourself's third question. Left out: weaker than the tasks kept.",
+      "task": null
+    },
+    {
+      "step": 2,
+      "title": "Data preparation: loading and sampling real forum posts",
+      "suitable": false,
+      "reason": "Loading runs fetch_20newsgroups and pandas, neither available in the browser, and its one checkable idea, reading a topic name by number from the sorted target_names, is Check yourself's fourth question.",
+      "task": null
+    },
+    {
+      "step": 3,
+      "title": "Data preprocessing: cleaning, dropping and cutting text",
+      "suitable": true,
+      "reason": "Collapsing whitespace with re.sub, dropping posts under 100 characters by their cleaned length and dropping exact duplicates keeps the first return a list a check can compare, and judging length before cleaning or keeping both copies of a duplicate each give a different list. Check yourself asks only about the 256-word-piece cut, so this stays clear of it and of the page's own cut function.",
+      "task": "t2"
+    },
+    {
+      "step": 4,
+      "title": "Named entity recognition: finding the names in a text",
+      "suitable": false,
+      "reason": "NER itself is spaCy's model, which cannot run in the in-page Python, and what it finds and gets wrong is Check yourself's sixth question; the checkable logic around it belongs to the helper step.",
+      "task": null
+    },
+    {
+      "step": 5,
+      "title": "An NER helper function over many texts",
+      "suitable": true,
+      "reason": "With spaCy's output given as (text, label) pairs per post, turning it into one dict of orgs, people and places per post is dict and list logic a check can read, and the page's three rules (all three keys even when empty, each name once in first-seen order, at most 10) plus KEEP's GPE and LOC both going to places each fail a named mistake. Check yourself does not ask about the helper's shape.",
+      "task": "t3"
+    },
+    {
+      "step": 6,
+      "title": "Metadata processing: what you filter on and what you show",
+      "suitable": true,
+      "reason": "Deciding whether a metadata dict matches a topic and an organisation filter is the filter logic on dicts the page spells out: an orgs filter asks whether the list holds the name, and a post with no orgs key simply does not match. Reading meta[\"orgs\"] directly raises KeyError, and comparing the list to the name never matches. Check yourself asks why empty lists are left out, not how a filter matches.",
+      "task": "t4"
+    },
+    {
+      "step": 7,
+      "title": "Vector embedding in batches",
+      "suitable": false,
+      "reason": "Slicing texts with range(0, len(texts), N) would run, but its only wrong answer is an off-by-one on the last slice, and the step's point (encode with batch_size, vectors equal within a tolerance) needs sentence-transformers and numpy. Left out: weaker than the tasks kept.",
+      "task": null
+    },
+    {
+      "step": 8,
+      "title": "Preparing for upsert and querying: from records to ranked results",
+      "suitable": false,
+      "reason": "A sibling of check_records (duplicate ids, wrong vector size, a None) or of the where builder would run on plain dicts, but the upserts and queries are Chroma and Pinecone calls, and distance against score is Check yourself's last question. Left out: weaker than the tasks kept.",
+      "task": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "Semantic search",
+      "step": 0,
+      "idea": "The reader writes nearest(query, vectors, k) in plain Python with math: query is a list of numbers, vectors a dict of post id to list of numbers, and it returns the k ids with the highest cosine similarity to the query (dot product divided by both lengths), best first. nearest([1.0, 0.0], {\"a\": [0.0, 2.0], \"b\": [3.0, 1.0], \"c\": [1.0, 1.0]}, 2) returns [\"b\", \"c\"].",
+      "checks": [
+        "With vectors of different lengths, the result follows the cosine; a bare dot product, which equals the cosine only for length-1 vectors, ranks a long vector pointing elsewhere first.",
+        "The first id is the one with the highest similarity; sorting from the low end returns the worst match first.",
+        "The result holds exactly k ids; returning every id ignores top_k."
+      ],
+      "approved": false,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Preprocessing",
+      "step": 3,
+      "idea": "The reader writes prepare(texts, min_chars=100), which collapses every run of whitespace in each text to one space and trims both ends, drops a cleaned text shorter than min_chars, drops a text identical to one already kept, and returns the kept cleaned texts in their original order. prepare([\"Thanks!\", \"a  b\\n\\nc\", \"a b c\"], min_chars=3) returns [\"a b c\"].",
+      "checks": [
+        "A text padded with blank lines and spaces past min_chars is dropped when its cleaned length is short; judging the raw length keeps it.",
+        "Two texts that differ only in whitespace come back once, the first kept; deduplicating before cleaning keeps both.",
+        "Each kept text has no tab, newline or double space and no space at either end; skipping the strip or the collapse leaves them in."
+      ],
+      "approved": true,
+      "q": "Write <code>prepare(texts, min_chars=100)</code>, which takes a list of post texts and returns a new list of the cleaned texts worth keeping, in their original order. Clean each text the way <code>clean_text</code> does: every run of whitespace becomes one space and both ends are trimmed. Then drop a text whose cleaned length is under <code>min_chars</code>, and drop one whose cleaned text is identical to a text already kept. <code>prepare([\"Thanks!\", \"My  car\\n\\nwill not start\", \"My car will not start\"], min_chars=10)</code> returns <code>[\"My car will not start\"]</code>.",
+      "starter": "def prepare(texts, min_chars=100):\n    ...",
+      "tests": "post = \"My car will not start on cold mornings. The battery is new and the starter motor was checked last week.\"\nother = \"Apollo 13 lost an oxygen tank on the way to the Moon, and the crew used the lunar module as a lifeboat to get home.\"\nassert prepare([\"Me too\" + \" \\n\" * 60]) == [], \"a post is judged by its cleaned length, so padding does not keep a short post\"\nassert prepare([post, other, post.replace(\" \", \"\\n  \")]) == [post, other], \"posts that differ only in whitespace come back once, in their original order\"\nassert prepare([\"\\t\" + post.replace(\". \", \".\\n\\n\") + \"  \\n\"]) == [post], \"a kept post has single spaces only and nothing at either end\""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "NER helper",
+      "step": 5,
+      "idea": "The starter holds the page's KEEP dict and, per post, the entities spaCy found as (text, label) pairs. The reader writes group_entities(pairs), which returns {\"orgs\": [...], \"people\": [...], \"places\": [...]}: each name in its field once, in first-seen order, at most 10 per field, labels outside KEEP skipped. group_entities([(\"Honda\", \"ORG\"), (\"Civic\", \"PRODUCT\"), (\"Ottawa\", \"GPE\")]) returns {\"orgs\": [\"Honda\"], \"people\": [], \"places\": [\"Ottawa\"]}.",
+      "checks": [
+        "A post with no person returns all three keys with \"people\": []; building keys only as names appear leaves the key out.",
+        "A name seen twelve times is listed once, in the order first seen; appending every span repeats it.",
+        "Fifteen different organisations give an orgs list of 10; no cap lets one long post flood the field.",
+        "A GPE and a LOC both land in places and a PRODUCT is skipped; looking only for GPE drops the LOC."
+      ],
+      "approved": true,
+      "q": "The starter holds the page's <code>KEEP</code> dict and, as <code>honda_post</code>, the entities spaCy found in one post as a list of <code>(text, label)</code> pairs. Write <code>group_entities(pairs)</code>, which returns a dict with the keys <code>\"orgs\"</code>, <code>\"people\"</code> and <code>\"places\"</code>, each holding a list of names. <code>KEEP</code> decides which list a label goes to, and a label it does not hold is skipped. All three keys are there even when a list is empty, each name is listed once in the order first seen, and each list stops at 10 names. <code>group_entities(honda_post)</code> returns <code>{\"orgs\": [\"Honda\"], \"people\": [], \"places\": [\"Ottawa\"]}</code>.",
+      "starter": "KEEP = {\"ORG\": \"orgs\", \"PERSON\": \"people\", \"GPE\": \"places\", \"LOC\": \"places\"}\n\n# What spaCy found in \"My Honda Civic broke down in Ottawa, so I called Bob at CAA.\"\nhonda_post = [(\"Honda\", \"ORG\"), (\"Civic\", \"PRODUCT\"), (\"Ottawa\", \"GPE\")]\n\ndef group_entities(pairs):\n    ...",
+      "tests": "assert group_entities(honda_post) == {\"orgs\": [\"Honda\"], \"people\": [], \"places\": [\"Ottawa\"]}, \"a post with no person still has all three keys, with people as an empty list\"\nassert group_entities([(\"NASA\", \"ORG\"), (\"JPL\", \"ORG\")] + [(\"NASA\", \"ORG\")] * 11)[\"orgs\"] == [\"NASA\", \"JPL\"], \"a name seen twelve times is listed once, in the order first seen\"\nassert group_entities([(f\"Org {n}\", \"ORG\") for n in range(15)])[\"orgs\"] == [f\"Org {n}\" for n in range(10)], \"fifteen different organisations stop at the first 10\"\nassert group_entities([(\"Houston\", \"GPE\"), (\"Mars\", \"LOC\"), (\"Saturn V\", \"PRODUCT\")]) == {\"orgs\": [], \"people\": [], \"places\": [\"Houston\", \"Mars\"]}, \"a GPE and a LOC both go to places, and a PRODUCT is skipped\""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Metadata",
+      "step": 6,
+      "idea": "The reader writes matches(meta, topic=None, org=None), the test a filtered search applies to one stored metadata dict: True when topic is None or equals meta[\"topic\"], and org is None or is in the post's orgs list; a post with no orgs key does not match an org filter. matches({\"topic\": \"sci.space\", \"orgs\": [\"NASA\", \"JPL\"]}, topic=\"sci.space\", org=\"NASA\") returns True.",
+      "checks": [
+        "A dict with no orgs key returns False for org=\"NASA\" and raises nothing; reading meta[\"orgs\"] directly raises KeyError.",
+        "org=\"JPL\" matches a post whose orgs list is [\"NASA\", \"JPL\"]; comparing the list to the name with == never matches.",
+        "With both filters, a NASA post from rec.autos returns False for topic=\"sci.space\"; checking only one of the two lets it through.",
+        "With no filters at all, any dict returns True; treating a missing filter as a value to compare rejects every post."
+      ],
+      "approved": true,
+      "q": "Write <code>matches(meta, topic=None, org=None)</code>, the test a filtered search applies to one stored metadata dict such as the starter's <code>space_post</code>. It returns <code>True</code> when the post passes both filters and <code>False</code> otherwise. A filter left at <code>None</code> passes every post. The topic filter passes when it equals the post's <code>\"topic\"</code>, and the org filter passes when the post's <code>\"orgs\"</code> list holds that name. <code>make_metadata</code> leaves out an empty list, so a post with no <code>\"orgs\"</code> key does not match an org filter: <code>matches</code> returns <code>False</code> for it without an error. <code>matches(space_post, topic=\"sci.space\", org=\"NASA\")</code> returns <code>True</code>.",
+      "starter": "space_post = {\"topic\": \"sci.space\", \"orgs\": [\"NASA\", \"JPL\"], \"chars\": 612}\n\ndef matches(meta, topic=None, org=None):\n    ...",
+      "tests": "autos_nasa = {\"topic\": \"rec.autos\", \"orgs\": [\"NASA\"]}\nassert matches({\"topic\": \"rec.autos\", \"people\": [\"Bob\"]}, org=\"NASA\") == False, \"a post with no orgs key does not match an org filter, and raises no error\"\nassert matches(space_post, org=\"JPL\") == True, \"an org filter matches any name in the post's orgs list\"\nassert [matches(space_post, topic=\"sci.space\", org=\"NASA\"), matches(autos_nasa, topic=\"sci.space\", org=\"NASA\")] == [True, False], \"with both filters set, a post has to pass both\"\nassert matches({\"topic\": \"comp.graphics\", \"chars\": 140}) == True, \"with no filters, every post matches\""
+    }
+  ]
+}

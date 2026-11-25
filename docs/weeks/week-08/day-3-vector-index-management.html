@@ -898,6 +898,57 @@ print(pc.list_indexes().names())</code></pre>
         </div>
       </section>
 
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task" data-id="t1" data-title="Recall" data-q="Write &lt;code&gt;recall(exact, found)&lt;/code&gt;. Both arguments are lists with one inner list of ids per query, in the same order: &lt;code&gt;exact&lt;/code&gt; holds each query&#x27;s true top k from an exact search, and &lt;code&gt;found&lt;/code&gt; holds what the index returned for that query. Return the share of all true neighbours the index found: for each query, count the ids its two lists share, wherever they sit in the list, add the counts up over every query, and divide by the number of true neighbours in &lt;code&gt;exact&lt;/code&gt;. For &lt;code&gt;exact = [[&quot;1&quot;, &quot;2&quot;], [&quot;3&quot;, &quot;4&quot;]]&lt;/code&gt; and &lt;code&gt;found = [[&quot;2&quot;, &quot;1&quot;], [&quot;3&quot;, &quot;9&quot;]]&lt;/code&gt; it returns &lt;code&gt;0.75&lt;/code&gt;: three of the four true neighbours came back.">
+<pre class="task-starter"><code>def recall(exact, found):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert recall([["1", "2"]], [["2", "1"]]) == 1.0, "counts an id the index found in any position of the list"
+exact = [[str(i) for i in range(10)], [str(i) for i in range(10, 20)]]
+found = [[str(i) for i in range(9)] + ["x"], [str(i) for i in range(10, 17)] + ["x", "y", "z"]]
+assert round(recall(exact, found), 6) == 0.8, "divides by every true neighbour over all queries, 2 queries times 10 here"
+assert recall([["1", "2"], ["3", "4"]], [["2", "1"], ["3", "9"]]) == 0.75, "an id that is not in the query's exact list adds nothing"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t2" data-title="Upsert" data-q="Write &lt;code&gt;upsert(store, batch)&lt;/code&gt;. &lt;code&gt;store&lt;/code&gt; is a dictionary from an article&#x27;s id to its article dictionary, and &lt;code&gt;batch&lt;/code&gt; is a list of article dictionaries, each with an &lt;code&gt;&quot;id&quot;&lt;/code&gt; key. For every article in the batch, insert it when its id is new and replace the stored article when its id is already there, keyed by the article&#x27;s own &lt;code&gt;&quot;id&quot;&lt;/code&gt; and never by its position in the list. Return the store. Upserting the 60-day &lt;code&gt;kb-019&lt;/code&gt; and the new &lt;code&gt;kb-031&lt;/code&gt; into a store that holds only the 30-day &lt;code&gt;kb-019&lt;/code&gt; leaves two records, and &lt;code&gt;kb-019&lt;/code&gt; says 60 days.">
+<pre class="task-starter"><code>def upsert(store, batch):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>old_019 = {"id": "kb-019", "title": "Returning an item", "text": "Most items can be returned within 30 days of delivery.", "updated": 2024}
+new_019 = {"id": "kb-019", "title": "Returning an item", "text": "Most items can be returned within 60 days of delivery.", "updated": 2026}
+kb_031 = {"id": "kb-031", "title": "Buying a gift card", "text": "Gift cards come in amounts from 10 to 500 dollars and never expire.", "updated": 2026}
+kb_012 = {"id": "kb-012", "title": "Refund timelines", "text": "Once a return is approved, the refund goes back to the original payment method.", "updated": 2025}
+store = upsert({"kb-012": kb_012, "kb-019": old_019}, [new_019, kb_031])
+assert store["kb-019"]["text"] == new_019["text"], "replaces an article whose id is already stored"
+assert sorted(store) == ["kb-012", "kb-019", "kb-031"], "inserts an article whose id is new, so the store grows by one"
+again = upsert(upsert({"kb-019": old_019}, [new_019, kb_031]), [new_019, kb_031])
+assert len(again) == 2, "keys each article by its own id, so the same batch upserted twice adds nothing"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t3" data-title="Metadata filters" data-q="Write &lt;code&gt;passes(meta, where)&lt;/code&gt;. It returns &lt;code&gt;True&lt;/code&gt; when the metadata dictionary &lt;code&gt;meta&lt;/code&gt; passes the Chroma-style filter &lt;code&gt;where&lt;/code&gt;, and &lt;code&gt;False&lt;/code&gt; when it does not. A filter holds one field or one &lt;code&gt;$and&lt;/code&gt;. On a field it holds a bare value, which is shorthand for &lt;code&gt;$eq&lt;/code&gt;, or one of &lt;code&gt;{&quot;$eq&quot;: value}&lt;/code&gt;, &lt;code&gt;{&quot;$gte&quot;: number}&lt;/code&gt; and &lt;code&gt;{&quot;$in&quot;: [values]}&lt;/code&gt;. &lt;code&gt;$and&lt;/code&gt; holds a list of such field filters and passes only when every one of them passes. As in Chroma, &lt;code&gt;$gte&lt;/code&gt; takes numbers only: when its value is not an int or a float, raise &lt;code&gt;ValueError&lt;/code&gt;. For &lt;code&gt;kb-019&lt;/code&gt;&#x27;s metadata &lt;code&gt;{&quot;category&quot;: &quot;shipping&quot;, &quot;product&quot;: &quot;mobile&quot;, &quot;updated&quot;: 2026}&lt;/code&gt;, the filter &lt;code&gt;{&quot;$and&quot;: [{&quot;product&quot;: &quot;mobile&quot;}, {&quot;updated&quot;: {&quot;$gte&quot;: 2025}}]}&lt;/code&gt; returns &lt;code&gt;True&lt;/code&gt;.">
+<pre class="task-starter"><code>def passes(meta, where):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>kb_019 = {"category": "shipping", "product": "mobile", "updated": 2026}
+kb_008 = {"category": "billing", "product": "web", "updated": 2025}
+kb_001 = {"category": "account", "product": "web", "updated": 2025}
+kb_024 = {"category": "technical", "product": "web", "updated": 2023}
+recent_mobile = {"$and": [{"product": "mobile"}, {"updated": {"$gte": 2025}}]}
+billing_or_shipping = {"category": {"$in": ["billing", "shipping"]}}
+assert [passes(kb_008, {"category": "billing"}), passes(kb_019, {"category": "billing"}), passes(kb_019, {"category": {"$eq": "shipping"}})] == [True, False, True], "a bare value works exactly like $eq"
+assert [passes(kb_019, recent_mobile), passes(kb_001, recent_mobile), passes(kb_024, recent_mobile)] == [True, False, False], "an $and passes only when every filter in its list passes"
+assert raises(ValueError, passes, kb_019, {"updated": {"$gte": "2025"}}), "$gte refuses a year written as text, with ValueError"
+assert [passes(kb_019, billing_or_shipping), passes(kb_001, billing_or_shipping)] == [True, False], "$in passes a value that is one of the list's values"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t4" data-title="Distance metrics" data-q="Write &lt;code&gt;nearest(query, vectors, space)&lt;/code&gt;. &lt;code&gt;query&lt;/code&gt; is a list of numbers, &lt;code&gt;vectors&lt;/code&gt; a dictionary from a name to a list of numbers of the same length, and &lt;code&gt;space&lt;/code&gt; one of Chroma&#x27;s three names: &lt;code&gt;&quot;cosine&quot;&lt;/code&gt;, &lt;code&gt;&quot;ip&quot;&lt;/code&gt; or &lt;code&gt;&quot;l2&quot;&lt;/code&gt;. Return the tuple &lt;code&gt;(name, distance)&lt;/code&gt; for the vector closest to the query, with the distance Chroma reports: 1 − cosine similarity for &lt;code&gt;&quot;cosine&quot;&lt;/code&gt;, 1 − dot product for &lt;code&gt;&quot;ip&quot;&lt;/code&gt;, and the squared Euclidean distance for &lt;code&gt;&quot;l2&quot;&lt;/code&gt;. All three are distances, so the closest vector has the lowest. There is no numpy here, so work on the plain lists: a vector&#x27;s length is the square root of the sum of its numbers squared, and &lt;code&gt;x ** 0.5&lt;/code&gt; is the square root of &lt;code&gt;x&lt;/code&gt;. For query &lt;code&gt;[3, 4]&lt;/code&gt; and &lt;code&gt;{&quot;b&quot;: [6, 8], &quot;c&quot;: [4, 3]}&lt;/code&gt;, &lt;code&gt;&quot;cosine&quot;&lt;/code&gt; returns &lt;code&gt;(&quot;b&quot;, 0.0)&lt;/code&gt; and &lt;code&gt;&quot;l2&quot;&lt;/code&gt; returns &lt;code&gt;(&quot;c&quot;, 2)&lt;/code&gt;.">
+<pre class="task-starter"><code>def nearest(query, vectors, space):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>vecs = {"b": [6, 8], "c": [4, 3]}
+assert [nearest([3, 4], vecs, "cosine"), nearest([3, 4], vecs, "l2")] == [("b", 0.0), ("c", 2)], "cosine and l2 pick different vectors when their lengths differ"
+assert nearest([3, 4], {"b": [6, 8]}, "l2") == ("b", 25), "reports l2 as the squared distance, with no square root"
+three = {"b": [6, 8], "c": [4, 3], "d": [-3, -4]}
+assert [nearest([3, 4], three, s)[0] for s in ["cosine", "ip", "l2"]] == ["b", "b", "c"], "returns the vector with the lowest distance in every space"
+assert nearest([3, 4], vecs, "ip") == ("b", -49), "reports ip as 1 minus the dot product"</code></pre>
+        </div>
+      </section>
+
       <section class="step" data-diagram="0" data-step="7">
         <div class="tag">Check yourself</div>
         <h2>Check yourself</h2>
