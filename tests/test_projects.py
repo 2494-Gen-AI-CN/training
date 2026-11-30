@@ -517,7 +517,13 @@ class PageTests(unittest.TestCase):
                 p = root / "projects" / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(text, encoding="utf-8")
-            specs = bp.load_specs(root, copy.deepcopy(self.cur))
+            # a draft may not keep a checkpoint on a live day, so the copy of the curriculum has w08d5 still authored
+            cur = copy.deepcopy(self.cur)
+            for w in cur["weeks"]:
+                for d in w["days"]:
+                    if d.get("id") == "w08d5" and d.get("status") == "live":
+                        d["status"] = "authored"
+            specs = bp.load_specs(root, cur)
             html = bp.render_index(specs, site_pages.load_config(), site_pages.version())
             out = root / "index.html"
             out.write_text(html, encoding="utf-8")
