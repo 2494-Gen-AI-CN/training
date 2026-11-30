@@ -881,7 +881,8 @@
             "Predefined neural network layers",
             "Batch normalization",
             "Saving and loading a model with TFLearn"
-          ]
+          ],
+          "taught": "2026-11-25"
         },
         {
           "day": 4,
