@@ -717,7 +717,7 @@ print(sum("orgs" not in m for m in metas), sum("people" not in m for m in metas)
           <p>I split metadata into fields I filter on, like topic and a list of organisations from NER, and fields I
           show, like a 300-character preview. The full text stays with the originals. Both databases cap metadata per
           record, Pinecone at 40 KB, so I keep it small.</p>
-          <p>Chroma refuses an empty list, Pinecone refuses a None, and Chroma's upsert quietly drops a None, which is
+          <p>Chroma refuses an empty list, Pinecone refuses a None, and Chroma's upsert silently drops a None, which is
           worse. About a third of the posts had no organisation, so my helper leaves the key out when the list is
           empty.</p>
         </div>
