@@ -25,7 +25,8 @@ import build_index as bi  # noqa: E402
 ROOT = bi.ROOT
 
 # (key, label, directory under docs/) — the topnav order on every generated section page.
-SECTIONS = [("exit", "Exit criteria", "exit-criteria"), ("projects", "Projects", "projects")]
+SECTIONS = [("exit", "Exit criteria", "exit-criteria"), ("interview", "Interview practice", "interview"),
+            ("projects", "Projects", "projects")]
 
 _V_RE = re.compile(r'style\.css\?v=([^"]+)')
 _VJS_RE = re.compile(r'theme\.js\?v=([^"]+)')

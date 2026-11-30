@@ -185,6 +185,8 @@ def render_index(groups: list[dict], cfg: dict, v: str) -> str:
       <p>The mock interview and the exam at the end of each group draw from these rows, so use the checklist as a
       revision list: open a row's day of notes, work through it, then tick the row. Ticks are saved in this browser only
       (nothing is sent anywhere), so they are yours to clear and redo.</p>
+      <p>To practise saying the answers out loud, the <a href="../interview/index.html">interview practice</a> page has one
+      question for each row of the groups taught so far.</p>
     </section>
 
     <section class="step" id="groups">

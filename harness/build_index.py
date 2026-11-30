@@ -222,6 +222,14 @@ def main(argv: list[str]) -> int:
         if problems:
             return 1
         print("docs/projects in sync")
+        # The interview practice page (D-0109): the bank files and the generated page.
+        import build_interview  # late import: it imports this module
+        problems = build_interview.check()
+        for p in problems:
+            print(f"{p} — run: python harness/build_interview.py", file=sys.stderr)
+        if problems:
+            return 1
+        print("docs/interview in sync")
         return 0
     if new_html != html:
         INDEX.write_text(new_html, encoding="utf-8", newline="\n")
@@ -241,6 +249,10 @@ def main(argv: list[str]) -> int:
             print("docs/projects updated")
     except (build_projects.SpecError, ModuleNotFoundError) as err:
         print(f"docs/projects NOT rebuilt: {err} (run: python harness/build_projects.py --validate)", file=sys.stderr)
+    # The interview practice page (D-0109) links live days only and shares the site ?v= and nav.
+    import build_interview  # late import: it imports this module
+    if build_interview.build(quiet=True):
+        print("docs/interview updated")
     # The work tracker reads the same curriculum (D-0035): whoever rebuilds the index rebuilds it too.
     import build_tracker  # late import: build_tracker imports this module
     if build_tracker.build(quiet=True):

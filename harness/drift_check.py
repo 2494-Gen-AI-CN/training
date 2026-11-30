@@ -19,12 +19,14 @@ Checks (each a function taking the repo root, so tests can point it at a tempora
   tracker    HARD  tracker.html missing or stale (real repo with trainer/ only)
   projects   HARD  build_projects.check() problems (spec grammar, stale or unexpected pages) for projects/ (skipped
                    when projects/ is absent; SOFT if build_projects.py cannot be imported)
+  interview  HARD  build_interview.check() problems: the interview bank (harness/interview/, D-0109) and its
+                   generated page docs/interview/index.html (real repo only)
   notes      HARD  notes_check.py --all-authored --json findings: every authored or live page is swept
                    (D-0052); dead links are SOFT unless --strict (real repo only)
 
 Usage:
     python harness/drift_check.py [--root DIR] [--strict] [--no-git] [--no-links] [--no-notes]
-                                  [--no-markers] [--no-tracker] [--no-projects] [--json]
+                                  [--no-markers] [--no-tracker] [--no-projects] [--no-interview] [--json]
 
 Prints one line per finding (`HARD <check>: <detail>` / `SOFT <check>: <detail>`) and a summary line,
 or with --json one JSON object. Exit code 1 iff any HARD finding, else 0.
@@ -290,6 +292,16 @@ def check_projects(root: Path) -> list[dict]:
     return [finding(HARD, "projects", f"{line} (run: python harness/build_projects.py)") for line in lines]
 
 
+# ---------------------------------------------------------------- 5c. interview bank (real repo only)
+def check_interview(root: Path) -> list[dict]:
+    if not (root / "harness" / "interview").is_dir():
+        return []
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import build_interview  # noqa: E402
+    return [finding(HARD, "interview", f"{line} (run: python harness/build_interview.py)") for line in build_interview.check(root)]
+
+
 # ---------------------------------------------------------------- 6. notes (real repo only)
 def parse_notes_output(stdout: str, strict: bool) -> list[dict]:
     """Findings from notes_check.py --json: one JSON object whose pages[].findings lists each finding's text."""
@@ -324,7 +336,7 @@ def check_notes(root: Path, links: bool = True, strict: bool = False) -> list[di
 
 # ---------------------------------------------------------------- driver
 def run(root: Path, real: bool, strict: bool = False, git: bool = True, links: bool = True, notes: bool = True,
-        markers: bool = True, tracker: bool = True, projects: bool = True) -> list[dict]:
+        markers: bool = True, tracker: bool = True, projects: bool = True, interview: bool = True) -> list[dict]:
     out = check_decisions(root)
     if markers:
         out += check_markers(root)
@@ -333,6 +345,8 @@ def run(root: Path, real: bool, strict: bool = False, git: bool = True, links: b
     out += check_curriculum(root)
     if projects:
         out += check_projects(root)
+    if real and interview:
+        out += check_interview(root)
     if real and tracker:
         out += check_tracker(root)
     if real and notes:
@@ -358,7 +372,7 @@ def main(argv: list[str]) -> int:
             return 2
         root, real = Path(args[i + 1]).resolve(), False
         del args[i:i + 2]
-    known = {"--strict", "--no-git", "--no-links", "--no-notes", "--no-markers", "--no-tracker", "--no-projects", "--json"}
+    known = {"--strict", "--no-git", "--no-links", "--no-notes", "--no-markers", "--no-tracker", "--no-projects", "--no-interview", "--json"}
     unknown = [a for a in args if a not in known]
     if unknown:
         print(f"unknown arguments: {' '.join(unknown)}", file=sys.stderr)
@@ -366,7 +380,7 @@ def main(argv: list[str]) -> int:
     flags = set(args)
     found = run(root, real, strict="--strict" in flags, git="--no-git" not in flags, links="--no-links" not in flags,
                 notes="--no-notes" not in flags, markers="--no-markers" not in flags, tracker="--no-tracker" not in flags,
-                projects="--no-projects" not in flags)
+                projects="--no-projects" not in flags, interview="--no-interview" not in flags)
     hard = sum(1 for f in found if f["level"] == HARD)
     soft = len(found) - hard
     if "--json" in flags:
