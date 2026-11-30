@@ -210,7 +210,7 @@ version-stamps:
   - `git clone` copies an existing repository with its history, while `git init` starts an empty one — [Pro Git: Getting a Git Repository](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository)
 
 ### Commit, branch, merge, push, pull
-- Interview questions: What is a branch in Git?; What is a fast-forward merge and when can it not happen?; Follow-up: you pull and Git stops with a conflict; walk through finishing the merge or backing out.; How do you set uncommitted changes aside without committing, and get them back? (qc1.git.P03); How do you start a branch from a commit that is not the tip? (qc1.git.P05)
+- Interview questions: What is a branch in Git?; What is a fast-forward merge and when can it not happen?; Follow-up: you pull and Git stops with a conflict; walk through finishing the merge or backing out.; How do you set uncommitted changes aside without committing, and get them back? (qc1.git.P03); How do you start a branch from a commit that is not the tip? (qc1.git.P05); How does forking a repository differ from creating a branch? (qc1.git.R07); Walk through opening a pull request on GitHub and what happens when it has conflicts. (qc1.git.R09); What do rebase and squash do when merging, and when is a rebase unsafe? (qc1.git.R13)
 - Adjacent concept: the feature-branch workflow — short-lived branches merged to a main line, which is how teams isolate work in progress.
 - Trade-off or limit: `git pull` is fetch plus merge, so it can create an unplanned merge commit or a conflict in your working tree; `git fetch` first lets you inspect before integrating — [git-pull documentation](https://git-scm.com/docs/git-pull)
 - Recognise on sight: `<<<<<<< HEAD`, `=======` and `>>>>>>> feature/shout` inside a source file; `git log --oneline --graph` drawing a diamond; `stash@{0}: WIP on main: …` from `git stash list`; a seven-character hash after a branch name in `git switch -c`.
@@ -225,6 +225,13 @@ version-stamps:
   - `git stash pop` removes the most recent entry from the list and applies it on top of the current working tree; on a conflict the entry is kept until resolved and dropped by hand — [git-stash documentation](https://git-scm.com/docs/git-stash)
   - `git switch -c <name> <start-point>` grows a new branch from any commit and `git branch <name> <start-point>` accepts a commit id; omitted, the start point is the current `HEAD` — [git-switch documentation](https://git-scm.com/docs/git-switch) and [git-branch documentation](https://git-scm.com/docs/git-branch)
   - `--oneline` is shorthand for `--pretty=oneline --abbrev-commit`, so each line starts with an abbreviated hash that names the commit — [git-log documentation](https://git-scm.com/docs/git-log)
+  - Opening a pull request on GitHub: choose the branch with your commits, click Compare & pull request, use the base branch dropdown for the branch to merge into and the compare branch for the topic branch with your changes, add a title and description, then Create pull request — [GitHub Docs: Creating a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request)
+  - In GitHub flow you commit and push your changes to your branch, create a pull request, address review comments, and once the pull request is approved, merge it into the default branch, then delete the branch — [GitHub Docs: GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow)
+  - All merge conflicts must be resolved before a pull request can be merged on GitHub, and the Merge pull request button is deactivated until they are; simple line conflicts can often be resolved on GitHub, more complex ones in a local clone and pushed back to the pull request branch — [GitHub Docs: About merge conflicts](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts)
+  - A fork is a repository that starts as a copy of another repository, the upstream; it has its own settings and permissions and stays connected to the upstream; a branch is part of one repository while a fork is a separate repository — [GitHub Docs: About forks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)
+  - A pull request from a fork proposes changes to an upstream repository — [GitHub Docs: Creating a pull request from a fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork)
+  - GitHub offers three merge methods for a pull request: the default merge adds the branch's commits to the base branch in a merge commit; squash and merge squashes the pull request's commits into a single commit; rebase and merge adds the commits onto the base branch individually without a merge commit — [GitHub Docs: About merge methods on GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
+  - Rebasing takes the changes committed on one branch and replays them on another; the final snapshot is the same as a merge, only the history differs, and it reads as linear, as if the work happened in series; rebasing abandons existing commits and creates new ones, so rebase local changes before pushing and never rebase anything you have pushed — [Pro Git: Rebasing](https://git-scm.com/book/en/v2/Git-Branching-Rebasing)
 
 ### Pushing to a remote repository
 - Interview questions: What is `origin`?; Why was my push rejected?; Follow-up: what does `-u` do on `git push -u origin main` and why only once?
@@ -240,7 +247,7 @@ version-stamps:
   - From Git 2.33.1 a pull of diverged branches without a stated strategy stops with an error — [git-pull documentation](https://git-scm.com/docs/git-pull) and [Git 2.33.1 release notes](https://github.com/git/git/blob/master/Documentation/RelNotes/2.33.1.adoc)
 
 ### Git exercise
-- Interview questions: What makes a good commit message?; How do you resolve a merge conflict?; Follow-up: how would you check a merge did not leave conflict markers in the code?
+- Interview questions: What makes a good commit message?; How do you resolve a merge conflict?; Follow-up: how would you check a merge did not leave conflict markers in the code?; Compare git flow with GitHub flow and say what each buys a team. (qc1.git.R11)
 - Adjacent concept: branching strategies — feature branches versus working on main, which a team chooses and writes down.
 - Trade-off or limit: Pro Git asks for each commit to be a logically separate changeset, which takes discipline before committing (splitting work into focused commits) but lets `git log` readers and reviewers follow one change at a time — [Pro Git: Contributing to a Project, Commit Guidelines](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project)
 - Recognise on sight: a log reading "fix", "update", "final2" (poor) beside "Add farewell function to hello.py" (good); a stray `>>>>>>>` line in a committed file.
@@ -250,6 +257,8 @@ version-stamps:
   - `git diff --check` warns when changes introduce conflict markers or whitespace errors — [git-diff documentation](https://git-scm.com/docs/git-diff)
   - Resolving a conflict means editing the file, removing all three marker lines, then `git add` and `git commit` — [Pro Git: Basic Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)
   - Feature branches isolate work in progress from the main line until it is ready to merge — [Pro Git: Branching Workflows](https://git-scm.com/book/en/v2/Git-Branching-Branching-Workflows)
+  - Git flow has two branches with infinite lifetime, master (HEAD always production-ready) and develop (the latest delivered changes for the next release), plus supporting feature, release and hotfix branches; its author's 2020 note says it still fits explicitly versioned software, while continuously delivered web apps suit a simpler workflow such as GitHub flow — [Vincent Driessen: A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/)
+  - GitHub flow is a lightweight, branch-based workflow: create a branch, commit and push, open a pull request, address review comments, merge, delete the branch — [GitHub Docs: GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow)
 
 ## Sources (official / primary docs preferred; ≥3; full gate: every URL fetched and confirmed)
 
@@ -307,6 +316,14 @@ version-stamps:
 - Mountain Goat Software — User Stories (template and the three parts) — https://www.mountaingoatsoftware.com/agile/user-stories
 - git-stash reference — https://git-scm.com/docs/git-stash
 - git-branch reference (`<start-point>`) — https://git-scm.com/docs/git-branch
+- GitHub Docs — Creating a pull request — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request
+- GitHub Docs — About merge conflicts — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts
+- GitHub Docs — About forks — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks
+- GitHub Docs — Creating a pull request from a fork — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork
+- Pro Git — Rebasing — https://git-scm.com/book/en/v2/Git-Branching-Rebasing
+- GitHub Docs — About merge methods on GitHub — https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github
+- Vincent Driessen — A successful Git branching model (git flow, primary source by its author) — https://nvie.com/posts/a-successful-git-branching-model/
+- GitHub Docs — GitHub flow — https://docs.github.com/en/get-started/using-github/github-flow
 
 ## Glossary terms (3–8; one-sentence plain-language definitions; aka = alternate surface forms)
 

@@ -444,12 +444,12 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.git.R07" title="Describe the function of branching in a git repository, and how it differs from forking a repository."><code>qc1.git.R07</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-2-orientation-agile-and-git.html">Week 1, day 2: Orientation, Agile &amp; Git fundamentals</a></span>
         </div>
-        <p class="iv-ask">What is a branch in Git, and why do teams work on feature branches instead of committing straight to main?</p>
+        <p class="iv-ask">What is a branch in Git, how is it different from a fork, and why do teams work on feature branches instead of committing straight to main?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>A branch is a lightweight movable pointer to a commit, so creating one costs almost nothing.</li>
-            <li>HEAD tells Git which branch pointer moves forward when you commit.</li>
+            <li>A branch is a lightweight movable pointer to a commit inside one repository, so creating one costs almost nothing.</li>
+            <li>A fork is a separate repository copied from another, the upstream, with its own settings and permissions; a pull request from a fork proposes changes to the upstream.</li>
             <li>Feature branches keep work in progress away from the main line until it is ready to merge.</li>
             <li>Committing straight to main works for one person and turns every half-finished change into everyone&#x27;s problem once there are several.</li>
           </ul>
@@ -481,15 +481,15 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.git.R09" title="Create a pull or merge request through a git-based cloud service provider to merge two branches together while resolving any conflicts."><code>qc1.git.R09</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-2-orientation-agile-and-git.html">Week 1, day 2: Orientation, Agile &amp; Git fundamentals</a></span>
         </div>
-        <p class="iv-ask">Your feature branch conflicts with main before its pull request can be merged. How do you resolve it and show the branch is clean for review?</p>
+        <p class="iv-ask">Walk me through getting a feature branch into main on GitHub with a pull request, including what you do when the pull request has conflicts.</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
+            <li>Push the branch, click Compare &amp; pull request, and choose the base branch to merge into and the compare branch holding your changes; after approval it is merged.</li>
+            <li>While the branches conflict, the Merge pull request button stays disabled; simple line conflicts can be fixed on GitHub, others in a local clone and pushed back to the branch.</li>
             <li>Resolving means editing the file, removing all three conflict marker lines, then staging and committing.</li>
-            <li>git diff --check before the commit prints nothing when no conflict markers or whitespace errors remain.</li>
-            <li>Running the code is a second check, because a leftover marker is a SyntaxError.</li>
+            <li>git diff --check prints nothing when no conflict markers remain, and running the code is a second check because a leftover marker is a SyntaxError.</li>
             <li>A file in a pull request that still contains conflict markers is the mistake a reviewer spots first.</li>
-            <li>After a real resolution git log --oneline --graph shows a merge commit with two parents; after an abort it shows no merge.</li>
           </ul>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
@@ -518,14 +518,15 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.git.R11" title="Describe common git workflow patterns and branching strategies (e.g. git flow) used by teams on collaborative projects, and their benefits."><code>qc1.git.R11</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-2-orientation-agile-and-git.html">Week 1, day 2: Orientation, Agile &amp; Git fundamentals</a></span>
         </div>
-        <p class="iv-ask">What branching strategy would you suggest for a small team sharing one repository, and what does it buy them?</p>
+        <p class="iv-ask">Compare git flow with GitHub flow. Which would you suggest for a small team shipping a web app, and what does a branching strategy buy the team?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
+            <li>Git flow keeps two long-lived branches, master for production-ready code and develop for the next release, plus feature, release and hotfix branches.</li>
+            <li>GitHub flow keeps one default branch, and every change goes branch, push, pull request, review, merge.</li>
+            <li>Git flow suits software shipped in numbered versions; GitHub flow suits a web app delivered continuously.</li>
             <li>Feature branches isolate work in progress from the main line until it is ready to merge.</li>
             <li>A branch that lives for a day and is merged soon shares few changed lines with other work, so conflicts are rarer and smaller.</li>
-            <li>Long-lived branches drift apart, and the merge at the end of them is where whole afternoons go.</li>
-            <li>Teams choose a strategy and write it down, usually in the working agreement that holds the Definition of Done.</li>
           </ul>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
@@ -555,14 +556,15 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.git.R13" title="Describe the purpose of rebase, fast-forward, and squash options when merging."><code>qc1.git.R13</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-2-orientation-agile-and-git.html">Week 1, day 2: Orientation, Agile &amp; Git fundamentals</a></span>
         </div>
-        <p class="iv-ask">When does Git fast-forward a merge, what does --no-ff change, and where does a rebase fit in?</p>
+        <p class="iv-ask">When does Git fast-forward a merge, and what do the rebase and squash options do differently when a pull request is merged?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>A fast-forward happens when main has no new commits since the branch split off, so Git only moves the pointer.</li>
-            <li>When both branches have new commits, Git creates a merge commit with two parents.</li>
+            <li>A fast-forward happens when main has no new commits since the branch split off, so Git only moves the pointer; otherwise a merge commit with two parents joins them.</li>
             <li>git merge --no-ff forces a merge commit even when a fast-forward is possible, for teams that want every feature visible in the graph.</li>
-            <li>Rebasing is the other way to reconcile diverged histories; git pull rebases instead of merging when pull.rebase is set.</li>
+            <li>Squash and merge combines the pull request&#x27;s commits into a single commit on the base branch.</li>
+            <li>Rebasing replays each commit of a branch on top of another; the result matches a merge, with a straight-line history and no merge commit.</li>
+            <li>Replayed commits are new ones, so you rebase only work you have not pushed.</li>
           </ul>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
@@ -851,14 +853,14 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.python.R07" title="Explain, elaborate, and incorporate the 4 OOP principles: abstraction, encapsulation, polymorphism, inheritance"><code>qc1.python.R07</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-5-control-flow-functions-and-classes.html">Week 1, day 5: Control flow, functions &amp; classes</a></span>
         </div>
-        <p class="iv-ask">What are the main ideas of object-oriented programming, and how does Python support each one?</p>
+        <p class="iv-ask">Name the four principles of object-oriented programming and say how Python supports each one.</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>Encapsulation keeps data together with the rules that use it, so callers go through methods instead of reaching into the data.</li>
-            <li>Python members are public by default; a leading underscore on a name marks it as internal by convention only.</li>
+            <li>Encapsulation keeps data together with the rules that use it; Python members are public by default, and a leading underscore marks a name as internal by convention only.</li>
             <li>Inheritance builds a class on an existing one, written class UrgentTicket(Ticket):, and lookup falls through to the base.</li>
             <li>Polymorphism means one piece of code works with several kinds of object; Python does it by behaviour, called duck typing.</li>
+            <li>Abstraction means code relies on what an object can do, its methods, without depending on how they work inside, so any object with read() and readline() can stand in for a file.</li>
             <li>abc.ABC and @abstractmethod write a contract into a base class: a class with an abstract method cannot be instantiated, so each subclass must implement it.</li>
           </ul>
         </details>
@@ -870,14 +872,15 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.python.R08" title="Knows the difference between method overloading and method overriding"><code>qc1.python.R08</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-5-control-flow-functions-and-classes.html">Week 1, day 5: Control flow, functions &amp; classes</a></span>
         </div>
-        <p class="iv-ask">What is method overriding in Python, and what runs when a subclass does not define a method that its parent has?</p>
+        <p class="iv-ask">What is the difference between method overloading and method overriding, and which of the two does Python support?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>A subclass overrides a method by defining one with the same name as the parent&#x27;s.</li>
-            <li>When the method is missing on the subclass, lookup falls through to the base class and the parent&#x27;s version runs.</li>
-            <li>A function that calls ticket.deadline() works for every kind of ticket, and each object runs its own version.</li>
-            <li>A base-class method that calls another method on self may end up running the subclass&#x27;s override.</li>
+            <li>Overriding means a subclass defines a method with the same name as the parent&#x27;s, so calls on the subclass run its version; super() still reaches the parent&#x27;s.</li>
+            <li>Overloading means several methods share one name but take different parameters, and each call picks the version that matches its arguments.</li>
+            <li>Python has no overloading by signature: def binds the name to a new function object, so a second def with the same name replaces the first.</li>
+            <li>Python covers the cases in one function with a default argument, such as verbose=False, or with *args.</li>
+            <li>When the subclass does not define the method, lookup falls through to the base class and the parent&#x27;s version runs.</li>
           </ul>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
@@ -999,13 +1002,14 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.python.R15" title="Can explain and implement multiple inheritance in Python"><code>qc1.python.R15</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-01/day-5-control-flow-functions-and-classes.html">Week 1, day 5: Control flow, functions &amp; classes</a></span>
         </div>
-        <p class="iv-ask">Can a Python class inherit from more than one class, and what does Python need in order to look up a method then?</p>
+        <p class="iv-ask">A class Alert inherits from Emailer and Texter, and both define notify. Which notify runs, and how can you see the order Python searches?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>Yes, a class may list more than one base class.</li>
-            <li>Python then needs a fixed order in which to search the bases for a method, called the method resolution order.</li>
-            <li>With a single base, a name missing on the subclass is looked up on the base; the method resolution order extends that search to several bases.</li>
+            <li>A class may list more than one base, written class Alert(Emailer, Texter):.</li>
+            <li>Python searches the bases left to right in the method resolution order, so Emailer&#x27;s notify runs because Emailer is listed first.</li>
+            <li>Alert.__mro__ holds the order as a tuple, Alert, Emailer, Texter, then object, the base of every class; Alert.mro() computes the same order.</li>
+            <li>Swapping the bases to class Alert(Texter, Emailer): makes Texter&#x27;s notify run instead.</li>
           </ul>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
@@ -1016,16 +1020,17 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.python.R16" title="Understands and applies decorators for logging and timing"><code>qc1.python.R16</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-02/day-3-pytest-and-numpy.html">Week 2, day 3: Testing with pytest &amp; NumPy</a></span>
         </div>
-        <p class="iv-ask">What does a line starting with @ directly above a def do, and how could a decorator keep a record of each function as it is defined?</p>
+        <p class="iv-ask">What does a line starting with @ directly above a def do, and how would you write a decorator that times or logs every call to a function?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>@name above def f is shorthand for f = name(f)</li>
-            <li>The def runs as usual, then Python hands the new function to name and stores whatever comes back under f.</li>
-            <li>A decorator such as register can append func.__name__ to a list and return the function unchanged, so calling it afterwards still works.</li>
-            <li>pytest uses the same mechanism: @pytest.fixture and @pytest.mark.parametrize note the function down so pytest can use it later.</li>
+            <li>@name above def f is shorthand for f = name(f): the def runs, then Python hands the function to name and stores whatever comes back under f.</li>
+            <li>A wrapping decorator returns an inner wrapper that takes *args and **kwargs, runs its own lines, calls func(*args, **kwargs) and returns the result, so it accepts any arguments.</li>
+            <li>For timing, the wrapper reads time.perf_counter before and after the call and prints the difference; only the difference between two readings means anything.</li>
+            <li>For logging, the wrapper writes a line such as log.info naming func.__name__ before the call.</li>
+            <li>functools.wraps(func) on the wrapper copies the original name and docstring; without it the decorated function reports its name as wrapper.</li>
           </ul>
-          <p class="iv-fu"><b>A follow-up to expect:</b> How would you measure how long a small piece of code takes to run?</p>
+          <p class="iv-fu"><b>A follow-up to expect:</b> pytest marks fixtures with @pytest.fixture. What does that decorator do with the function below it?</p>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
       </div>
@@ -1072,15 +1077,17 @@
           <a href="../exit-criteria/qc-1-git-agile-python.html#qc1.python.R19" title="Demonstrate strong debugging capabilities by reading a stack trace and use IDE debugging tools"><code>qc1.python.R19</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-02/day-2-exceptions-files-and-json.html">Week 2, day 2: Exceptions, files &amp; JSON</a></span>
         </div>
-        <p class="iv-ask">Walk me through reading a Python traceback. Where do you look first, and how do you find the line you need to fix?</p>
+        <p class="iv-ask">Walk me through debugging a Python bug: how do you read the traceback, and when and how would you use your editor&#x27;s debugger instead?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
-            <li>Read it from the bottom: the last line holds the exception type and its message.</li>
-            <li>The lines above list the chain of calls with the most recent call last, each naming a file, a line number, the function and the source line.</li>
+            <li>Read the traceback from the bottom: the last line holds the exception type and message, and the calls above it are listed most recent last.</li>
             <li>Walk upward until you reach a line in a file you wrote, which is usually where the bad value came from.</li>
-            <li>The row of ~ and ^ under a source line marks the part of that line that failed.</li>
+            <li>A traceback appears only for an unhandled exception, so a wrong answer with no error needs the debugger, which also shows every value without editing in print calls.</li>
+            <li>In VS Code, set a breakpoint by clicking the margin beside a line or pressing F9 and start with F5; Step Over is F10, Step Into F11, Step Out Shift+F11.</li>
+            <li>While paused, the Variables view shows the local and global values of the paused function and the Call Stack view shows the active calls.</li>
           </ul>
+          <p class="iv-fu"><b>A follow-up to expect:</b> What is the difference between Step Over and Step Into?</p>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>
       </div>
@@ -4317,14 +4324,15 @@
           <a href="../exit-criteria/qc-4-ai-ml-tensorflow-vector-dbs.html#qc4.ai-ml-fundamentals.R28" title="Can explain why accuracy misleads for imbalanced classification and choose between precision and recall by what a wrong answer costs."><code>qc4.ai-ml-fundamentals.R28</code></a>
           <span class="iv-day">Taught on <a href="../weeks/week-07/day-1-mlp-backprop-and-digit-classifier.html">Week 7, day 1: Multi-layer perceptrons, backprop &amp; digit classifier</a></span>
         </div>
-        <p class="iv-ask">About one image in eleven is a 5. Why is accuracy a poor score for a 5 detector? And if missing a real 5 is the costly mistake, which score do you watch?</p>
+        <p class="iv-ask">About one image in eleven is a 5. Why is accuracy a poor score for a 5 detector? And how do you decide whether to favour precision or recall on a problem?</p>
         <details class="iv-ans">
           <summary>A good answer covers</summary>
           <ul>
             <li>A model that always answers not 5 scores about 91% accuracy and has a recall of 0: it never finds a 5.</li>
             <li>On an unbalanced problem accuracy rewards ignoring the rare class, so read precision, recall and a confusion matrix beside it.</li>
-            <li>Recall counts the misses, the real 5s the model did not find, so it is the score to watch here; precision counts the false alarms among the images called 5.</li>
-            <li>Too many misses is a sign to move the decision threshold of a yes-or-no model: lowering it from 0.5 to 0.3 raises recall and lowers precision.</li>
+            <li>Choose by what a wrong answer costs. Favour recall when a miss, a false negative, is the costly mistake, as with a fraud let through or a malignant case called benign.</li>
+            <li>Favour precision when a false alarm, a false positive, is the costly mistake, as with a spam filter hiding a real email in spam.</li>
+            <li>A missed cancer costs far more than a further test, so a cancer detector sets its decision threshold below 0.5, raising recall and lowering precision.</li>
           </ul>
         </details>
         <div class="iv-marks" hidden><span>How did it go?</span><button type="button" class="iv-mark" data-mark="got" aria-pressed="false">Got it</button><button type="button" class="iv-mark" data-mark="shaky" aria-pressed="false">Shaky</button><button type="button" class="iv-mark" data-mark="missed" aria-pressed="false">Missed</button></div>

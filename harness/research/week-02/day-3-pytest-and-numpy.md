@@ -22,6 +22,8 @@ version-stamps:
 - `pytest -k expression` selects tests whose names match the expression — [pytest: How to invoke pytest](https://docs.pytest.org/en/stable/how-to/usage.html)
 - `pytest -v` raises verbosity so each test is printed on its own line with its result — [pytest: Managing pytest's output](https://docs.pytest.org/en/stable/how-to/output.html)
 - A decorator is a function applied with `@` syntax to the function defined on the next line: `@name` above `def f` is shorthand for `f = name(f)` — [Python glossary: decorator](https://docs.python.org/3/glossary.html#term-decorator)
+- A decorator that wraps a function defines an inner `wrapper(*args, **kwargs)` that does its own work and calls `f(*args, **kwargs)`, and `@functools.wraps(f)` on the wrapper keeps the original `__name__` and docstring (without it the name would be `'wrapper'`) — [functools.wraps](https://docs.python.org/3/library/functools.html#functools.wraps)
+- `time.perf_counter()` is the clock for measuring a short duration; its reference point is undefined, so only the difference between two calls is valid — [time.perf_counter](https://docs.python.org/3/library/time.html#time.perf_counter)
 - The standard library ships `unittest`, so a Python install can run unit tests with no third-party package — [unittest — Unit testing framework](https://docs.python.org/3/library/unittest.html)
 - pytest runs `unittest.TestCase`-based tests as well as its own plain-function tests — [pytest: How to use unittest-based tests with pytest](https://docs.pytest.org/en/stable/how-to/unittest.html)
 - On a list, `* 2` repeats the sequence and `+` only concatenates another sequence, so `hours + 1` raises `TypeError` — [Python: Common sequence operations](https://docs.python.org/3/library/stdtypes.html#common-sequence-operations)
@@ -57,7 +59,7 @@ version-stamps:
   - Testing error paths is part of unit testing: `pytest.raises` turns "this input must fail" into an assertion that fails if no exception is raised — [pytest: How to write and report assertions](https://docs.pytest.org/en/stable/how-to/assert.html)
 
 ### Pytest
-- Interview questions: How does pytest find tests?; What is a fixture and why use one instead of repeating set-up?; How do you run the same test against several inputs?
+- Interview questions: How does pytest find tests?; What is a fixture and why use one instead of repeating set-up?; How do you run the same test against several inputs?; How would you write a decorator that times or logs every call to a function? (qc1.python.R16)
 - Adjacent concept: `unittest` against pytest — interviewers ask why many teams choose pytest; plain `assert` with readable failure reports and fixtures requested by name are the usual answer.
 - Trade-off or limit: A parametrised test packs many cases into one definition, which is shorter but hides which case failed unless the report says so; pytest builds an ID from each parameter set (for example `test_sla_hours[high-4]`) and reports every case separately — [pytest: How to parametrize fixtures and test functions](https://docs.pytest.org/en/stable/how-to/parametrize.html)
 - Recognise on sight: `@pytest.fixture` above `def sample_desk():`, and `@pytest.mark.parametrize("priority, hours", [("high", 4), ...])` above a test
@@ -68,6 +70,9 @@ version-stamps:
   - A requirements file lists pinned packages such as `pytest==9.1.1`, and `pip install -r requirements.txt` installs everything in it, which is how a fresh clone rebuilds the same environment — [pip: Requirements File Format](https://pip.pypa.io/en/stable/reference/requirements-file-format/)
   - A test can request several fixtures at once, for example the built-in `tmp_path` and a project fixture such as `sample_desk`, and fixtures can themselves request other fixtures — [pytest: How to use fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html)
   - `@name` above a `def` hands the function to `name`; pytest uses that to register a fixture or to mark a test — [Python glossary: decorator](https://docs.python.org/3/glossary.html#term-decorator)
+  - Decorators for timing and logging (qc1.python.R16): the decorator returns an inner `wrapper(*args, **kwargs)` (the `*args` parameter receives a tuple of extra positional arguments, `**kwargs` a dict of keyword arguments) that runs its own lines before and after calling `func(*args, **kwargs)` and returns the result; the `functools.wraps` example prints a line before each call, the shape of a logging decorator — [functools.wraps](https://docs.python.org/3/library/functools.html#functools.wraps), [Python tutorial: Arbitrary Argument Lists](https://docs.python.org/3/tutorial/controlflow.html#arbitrary-argument-lists)
+  - `@functools.wraps(func)` on the wrapper copies the wrapped function's `__name__`, `__doc__` and other attributes onto it; without it, the decorated function reports its name as `'wrapper'` — [functools.wraps](https://docs.python.org/3/library/functools.html#functools.wraps)
+  - A timing decorator reads `time.perf_counter()` before and after the call and subtracts: the counter has the highest available resolution for short durations, and its reference point is undefined, so only the difference is meaningful — [time.perf_counter](https://docs.python.org/3/library/time.html#time.perf_counter)
 
 ### Numpy
 - Interview questions: Why is a NumPy array faster and more compact than a list of numbers?; What does `arr * 2` do, and what does `lst * 2` do?; What are `dtype` and `shape`, and what happens when you put a float into an int array?
@@ -106,6 +111,9 @@ version-stamps:
 - pytest: API reference — https://docs.pytest.org/en/stable/reference/reference.html
 - unittest — Unit testing framework — https://docs.python.org/3/library/unittest.html
 - Python glossary: decorator — https://docs.python.org/3/glossary.html#term-decorator
+- functools.wraps — https://docs.python.org/3/library/functools.html#functools.wraps
+- time.perf_counter — https://docs.python.org/3/library/time.html#time.perf_counter
+- Python tutorial: Arbitrary Argument Lists — https://docs.python.org/3/tutorial/controlflow.html#arbitrary-argument-lists
 - Python: Common sequence operations — https://docs.python.org/3/library/stdtypes.html#common-sequence-operations
 - Python: Boolean type — https://docs.python.org/3/library/stdtypes.html#boolean-type-bool
 - Python: Built-in functions, max — https://docs.python.org/3/library/functions.html#max

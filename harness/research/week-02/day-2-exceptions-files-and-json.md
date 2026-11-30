@@ -21,6 +21,8 @@ version-stamps:
 - A bare except: also catches KeyboardInterrupt and SystemExit, so name the exception type you expect — [Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
 - The raise statement raises a given exception, and raise ... from err records err as the direct cause shown in the traceback — [The raise statement](https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement)
 - KeyError, ValueError and TypeError are built-in exceptions with distinct meanings: missing key, right type but unacceptable value, wrong type — [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html)
+- The VS Code debugger pauses a program, shows its state and steps through code; a breakpoint is set by selecting the editor margin beside a line or pressing F9, and F5 (or the Run and Debug view) starts a session — [Debug code with Visual Studio Code](https://code.visualstudio.com/docs/debugtest/debugging)
+- The Python Debugger extension is installed automatically with the Python extension for VS Code, and the run button's menu offers "Python Debugger: Debug Python File" for a single script — [Python debugging in VS Code](https://code.visualstudio.com/docs/python/debugging)
 - FileNotFoundError and FileExistsError are subclasses of OSError — [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html)
 - open() takes a mode: "r" reads (default), "w" truncates or creates, "a" appends, "x" creates and fails if the file exists — [Built-in Functions: open](https://docs.python.org/3/library/functions.html#open)
 - When encoding is omitted, text mode uses a platform-dependent default, so pass encoding="utf-8" explicitly — [Built-in Functions: open](https://docs.python.org/3/library/functions.html#open)
@@ -36,7 +38,7 @@ version-stamps:
 ## Notes depth (D-0040; one block per curriculum subtopic, sized for a 4500–7000-word study page; every claim-bearing line carries [title](official url))
 
 ### Errors
-- Interview questions: How do you read a traceback?; What do KeyError, ValueError and TypeError each mean?; Follow-up: how does a SyntaxError differ from an exception raised while the program runs, and why can a try in the same file not catch it?
+- Interview questions: How do you read a traceback?; What do KeyError, ValueError and TypeError each mean?; Follow-up: how does a SyntaxError differ from an exception raised while the program runs, and why can a try in the same file not catch it?; How would you use your editor's debugger to find a bug, and when is it better than reading the traceback or adding print calls? (qc1.python.R19)
 - Adjacent concept: Exception hierarchy (BaseException, Exception, OSError) — a handler for a parent type catches its children, which decides what an except clause matches.
 - Trade-off or limit: A SyntaxError is found before the program runs, so it cannot be handled in the same file — [Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
 - Recognise on sight: `Traceback (most recent call last):` then `File "desk.py", line 12, in <module>` and a last line such as `KeyError: 'urgent'`
@@ -46,6 +48,11 @@ version-stamps:
   - ValueError is raised when an argument has the right type but an unacceptable value, as in int("TD-7") — [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html)
   - TypeError is raised when an operation is applied to the wrong type, as in len(5) — [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html)
   - A missing colon is a SyntaxError reported with the line and a caret — [Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
+  - IDE debugging tools (qc1.python.R19): the VS Code debugger lets you "pause your application, inspect its state, and step through code"; set a breakpoint by selecting the editor margin next to a line or pressing F9, and start with F5 or the Run and Debug view — [Debug code with Visual Studio Code](https://code.visualstudio.com/docs/debugtest/debugging)
+  - For Python, the Python Debugger extension comes with the Python extension for VS Code; "Python Debugger: Debug Python File" from the run button's menu debugs the open script — [Python debugging in VS Code](https://code.visualstudio.com/docs/python/debugging)
+  - Debug toolbar: Continue (F5) resumes until the next breakpoint; Step Over (F10) runs the current line without stepping into its calls; Step Into (F11) steps into the function called on the line; Step Out (Shift+F11) finishes the current function and pauses in its caller; Stop is Shift+F5 — [Debug code with Visual Studio Code](https://code.visualstudio.com/docs/debugtest/debugging)
+  - While paused, the highlighted line is the one that runs next; VARIABLES shows the local and global variables of the selected stack frame, CALL STACK shows the active function calls, and the Debug Console evaluates expressions in that frame — [Debug code with Visual Studio Code](https://code.visualstudio.com/docs/debugtest/debugging)
+  - When a debugger beats a traceback or print calls: a traceback appears only when an exception goes unhandled, so a wrong result with no error leaves nothing to read; the debugger shows every variable at a paused line without editing the source, and a logpoint writes a message to the Debug Console without pausing, so values can be inspected "without adding logging statements to your source code" — [Debug code with Visual Studio Code](https://code.visualstudio.com/docs/debugtest/debugging), [Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html)
 
 ### Exception handling
 - Interview questions: When would you raise an exception yourself?; What does finally guarantee?; Follow-up: what does `__cause__` hold after `raise ... from err`, and how does that differ from `__context__`?
@@ -144,6 +151,8 @@ version-stamps:
 - json — https://docs.python.org/3/library/json.html
 - datetime — https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat
 - logging — https://docs.python.org/3/library/logging.html
+- Debug code with Visual Studio Code — https://code.visualstudio.com/docs/debugtest/debugging
+- Python debugging in VS Code — https://code.visualstudio.com/docs/python/debugging
 
 ## Glossary terms (3–8; one-sentence plain-language definitions; aka = alternate surface forms)
 

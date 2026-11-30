@@ -36,7 +36,7 @@
           <span><b>Week 1</b> · Day 5</span>
           <span>Fri Oct 16, 2026</span>
           <span>Agile for developers, Git &amp; Python fundamentals</span>
-          <span><b>~45 min</b> · reference notes @150 wpm · diagram · check</span>
+          <span><b>~47 min</b> · reference notes @150 wpm · diagram · check</span>
           <span class="verified">Sources checked 2026-10-12 · python 3.15</span>
         </div>
         <p class="summary">This page assumes Thursday's data types: a ticket stored as a dict, a queue of
@@ -534,7 +534,7 @@ print(stack)</code></pre>
         of a kind of object, and an object built from a class is called an instance of it. <code>str</code> is a class and
         <code>"Printer jams"</code> is an instance. Object-oriented programming, OOP, means organising a program around
         classes you write yourself, each one keeping some data together with the rules that use it.</p>
-        <p>Interviewers usually ask for three ideas by name.</p>
+        <p>Interviewers usually ask for four ideas by name.</p>
         <ul>
           <li>Encapsulation means keeping data together with the rules that
         use it, so callers go through methods instead of reaching into the data. Python classes support it, but all members are public by
@@ -547,6 +547,11 @@ print(stack)</code></pre>
         behaviour: any object that has the method the code calls will do, whatever its class. The glossary calls this duck
         typing.<sup class="cite"><a href="#src-15">15</a></sup> A function that calls <code>ticket.deadline()</code> works
         for every kind of ticket that has a <code>deadline</code> method.</li>
+          <li>Abstraction means code relies on what an object can do, its methods, without depending on how they work
+        inside. A function that reads from a file object can be handed any object with <code>read()</code> and
+        <code>readline()</code> methods.<sup class="cite"><a href="#src-14">14</a></sup> Python's <code>abc</code> module
+        writes such a set of required methods, an interface, into a base class; the week 2 day 5 page covers
+        it.<sup class="cite"><a href="#src-15">15</a></sup></li>
         </ul>
         <h3>Writing a class: __init__, self and methods</h3>
         <p>A class statement holds methods, written with <code>def</code> inside the class body. Names with two underscores
@@ -632,7 +637,8 @@ print(hasattr(t, "assignee"), vars(t)["assignee"])</code></pre>
           <div class="k">Say it in an interview</div>
           <p>Encapsulation keeps data and the rules that use it together behind methods. Inheritance builds a class on an
           existing one. Polymorphism means the same call works on different kinds of objects; in Python that's duck typing,
-          so the object only needs the method, not a particular class.</p>
+          so the object only needs the method, not a particular class. Abstraction means callers use an object's methods
+          without depending on how they work inside.</p>
           <p>A class is the definition and an object is one instance of it. Self is that instance, passed in automatically
           when I call a method on it.</p>
           <p>I switch from a dict to a class when several functions keep reaching into the same keys. The class puts those
@@ -699,14 +705,57 @@ print(e.manager, e.deadline())</code></pre>
         base-class method that calls another method on <code>self</code> may end up running the subclass's
         override.<sup class="cite"><a href="#src-14">14</a></sup> A change in the parent changes the child. Keep
         inheritance for a true is-a relation, and hold an object in an attribute otherwise.</p>
+        <h3>Overriding versus overloading</h3>
+        <p>Overloading is a different idea from overriding: several methods share one name but take different parameters,
+        and each call picks the version that matches its arguments. Python has no overloading of that kind. A
+        <code>def</code> statement binds the name to a new function object,<sup class="cite"><a href="#src-5">5</a></sup>
+        so a second <code>def</code> with the same name replaces the first.</p>
+<pre data-run="python"><code>def describe(ticket):
+    return f"Ticket {ticket}"
+
+
+def describe(ticket, verbose):
+    return f"Ticket {ticket}, full details"
+
+
+print(describe(101, True))
+describe(101)</code></pre>
+        <p>The first call prints <code>Ticket 101, full details</code>. The second stops with
+        <code>TypeError: describe() missing 1 required positional argument: 'verbose'</code>, because the one-parameter
+        version is gone. Python's answer is one function that covers every case, with a default argument such as
+        <code>verbose=False</code> or with <code>*args</code>.<sup class="cite"><a href="#src-19">19</a></sup></p>
         <h3>Several base classes and the method resolution order</h3>
         <p>A Python class may list more than one base class.<sup class="cite"><a href="#src-14">14</a></sup> Python then
         needs a fixed order in which to search the bases for a method, called the method resolution order, and it is the
         usual next question once <code>super()</code> is explained. The single-base case above is the starting point: when
         a name is missing on the subclass, lookup moves on to the base.<sup class="cite"><a href="#src-14">14</a></sup></p>
+<pre data-run="python"><code>class Emailer:
+    def notify(self):
+        return "email"
+
+
+class Texter:
+    def notify(self):
+        return "text"
+
+
+class Alert(Emailer, Texter):
+    pass
+
+
+print(Alert().notify())
+print(Alert.__mro__)</code></pre>
+<pre class="out">email
+(&lt;class '__main__.Alert'&gt;, &lt;class '__main__.Emailer'&gt;, &lt;class '__main__.Texter'&gt;, &lt;class 'object'&gt;)</pre>
+        <p>Both bases define <code>notify</code>, and Python searches them left to right, so <code>Emailer</code>, listed
+        first, wins.<sup class="cite"><a href="#src-14">14</a></sup> <code>__mro__</code> holds that order, ending with
+        <code>object</code>, the base of every class; <code>Alert.mro()</code> computes the same
+        order.<sup class="cite"><a href="#src-9">9</a></sup><sup class="cite"><a href="#src-6">6</a></sup> Write
+        <code>class Alert(Texter, Emailer):</code> and the first line prints <code>text</code>.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>An override can build on the parent's version through super().</li>
           <li>A type check rejects every subclass.</li>
+          <li>Python has no overloading: a second def with the same name replaces the first.</li>
         </ul></div>
         <div class="callout interview">
           <div class="k">Say it in an interview</div>
@@ -715,6 +764,8 @@ print(e.manager, e.deadline())</code></pre>
           <p>Isinstance is true for the class and any of its subclasses, while comparing the type with double equals only
           matches the exact class. So isinstance is usually what I want, and often I don't need a type check at all if the
           object has the method.</p>
+          <p>Overloading means one name with different parameter lists. Python doesn't have it, because a second def
+          replaces the first, so I give the one function default arguments instead.</p>
         </div>
       </section>
 
@@ -1066,6 +1117,7 @@ assert [a(), b()] == [2, 50], "two counters count on their own"</code></pre>
           <li id="src-16"><a href="https://docs.python.org/3/library/exceptions.html" target="_blank" rel="noopener">Built-in exceptions</a> — StopIteration and when next() raises it.</li>
           <li id="src-17"><a href="https://docs.python.org/3/reference/executionmodel.html" target="_blank" rel="noopener">Language reference — Execution model</a> — which blocks create a scope and how an assignment makes a name local.</li>
           <li id="src-18"><a href="https://docs.python.org/3/reference/simple_stmts.html" target="_blank" rel="noopener">Language reference — Simple statements</a> — the global and nonlocal statements.</li>
+          <li id="src-19"><a href="https://docs.python.org/3/faq/programming.html#how-can-i-overload-constructors-or-methods-in-python" target="_blank" rel="noopener">Programming FAQ — How can I overload constructors (or methods) in Python?</a> — default arguments and <code>*args</code> in place of overloading.</li>
         </ul>
       </section>
 

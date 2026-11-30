@@ -381,6 +381,41 @@ print(sample_tickets())</code></pre>
         the same kind of bookkeeping: they note the function down so pytest can use it later. In other people's code you
         spot a decorator by the <code>@</code> at the start of a line directly above a <code>def</code>, sometimes stacked
         two or three deep.</p>
+        <h3>A decorator that wraps each call: timing and logging</h3>
+        <p>A decorator can also return a new function, usually named <code>wrapper</code>, that runs lines of its own
+        around every call to the original.<sup class="cite"><a href="#src-33">33</a></sup> The wrapper takes
+        <code>*args</code>, which collects positional arguments into a tuple, and <code>**kwargs</code>, which collects
+        keyword arguments into a dict, so it accepts whatever the original accepts and passes it
+        on.<sup class="cite"><a href="#src-35">35</a></sup></p>
+<pre><code>import functools
+import time
+
+
+def timed(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        print(f"{func.__name__} took {elapsed:.6f} s")
+        return result
+    return wrapper
+
+
+@timed
+def count_open(tickets):
+    return len([t for t in tickets if t["status"] == "open"])
+
+
+print(count_open([{"status": "open"}, {"status": "closed"}]))
+print(count_open.__name__)</code></pre>
+        <p>Run as a script, this prints a line such as <code>count_open took 0.000002 s</code>, whose number changes from
+        run to run, then <code>1</code> and <code>count_open</code>. <code>time.perf_counter()</code> is a clock for short
+        durations, and only the difference between two readings means anything.<sup class="cite"><a href="#src-34">34</a></sup></p>
+        <p><code>@functools.wraps(func)</code> copies the original's name and docstring onto the wrapper; without it, the
+        last line prints <code>wrapper</code>.<sup class="cite"><a href="#src-33">33</a></sup> A logging decorator has the
+        same shape: in place of the two clock readings, the wrapper writes a line such as
+        <code>log.info("calling %s", func.__name__)</code> before the call.</p>
         <h3>Fixtures: set-up a test asks for by name</h3>
         <p>A fixture is a function marked with <code>@pytest.fixture</code>; a test receives its return value by naming
         the fixture as a parameter.<sup class="cite"><a href="#src-9">9</a></sup> Without one, every test that needs the same
@@ -448,6 +483,7 @@ def test_sla_hours(priority, hours):
         tuples above a test and by square-bracket IDs in a verbose run.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>A decorator hands the function below it to the name after the at sign.</li>
+          <li>A wrapping decorator runs its own lines before and after every call, as a timer or logger does.</li>
           <li>A fixture is set-up a test asks for by naming it as a parameter.</li>
           <li>Parametrize runs one test once per case and reports each case under its own ID.</li>
         </ul></div>
@@ -459,6 +495,9 @@ def test_sla_hours(priority, hours):
           <p>To run one test against several inputs I use pytest dot mark dot parametrize with a list of input and
           expected-value pairs. pytest runs the function once per pair and reports each under its own ID, so I can still
           see exactly which case failed.</p>
+          <p>To time every call I write a decorator that returns a wrapper taking star args and star-star kwargs. It reads
+          time dot perf_counter before and after calling the original and prints the difference. functools dot wraps keeps
+          the original name.</p>
         </div>
       </section>
 
@@ -827,6 +866,9 @@ assert raises(ValueError, longest_breach, [3.0], -1), "a negative limit raises V
           <li id="src-30"><a href="https://docs.python.org/3/library/functions.html#max" target="_blank" rel="noopener">Python: Built-in functions, max</a> — the empty-iterable error and <code>default=</code>.</li>
           <li id="src-31"><a href="https://docs.python.org/3/tutorial/floatingpoint.html" target="_blank" rel="noopener">Python tutorial: Floating-Point Arithmetic: Issues and Limitations</a> — why <code>0.1 + 0.2 == 0.3</code> is False.</li>
           <li id="src-32"><a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement" target="_blank" rel="noopener">Python reference: The assert statement</a> — what happens to <code>assert</code> under <code>python -O</code>.</li>
+          <li id="src-33"><a href="https://docs.python.org/3/library/functools.html#functools.wraps" target="_blank" rel="noopener">Python: functools.wraps</a> — a wrapper function and keeping the original's name.</li>
+          <li id="src-34"><a href="https://docs.python.org/3/library/time.html#time.perf_counter" target="_blank" rel="noopener">Python: time.perf_counter</a> — the clock for timing a short piece of code.</li>
+          <li id="src-35"><a href="https://docs.python.org/3/tutorial/controlflow.html#arbitrary-argument-lists" target="_blank" rel="noopener">Python tutorial: Arbitrary Argument Lists</a> — <code>*args</code> and <code>**kwargs</code>.</li>
         </ul>
       </section>
 

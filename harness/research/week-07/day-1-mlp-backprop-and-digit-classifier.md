@@ -37,6 +37,7 @@ version-stamps:
 - Early stopping halts training when a monitored metric such as `val_loss` stops improving. — [EarlyStopping](https://www.tensorflow.org/api_docs/python/tf/keras/callbacks/EarlyStopping)
 - `confusion_matrix(y_true, y_pred)` puts true classes on the rows and predicted classes on the columns. — [confusion_matrix](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html)
 - Precision is TP / (TP + FP), recall is TP / (TP + FN), and F1 is their harmonic mean. — [precision_recall_fscore_support](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html)
+- Choose the score by what a wrong answer costs: favour recall when false negatives (misses) are more expensive than false positives; favour precision when the positive predictions must be right, since precision improves as false positives decrease (the guide's spam example: precision keeps spam-labelled emails really spam). — [Classification: Accuracy, recall, precision, and related metrics (Google ML Crash Course)](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
 - The TensorBoard callback writes event files to `log_dir`, and the Scalars tab plots loss and metrics per epoch. — [TensorBoard callback](https://www.tensorflow.org/api_docs/python/tf/keras/callbacks/TensorBoard)
 - In notebooks TensorBoard opens with `%load_ext tensorboard` then `%tensorboard --logdir <dir>`. — [Get started with TensorBoard](https://www.tensorflow.org/tensorboard/get_started)
 - TFLearn status as checked on 2026-11-18 (the plan's wording): the last release is 0.5.0 (2020-11-11, PyPI), the last commit on its `master` branch is 2020-11-30, and it does not import on Colab's TensorFlow 2.21, because `tflearn/layers/recurrent.py` imports `is_sequence` from `tensorflow.python.util.nest`, which TensorFlow 2.21 no longer defines, and its `__init__.py` calls `tf.disable_v2_behavior()`; Tuesday's research brief confirms the import failure by one run in a scratch Colab notebook before any page quotes it as run, so Monday's page states the status and never says it was run. — [tflearn on PyPI](https://pypi.org/project/tflearn/); [tflearn on GitHub](https://github.com/tflearn/tflearn)
@@ -88,7 +89,7 @@ version-stamps:
   - The update is plain gradient descent, `w - 0.02 * slope`; at rate 0.02 the loss falls from 0.25 to about 0.091, so this step does not overshoot (arithmetic on the worked row, not a property of any optimizer) — [SGD](https://www.tensorflow.org/api_docs/python/tf/keras/optimizers/SGD)
 
 ### MLP digit classifier using TensorFlow
-- Interview questions: Walk me through a model you built, in order; How do you read training and validation curves together?; Why hold a test set out and use it once?
+- Interview questions: Walk me through a model you built, in order; How do you read training and validation curves together?; Why hold a test set out and use it once?; Why does accuracy mislead on an unbalanced problem, and when do you favour precision over recall or recall over precision? (qc4.ai-ml-fundamentals.R28)
 - Adjacent concept: evaluation beyond accuracy (confusion matrix, precision, recall, F1) — it says which digits the model confuses; averaged metrics stay for week 8.
 - Trade-off or limit: flattening 28 x 28 images discards which pixels are neighbours, which a CNN keeps — [Convolutional Neural Network (CNN)](https://www.tensorflow.org/tutorials/images/cnn)
 - Recognise on sight: `Dense(128, activation="relu")`, `Dense(10, activation="softmax")`, `loss="sparse_categorical_crossentropy"`, `optimizer="adam"`.
@@ -97,6 +98,8 @@ version-stamps:
   - Validation loss rising while training loss falls is overfitting; training on 1,000 rows for 50 epochs shows it — [Overfit and underfit](https://www.tensorflow.org/tutorials/keras/overfit_and_underfit)
   - Fixed validation rows (the last 6,000 of `x_train`) make a before-and-after comparison fair — [Training and evaluation with the built-in methods](https://www.tensorflow.org/guide/keras/training_with_built_in_methods)
   - A model that always answers "not 5" scores about 91% accuracy and has recall 0 for digit 5 (arithmetic: 5s are about one row in eleven of MNIST; the notebook prints the figure on `y_val`) — [precision_recall_fscore_support](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html)
+  - Favour recall when a miss (a false negative) is the costly mistake; favour precision when a false alarm (a false positive) is, because precision improves as false positives decrease. Week 6's cost examples carry over: card fraud and diagnosis (the costly mistake is a miss) favour recall; a spam filter (the costly mistake is a real email hidden in spam, a false alarm) favours precision, so that emails labelled spam really are spam — [Classification: Accuracy, recall, precision, and related metrics (Google ML Crash Course)](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
+  - In tumour detection a missed cancer costs much more than further diagnostic tests, so physicians prioritise high recall and accept more false positives and lower precision; for a yes-or-no model that means a decision threshold below 0.5 — [Tuning the decision threshold for class prediction](https://scikit-learn.org/stable/modules/classification_threshold.html)
   - Expected figures on this setup are about 97 to 98% validation accuracy for the 784-128-10 network (to be restamped by the fresh run) — [Keras quickstart](https://www.tensorflow.org/tutorials/quickstart/beginner)
 
 ### TensorBoard
@@ -121,6 +124,8 @@ version-stamps:
 - TensorBoard callback — https://www.tensorflow.org/api_docs/python/tf/keras/callbacks/TensorBoard
 - tf.keras.datasets.mnist.load_data — https://www.tensorflow.org/api_docs/python/tf/keras/datasets/mnist/load_data
 - confusion_matrix — https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html
+- Classification: Accuracy, recall, precision, and related metrics (Google ML Crash Course) — https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall
+- Tuning the decision threshold for class prediction — https://scikit-learn.org/stable/modules/classification_threshold.html
 - Perceptron (scikit-learn user guide) — https://scikit-learn.org/stable/modules/linear_model.html#perceptron
 - Neural network models (scikit-learn user guide) — https://scikit-learn.org/stable/modules/neural_networks_supervised.html
 - tflearn on PyPI — https://pypi.org/project/tflearn/

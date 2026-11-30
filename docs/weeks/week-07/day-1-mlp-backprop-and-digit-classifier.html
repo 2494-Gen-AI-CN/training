@@ -721,6 +721,20 @@ print(f"recall   {recall_score(is_five_true, always_not_five):.3f}")</code></pre
         <p>The accuracy comes out at about 0.91 and the recall at 0.000: it never finds a 5.<sup class="cite"><a href="#src-23">23</a></sup>
         On an unbalanced problem, where one class is rare, accuracy
         rewards ignoring the rare class. Recall counts the misses, so it exposes the trick at once.</p>
+        <h3>Choosing precision or recall</h3>
+        <p>A miss and a false alarm rarely cost the same. Favour recall when a miss, a false negative, is the costly
+        mistake. Favour precision when the costly mistake is a false alarm, a false positive, since precision rises as
+        false alarms fall.<sup class="cite"><a href="#src-25">25</a></sup></p>
+        <table>
+          <thead><tr><th>Problem</th><th>The costly mistake</th><th>Favour</th></tr></thead>
+          <tbody>
+            <tr><td>Card fraud, diagnosis</td><td>a miss: a fraud let through, a malignant case called benign</td><td>recall</td></tr>
+            <tr><td>Spam filter</td><td>a false alarm: a real email hidden in spam</td><td>precision</td></tr>
+          </tbody>
+        </table>
+        <p>A missed cancer costs far more than a further test, so a cancer detector aims for high recall. Its decision
+        threshold, the probability above which a yes-or-no model answers yes, goes below 0.5, raising recall and
+        lowering precision.<sup class="cite"><a href="#src-26">26</a></sup></p>
         <h3>Error analysis: the digits it gets wrong</h3>
         <p>The last check is to look at the mistakes themselves. The helper draws images in a grid with a title under
         each.</p>
@@ -760,7 +774,8 @@ show_image_grid(x_val[wrong], [f"true {y_val[i]}, predicted {val_pred[i]}" for i
           predicted, and then precision and recall per class. Precision is how many of the things I flagged were right;
           recall is how many of the real ones I found. F1 combines them and is only high when both are.</p>
           <p>Accuracy misleads when classes are unbalanced. If fives are one in eleven, a model that never says five
-          gets about ninety-one percent accuracy and finds none of them.</p>
+          gets about ninety-one percent accuracy and finds none of them. I favour recall when a miss costs more, as in
+          fraud, and precision when a false alarm does, as in spam.</p>
         </div>
       </section>
 
@@ -979,6 +994,8 @@ assert [round(v, 3) for v in digit_scores([5, 5, 5, 3, 3, 8], [5, 5, 3, 5, 3, 8]
           <li id="src-22"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html" target="_blank" rel="noopener">sklearn.metrics.confusion_matrix</a> — true classes on the rows, predicted on the columns.</li>
           <li id="src-23"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html" target="_blank" rel="noopener">sklearn.metrics.precision_recall_fscore_support</a> — precision, recall and F1 from the counts.</li>
           <li id="src-24"><a href="https://www.tensorflow.org/tutorials/images/cnn" target="_blank" rel="noopener">Convolutional Neural Network (CNN)</a> — the image model that keeps which pixels are neighbours.</li>
+          <li id="src-25"><a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall" target="_blank" rel="noopener">Classification: Accuracy, recall, precision, and related metrics, Google ML Crash Course</a> — when to favour recall or precision.</li>
+          <li id="src-26"><a href="https://scikit-learn.org/stable/modules/classification_threshold.html" target="_blank" rel="noopener">Tuning the decision threshold for class prediction</a> — a cancer detector tuned for recall.</li>
         </ul>
       </section>
 

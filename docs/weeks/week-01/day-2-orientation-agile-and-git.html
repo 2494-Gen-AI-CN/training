@@ -503,18 +503,16 @@ git status</code></pre>
       <section class="step" data-diagram="0" data-step="5">
         <div class="tag">Mechanics</div>
         <h2>Commit, branch, merge and conflicts</h2>
-        <p>With a repository and an identity in place, the everyday loop is commit, branch and merge. A conflict is what
-        happens when two branches change the same line, and resolving one by hand is a skill every reviewer expects.</p>
+        <p>The everyday loop is commit, branch and merge. A conflict is what happens when two branches change the same
+        line.</p>
         <h3>Commit, branch and merge</h3>
         <p><code>git commit -m "message"</code> records the staged snapshot; without <code>-m</code> it opens the configured
         editor. <code>git log --oneline</code> lists one commit per line.<sup class="cite"><a href="#src-25">25</a></sup> A
         branch is a lightweight movable pointer to a commit.<sup class="cite"><a href="#src-30">30</a></sup></p>
-        <p><code>git branch feature</code> creates one and leaves you where you were; <code>git switch</code> (Git 2.23 and
-        later) moves HEAD, and <code>git switch -c</code> creates and switches in one
+        <p><code>git branch feature</code> creates one and leaves you where you were; <code>git switch</code> moves HEAD, and <code>git switch -c</code> creates and switches in one
         step.<sup class="cite"><a href="#src-31">31</a></sup> Forget the switch and your commits land on <code>main</code>,
         so the later merge reports "Already up to date".</p>
-        <p>Short-lived feature branches merged into a main line are how teams
-        keep work in progress away from everyone else. Because a branch is only a pointer, creating one costs almost
+        <p>Because a branch is only a pointer, creating one costs almost
         nothing, and HEAD tells Git which pointer moves forward when you commit.<sup class="cite"><a href="#src-30">30</a></sup></p>
 <pre><code>git add hello.py .gitignore
 git commit -m "Add greet function and .gitignore"
@@ -545,19 +543,38 @@ print(greet("Toronto").upper())
         <code>HELLO, TORONTO!</code>. After <code>git add hello.py</code> and
         <code>git commit -m "Merge feature/shout into main"</code>, <code>git log --oneline --graph</code> draws the two
         branches splitting and rejoining at a commit with two parents.<sup class="cite"><a href="#src-34">34</a></sup></p>
-        <p>How big a conflict gets is largely in your hands. A branch that lives for a day and is merged soon shares few
-        changed lines with anyone else's work, so it collides less often, and when it does the markers surround a few lines
-        rather than half a file. Long-lived branches drift apart, and the merge at the end of them is where whole afternoons
+        <p>A branch that lives for a day and is merged soon shares few changed lines with other work, so it collides less
+        often and its conflicts are small. Long-lived branches drift apart, and their final merge is where whole afternoons
         go.</p>
-        <p>In someone else's history you recognise a resolved conflict as a diamond in the graph whose merge commit
-        names the branch it brought in, such as "Merge feature/shout into main". A file in a pull request that still
-        contains <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> is the mistake a reviewer spots first, because the file no longer
+        <p>In a graph a resolved conflict is a diamond whose merge commit names the branch it brought in. A file in a pull
+        request that still contains <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> is the mistake a reviewer spots first, because the file no longer
         runs.</p>
+        <h3>Pull requests, forks and the merge options</h3>
+        <p>On GitHub a merge usually goes through a pull request, a reviewed request to merge one branch into another.
+        Push the branch, click Compare &amp; pull request, and pick the base branch to merge into and the compare branch
+        holding your changes.<sup class="cite"><a href="#src-47">47</a></sup> After approval it is
+        merged.<sup class="cite"><a href="#src-54">54</a></sup> A conflict disables the Merge pull request button: fix
+        simple ones on GitHub, others in a local clone, then push.<sup class="cite"><a href="#src-48">48</a></sup></p>
+        <p>A branch lives inside one repository. A fork is a separate repository copied from another, the upstream, with
+        its own settings and permissions.<sup class="cite"><a href="#src-49">49</a></sup> A pull request from a fork
+        proposes changes to the upstream.<sup class="cite"><a href="#src-50">50</a></sup></p>
+        <p>Rebasing replays each commit of a branch on top of another, giving the same result as a merge with a
+        straight-line history. Replayed commits are new ones, so rebase only work you have not
+        pushed.<sup class="cite"><a href="#src-51">51</a></sup> GitHub's merge button offers three
+        methods:<sup class="cite"><a href="#src-52">52</a></sup></p>
+        <table>
+          <thead><tr><th>Method</th><th>What lands on the base branch</th></tr></thead>
+          <tbody>
+            <tr><td>Merge pull request</td><td>The commits plus a merge commit</td></tr>
+            <tr><td>Squash and merge</td><td>All the commits combined into one</td></tr>
+            <tr><td>Rebase and merge</td><td>Each commit, one by one, no merge commit</td></tr>
+          </tbody>
+        </table>
         <h3>Setting changes aside with git stash</h3>
-        <p>Halfway through an edit you may need a clean working tree, because a quick fix belongs on <code>main</code>.
+        <p>Mid-edit, a quick fix on <code>main</code> needs a clean working tree.
         <code>git stash</code> saves your local modifications to a new stash entry and rolls the working tree and the
-        index back to <code>HEAD</code>.<sup class="cite"><a href="#src-45">45</a></sup> The files look untouched, so
-        you can switch branches freely.</p>
+        index back to <code>HEAD</code>.<sup class="cite"><a href="#src-45">45</a></sup> You can then switch
+        branches freely.</p>
 <pre><code>git stash
 git switch main
 # ...fix, commit, switch back...
@@ -568,8 +585,7 @@ git stash pop</code></pre>
         conflict, Git keeps the entry until you resolve it and drop it
         yourself.<sup class="cite"><a href="#src-45">45</a></sup></p>
         <h3>Branching from an older commit</h3>
-        <p>A branch does not have to start at the tip. When a fix should build on the point before a change you do not
-        want, read the history and pick the commit.</p>
+        <p>A branch can also start at an older commit, picked from the history.</p>
 <pre><code>git log --oneline</code></pre>
 <pre class="out">c3d4e5f Add farewell function
 b2c3d4e Add greet function and .gitignore
@@ -579,8 +595,7 @@ a1b2c3d Initial commit</pre>
         the name. <code>git switch -c fix/greeting b2c3d4e</code> creates the branch at that commit and moves you onto
         it.<sup class="cite"><a href="#src-31">31</a></sup> <code>git branch fix/greeting b2c3d4e</code> creates it
         there and leaves you where you are.<sup class="cite"><a href="#src-46">46</a></sup> With no start point the branch
-        begins at <code>HEAD</code>, which is why every earlier example started at the
-        tip.<sup class="cite"><a href="#src-46">46</a></sup></p>
+        begins at <code>HEAD</code>.<sup class="cite"><a href="#src-46">46</a></sup></p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>A branch is a lightweight movable pointer to a commit.</li>
           <li>A fast-forward only moves the pointer; diverged branches get a merge commit with two parents.</li>
@@ -648,7 +663,7 @@ git log --oneline --graph
 git push</code></pre>
         <p>The first command fetches, sees the histories cannot be fast-forwarded, and stops with "Not possible to
         fast-forward, aborting." without touching your files. The second merges the two histories with a merge commit, and
-        the graph shows a new split and rejoin.<sup class="cite"><a href="#src-39">39</a></sup> Rebasing is the other way to reconcile, and week 2 covers it.</p>
+        the graph shows a new split and rejoin.<sup class="cite"><a href="#src-39">39</a></sup> Rebasing is the other way to reconcile, and the previous step explains it.</p>
         <p>The same rule
         explains a rejected push: the remote refuses a non-fast-forward update, one where the remote branch has commits you
         do not have, so you fetch and merge before pushing again rather than overwrite a teammate's
@@ -678,32 +693,28 @@ git push</code></pre>
       <section class="step" data-diagram="0" data-step="7">
         <div class="tag">Practice</div>
         <h2>The Git exercise: a history a reviewer can read</h2>
-        <p>The day's exercise is a real repository on GitHub with a feature branch, a merge, one resolved conflict and
-        commit messages a teammate could read, marked against a rubric. Git accepts any commit, so the rubric marks what Git
-        does not check: whether the history explains itself and whether the merge really happened.</p>
+        <p>The exercise is a GitHub repository with a feature branch, a merge, one resolved conflict and readable commit
+        messages, marked against a rubric. The rubric marks what Git does not check: whether the
+        history explains itself and the merge really happened.</p>
         <h3>Commit messages that tell the story</h3>
         <p>A good commit message is a short summary line of about 50 characters in the imperative mood ("Add login form",
         not "Added" or "fix"), a blank line, then a body that explains what changed and why rather than
-        how.<sup class="cite"><a href="#src-41">41</a></sup> The diff already shows how. Tools such as
-        <code>git log --oneline</code> and <code>git shortlog</code> show only the first line, so the summary has to make
-        sense on its own.<sup class="cite"><a href="#src-42">42</a></sup></p>
+        how.<sup class="cite"><a href="#src-41">41</a></sup> Tools such as
+        <code>git log --oneline</code> and <code>git shortlog</code> show only the first line, so the summary must stand
+        alone.<sup class="cite"><a href="#src-42">42</a></sup></p>
 <pre><code>git commit -m "Document how to run hello.py" -m "New teammates kept asking how to start the script, so the README now says it."
 git log -1
 git log --oneline</code></pre>
-        <p><code>git log -1</code> shows the full message: the summary, a blank line, and the body sentence explaining why
-        the change was made.<sup class="cite"><a href="#src-34">34</a></sup> <code>git log --oneline</code> shows only "Document how to run hello.py" next to its short
-        hash, and the commits below it should read the same way, as a list of changes someone could review one at a
-        time.</p>
+        <p><code>git log -1</code> shows the full message, summary and body.<sup class="cite"><a href="#src-34">34</a></sup> <code>git log --oneline</code> shows only "Document how to run hello.py" next to its short
+        hash, and the commits below it should read the same way.</p>
         <div class="ix-spot" data-snippet="3f2a1c9 final2&#10;8b7d0e4 update&#10;1a2b3c4 fix&#10;b4a1a27 Add greet function and .gitignore" data-q="Git accepted all four commits. Which ones would a reviewer send back, and why?" data-a="The top three. None of their summary lines says what changed, so the one-line log tells no story. Only the bottom one is an imperative summary a teammate can act on."></div>
         <p>Pro Git also asks for each commit to be a logically separate changeset.<sup class="cite"><a href="#src-41">41</a></sup>
-        That takes discipline before you commit, because you split your work into focused pieces instead of saving
-        everything at the end of the day. The payoff goes to whoever reads the log next, often you, who can follow one
-        change at a time and find the commit that introduced a bug.</p>
+        That takes discipline, and lets the next reader follow one change at a time and find the commit that introduced a
+        bug.</p>
         <h3>Proving a conflict is really resolved</h3>
         <p>The two classic mistakes are committing a file with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> still inside it, and
-        running <code>git merge --abort</code> then carrying on as if the merge had happened. Resolving means editing the
-        file, removing all three marker lines, then staging and committing.<sup class="cite"><a href="#src-32">32</a></sup>
-        Two checks before the commit catch the first mistake:</p>
+        running <code>git merge --abort</code> then carrying on as if the merge had
+        happened.<sup class="cite"><a href="#src-32">32</a></sup> Two checks before the commit catch the first mistake:</p>
 <pre><code>git diff --check
 python hello.py
 git add hello.py
@@ -711,17 +722,20 @@ git commit -m "Merge feature/shout into main"</code></pre>
         <p><code>git diff --check</code> warns when your changes introduce conflict markers or whitespace errors, and prints
         nothing when the file is clean.<sup class="cite"><a href="#src-24">24</a></sup> Running the script is the second
         check: a leftover marker is a <code>SyntaxError</code>, and a clean resolution prints <code>HELLO, TORONTO!</code>
-        followed by the farewell line. The graph is the check for the second mistake. After a real resolution,
-        <code>git log --oneline --graph</code> shows a merge commit with two parents; after an abort it shows no merge at
-        all.</p>
+        followed by the farewell line. The graph catches the second: after a real resolution
+        <code>git log --oneline --graph</code> shows a merge commit with two parents, after an abort no merge.</p>
         <h3>Branching strategies</h3>
         <p>Feature branches isolate work in progress from the main line until it is ready to
         merge.<sup class="cite"><a href="#src-43">43</a></sup> The alternative is everyone committing straight to
         <code>main</code>, which is simpler and works for one person, and turns every half-finished change into everyone's
         problem once there are several.</p>
-        <p>Teams choose a strategy and write it down, usually in the same working agreement
-        that holds the Definition of Done. For the exercise the strategy is fixed: work on a feature branch, merge it into
-        <code>main</code>, and push both to GitHub.</p>
+        <p>Git flow keeps two long-lived branches, <code>master</code> for production-ready
+        code and <code>develop</code> for the next release, plus feature, release and hotfix branches; it suits software shipped in numbered
+        versions.<sup class="cite"><a href="#src-53">53</a></sup> GitHub flow keeps one default branch, and every change
+        goes branch, push, pull request, review, merge.<sup class="cite"><a href="#src-54">54</a></sup> It suits a web app
+        delivered continuously.<sup class="cite"><a href="#src-53">53</a></sup></p>
+        <p>Teams write their choice down, usually beside the Definition of Done. The exercise fixes it: a feature branch
+        merged into <code>main</code>, both pushed to GitHub.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>A good commit summary is short, imperative, and stands alone.</li>
           <li>Resolving a conflict means removing all three marker lines, then staging and committing.</li>
@@ -803,6 +817,14 @@ git commit -m "Merge feature/shout into main"</code></pre>
           <li id="src-44"><a href="https://www.mountaingoatsoftware.com/agile/user-stories" target="_blank" rel="noopener">Mountain Goat Software — User Stories</a> — the "As a … I want … so that …" template, its three parts, and tasks against stories.</li>
           <li id="src-45"><a href="https://git-scm.com/docs/git-stash" target="_blank" rel="noopener">git-stash reference</a> — <code>stash</code>, <code>stash pop</code> and <code>stash list</code>.</li>
           <li id="src-46"><a href="https://git-scm.com/docs/git-branch" target="_blank" rel="noopener">git-branch reference</a> — the optional <code>&lt;start-point&gt;</code> after a branch name.</li>
+          <li id="src-47"><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request" target="_blank" rel="noopener">GitHub Docs — Creating a pull request</a> — the base and compare branches.</li>
+          <li id="src-48"><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts" target="_blank" rel="noopener">GitHub Docs — About merge conflicts</a> — why a conflicted pull request cannot be merged.</li>
+          <li id="src-49"><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks" target="_blank" rel="noopener">GitHub Docs — About forks</a> — a fork against a branch.</li>
+          <li id="src-50"><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork" target="_blank" rel="noopener">GitHub Docs — Creating a pull request from a fork</a> — proposing changes to the upstream.</li>
+          <li id="src-51"><a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing" target="_blank" rel="noopener">Pro Git — Rebasing</a> — replaying commits, and the perils of rebasing pushed work.</li>
+          <li id="src-52"><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github" target="_blank" rel="noopener">GitHub Docs — About merge methods on GitHub</a> — merge commit, squash and merge, rebase and merge.</li>
+          <li id="src-53"><a href="https://nvie.com/posts/a-successful-git-branching-model/" target="_blank" rel="noopener">Vincent Driessen — A successful Git branching model</a> — git flow from its author, with his 2020 note on when it fits.</li>
+          <li id="src-54"><a href="https://docs.github.com/en/get-started/using-github/github-flow" target="_blank" rel="noopener">GitHub Docs — GitHub flow</a> — branch, pull request, review, merge.</li>
         </ul>
       </section>
 

@@ -89,6 +89,30 @@ KeyError: 'urgent'</code></pre>
         of <code>~</code> and <code>^</code> marks the part of the line that failed. In a bug report or a chat message,
         that last line is the first thing a teammate asks you to paste.</p>
         <div class="ix-predict" data-q="A traceback has three frames: main() in ticket_desk.py, then load_desk in storage.py, then a file inside Python's own json package. Which line do you read first, and which frame are you most likely to change?" data-a="The last line, with the exception type and message. Then walk up to the lowest frame in a file you wrote, here storage.py: the library frame is where the bad value arrived, and your code is where it came from."></div>
+        <h3>Pausing the program in the VS Code debugger</h3>
+        <p>A traceback appears only when an exception goes unhandled, so a function that quietly returns a wrong answer
+        leaves nothing to read.<sup class="cite"><a href="#src-1">1</a></sup> A debugger pauses a
+        running program so you can inspect its state and step through the code.<sup class="cite"><a href="#src-14">14</a></sup>
+        The code editor VS Code has one, installed for Python with the Python
+        extension.<sup class="cite"><a href="#src-15">15</a></sup></p>
+        <p>Set a breakpoint, a line where the program will pause, by clicking the margin beside that line or pressing F9.
+        Start with F5, or with Python Debugger: Debug Python File from the run button's
+        menu.<sup class="cite"><a href="#src-15">15</a></sup> The highlighted line runs
+        next, and these keys move on:<sup class="cite"><a href="#src-14">14</a></sup></p>
+        <table>
+          <thead><tr><th>Key</th><th>Action</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>F5</td><td>Continue</td><td>Runs on to the next breakpoint</td></tr>
+            <tr><td>F10</td><td>Step Over</td><td>Runs the line without entering its function calls</td></tr>
+            <tr><td>F11</td><td>Step Into</td><td>Enters the function called on the current line</td></tr>
+            <tr><td>Shift+F11</td><td>Step Out</td><td>Finishes the current function and pauses in its caller</td></tr>
+            <tr><td>Shift+F5</td><td>Stop</td><td>Ends the session</td></tr>
+          </tbody>
+        </table>
+        <p>The Variables view lists the local and global names of the paused function with their values, and the Call
+        Stack view lists the active calls, the same chain a traceback prints.<sup class="cite"><a href="#src-14">14</a></sup>
+        A print call shows one value and means editing and rerunning; the debugger shows every value without touching the
+        source. For a crash, read the traceback first, then put a breakpoint on the line it names in your own code.</p>
         <h3>KeyError, ValueError and TypeError</h3>
         <p>Three built-in exceptions turn up most often, and each has a precise meaning.</p>
         <ul>
@@ -140,6 +164,8 @@ SyntaxError: expected ':'</code></pre>
           <div class="k">Say it in an interview</div>
           <p>I read a traceback from the bottom. The last line gives me the exception type and the message, and the lines
           above are the calls that led there, most recent last, so I walk up until I reach a line in my own code.</p>
+          <p>With no traceback, or to see the values behind one, I set a breakpoint in VS Code, press F5, step through
+          and watch the Variables view.</p>
           <p>A KeyError means a dictionary lookup used a key that isn't there. A ValueError means the type was right but the
           value wasn't usable, like turning the text TD-7 into an integer. A TypeError means the operation doesn't work on
           that type at all, like asking a number for its length.</p>
@@ -813,6 +839,8 @@ assert raises(TypeError, survives_json, {"opened_at": datetime(2026, 10, 19, 8, 
           <li id="src-11"><a href="https://docs.python.org/3/library/os.html#os.remove" target="_blank" rel="noopener">os — os.remove</a> — the older way to delete a file by its path.</li>
           <li id="src-12"><a href="https://docs.python.org/3/library/json.html" target="_blank" rel="noopener">json</a> — dump, dumps, load, loads, the type table and JSONDecodeError.</li>
           <li id="src-13"><a href="https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat" target="_blank" rel="noopener">datetime — fromisoformat</a> — writing a datetime as ISO 8601 text and reading it back.</li>
+          <li id="src-14"><a href="https://code.visualstudio.com/docs/debugtest/debugging" target="_blank" rel="noopener">Debug code with Visual Studio Code</a> — breakpoints, stepping, and the Variables and Call Stack views.</li>
+          <li id="src-15"><a href="https://code.visualstudio.com/docs/python/debugging" target="_blank" rel="noopener">Python debugging in VS Code</a> — the Python Debugger extension and debugging one script.</li>
         </ul>
       </section>
 

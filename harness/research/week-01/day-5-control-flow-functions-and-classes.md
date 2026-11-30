@@ -100,7 +100,7 @@ version-stamps:
   - `list.copy()` makes a shallow copy, so nested objects are shared between the copies — [Python tutorial: More on Lists](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists)
 
 ### OOP concepts
-- Interview questions: What are encapsulation, inheritance and polymorphism?; What is the difference between a class and an object?; When would you write a class instead of using a dict?
+- Interview questions: What are encapsulation, inheritance, polymorphism and abstraction? (qc1.python.R07); What is the difference between a class and an object?; When would you write a class instead of using a dict?
 - Adjacent concept: Composition versus inheritance — "has-a or is-a" is the question that follows the four OOP principles.
 - Trade-off or limit: A class bundles data with the rules that use it, but adds ceremony; for a record with no behaviour a dict or tuple is lighter, and Python does not enforce privacy, only a naming convention — [Python tutorial: Private Variables](https://docs.python.org/3/tutorial/classes.html#private-variables)
 - Recognise on sight: `self._tickets = []` in `__init__` (single underscore marks internal use) and methods that read `self`.
@@ -110,9 +110,11 @@ version-stamps:
   - Polymorphism in Python is by behaviour: any object with the needed method works, whatever its class — [Python glossary: duck-typing](https://docs.python.org/3/glossary.html#term-duck-typing)
   - Calling a class creates an instance and passes it as `self` to `__init__` — [Python tutorial: Class Objects](https://docs.python.org/3/tutorial/classes.html#class-objects)
   - An instance can store other objects in its data attributes (the tutorial's instance variables), which is how a `Desk` holds its list of tickets — [Python tutorial: Class and Instance Variables](https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables)
+  - Abstraction, the fourth principle: code relies on what an object can do, its methods, rather than how they work; the tutorial's example is that code expecting a particular abstract data type can often be passed a class that emulates its methods, such as any object with `read()` and `readline()` in place of a file object — [Python tutorial: Odds and Ends](https://docs.python.org/3/tutorial/classes.html#odds-and-ends)
+  - Abstract base classes provide a way to define interfaces, and you create your own with the `abc` module (taught on the week 2 day 5 page; named only here) — [Python glossary: abstract base class](https://docs.python.org/3/glossary.html#term-abstract-base-class)
 
 ### Inheritance
-- Interview questions: How does a subclass override a method?; What does `super()` do?; What is the difference between `isinstance` and `type(x) == C`?
+- Interview questions: How does a subclass override a method?; What does `super()` do?; What is the difference between `isinstance` and `type(x) == C`?; What is the difference between method overloading and overriding, and does Python have overloading? (qc1.python.R08); How does Python pick the method when a class has two base classes that both define it? (qc1.python.R15)
 - Adjacent concept: Method resolution order with multiple inheritance — the question that follows once `super()` is explained.
 - Trade-off or limit: A subclass depends on the attributes and methods it inherits, and a base-class method that calls another method on `self` may end up running the subclass's override, so the two classes are coupled and a change in the parent changes the child — [Python tutorial: Inheritance](https://docs.python.org/3/tutorial/classes.html#inheritance). Editorial guidance, not from the source: keep inheritance for a true is-a relation and prefer holding an object (composition) otherwise.
 - Recognise on sight: `class UrgentTicket(Ticket):` with a method that calls `super().method()`.
@@ -122,6 +124,11 @@ version-stamps:
   - `isinstance(obj, Cls)` is true for instances of `Cls` and of its subclasses — [Built-in functions: isinstance](https://docs.python.org/3/library/functions.html#isinstance)
   - `issubclass(Sub, Base)` tests class relationships rather than instances — [Built-in functions: issubclass](https://docs.python.org/3/library/functions.html#issubclass)
   - If a subclass defines `__init__` it must call the parent's `__init__` itself, or the parent's setup does not run — [Data model: object.__init__](https://docs.python.org/3/reference/datamodel.html#object.__init__)
+  - A function definition is an executable statement whose execution binds the function name in the current local namespace to a function object, so a second `def` with the same name rebinds it and the first function is gone: Python has no overloading by signature (several same-named functions told apart by their parameters) — [Compound statements: Function definitions](https://docs.python.org/3/reference/compound_stmts.html#function-definitions)
+  - In place of overloading, Python writes a single function or method that catches all cases with default arguments, or with a variable-length argument list (`*args`); the same approach works for all method definitions — [Programming FAQ: How can I overload constructors (or methods) in Python?](https://docs.python.org/3/faq/programming.html#how-can-i-overload-constructors-or-methods-in-python)
+  - A class may list several bases, `class DerivedClassName(Base1, Base2, Base3):`; in the simplest cases the search for an inherited attribute is depth-first, left-to-right, so a name missing on the derived class is looked for in `Base1` (and its bases) before `Base2` — [Python tutorial: Multiple Inheritance](https://docs.python.org/3/tutorial/classes.html#multiple-inheritance)
+  - `type.__mro__` is the tuple of classes considered when looking for base classes during method resolution, and `type.mro()` computes that order, its result stored in `__mro__` — [Data model: type.__mro__ and type.mro()](https://docs.python.org/3/reference/datamodel.html#type.__mro__)
+  - `object` is the ultimate base class of all other classes, so it ends every method resolution order — [Built-in functions: object](https://docs.python.org/3/library/functions.html#object)
 
 ### Iterators
 - Interview questions: What is the difference between an iterable and an iterator?; What does a `for` loop do under the hood?; Why can an iterator be consumed only once?
@@ -180,6 +187,7 @@ version-stamps:
 - PEP 8 — Style Guide for Python Code — https://peps.python.org/pep-0008/
 - PEP 257 — Docstring Conventions — https://peps.python.org/pep-0257/
 - Design and History FAQ — https://docs.python.org/3/faq/design.html
+- Programming FAQ — How can I overload constructors (or methods) in Python? — https://docs.python.org/3/faq/programming.html#how-can-i-overload-constructors-or-methods-in-python
 
 ## Glossary terms (3–8; one-sentence plain-language definitions; aka = alternate surface forms)
 
