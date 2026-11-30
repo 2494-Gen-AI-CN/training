@@ -90,7 +90,7 @@ KeyError: 'urgent'</code></pre>
         that last line is the first thing a teammate asks you to paste.</p>
         <div class="ix-predict" data-q="A traceback has three frames: main() in ticket_desk.py, then load_desk in storage.py, then a file inside Python's own json package. Which line do you read first, and which frame are you most likely to change?" data-a="The last line, with the exception type and message. Then walk up to the lowest frame in a file you wrote, here storage.py: the library frame is where the bad value arrived, and your code is where it came from."></div>
         <h3>Pausing the program in the VS Code debugger</h3>
-        <p>A traceback appears only when an exception goes unhandled, so a function that quietly returns a wrong answer
+        <p>A traceback appears only when an exception goes unhandled, so a function that silently returns a wrong answer
         leaves nothing to read.<sup class="cite"><a href="#src-1">1</a></sup> A debugger pauses a
         running program so you can inspect its state and step through the code.<sup class="cite"><a href="#src-14">14</a></sup>
         The code editor VS Code has one, installed for Python with the Python
