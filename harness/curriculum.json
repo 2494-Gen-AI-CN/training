@@ -992,7 +992,8 @@
             "Upsert",
             "Vector partitioning using metadata",
             "Distance metrics"
-          ]
+          ],
+          "taught": "2026-12-02"
         },
         {
           "day": 4,
