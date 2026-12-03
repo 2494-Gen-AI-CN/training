@@ -1016,7 +1016,8 @@
             "NER helper function",
             "Vector embedding in batches",
             "Metadata processing"
-          ]
+          ],
+          "taught": "2026-12-03"
         },
         {
           "day": 5,
