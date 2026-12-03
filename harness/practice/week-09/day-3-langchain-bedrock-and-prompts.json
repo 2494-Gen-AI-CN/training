@@ -1,0 +1,197 @@
+{
+  "day": "w09d3",
+  "page": "docs/weeks/week-09/day-3-langchain-bedrock-and-prompts.html",
+  "assessed": "2026-12-03",
+  "verdict": "full",
+  "summary": "The day lends itself to three small standard-library Python tasks on the plain data around a model call (pricing a call from token counts, reading a Converse reply dictionary, cleaning a parsed keyword list) and to five choice questions on judgements the page names the wrong ways (which RAG failure, which checkpoint refused, a reply cut at max_tokens, the f-string that bypasses the context hole, loading a stranger's prompt file), and not to any task that calls Bedrock or imports boto3 or LangChain, which run only on the learner's laptop.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Introduction to retrieval-augmented generation (RAG)",
+      "suitable": true,
+      "reason": "RAG is a concept with no behaviour a Python check can see, but the step teaches a diagnosis the reader can get wrong and names the wrong ways: a wrong answer is a missed document or a model that strayed outside the context, and fine-tuning or a better model fixes neither. A choice question on what to change when the printed retrieved documents do hold the refund article fits.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Introduction to models: chat, embedding and the store",
+      "suitable": true,
+      "reason": "The step's prices are arithmetic a function can return: Nova Lite at US$0.06 in and US$0.24 out per million tokens, Titan V2 at US$0.02 in with no output price, worked on the page for a 1,000-in, 200-out prompt. A cost function over a model id and two token counts runs on the standard library, and pricing output like input or charging Titan for output both fail a check.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "Bedrock fundamentals and an overview of Amazon Bedrock architecture",
+      "suitable": true,
+      "reason": "IAM, signing and endpoints are AWS services no page check can reach, but the step teaches which checkpoint refused a call and why the policy is narrow, with the run that ended in AccessDeniedException for Nova Micro. A choice question on that refusal fits, its wrong options taken from the page's least privilege and root-user rules and the step 3 error table.",
+      "task": "t3"
+    },
+    {
+      "step": 3,
+      "title": "API usage via AWS SDK: boto3 and the Converse API",
+      "suitable": true,
+      "reason": "boto3 cannot run in the page, but the reply it returns is a plain dictionary whose shape the page tables in full, so a function over a hand-built reply runs with nothing faked. The page names the slips a check catches: response[\"output\"][\"text\"] fails, and a reply that stopped at max_tokens raises no error.",
+      "task": "t4"
+    },
+    {
+      "step": 4,
+      "title": "Using LLMs with LangChain examples, and connecting Bedrock to LangChain",
+      "suitable": true,
+      "reason": "ChatBedrockConverse, invoke, batch and stream need langchain-aws and AWS access, so no Python task runs without a fake model. The step does teach a judgement the brief names as the one learners get wrong, reading an answer cut at max_tokens as a bug, so a choice question fits; the trainer may judge it too close to the Check yourself question on the same cut and drop it.",
+      "task": "t5"
+    },
+    {
+      "step": 5,
+      "title": "Prompt templates",
+      "suitable": true,
+      "reason": "ChatPromptTemplate is LangChain, and a str.format stand-in would fake the class the step teaches. The step names three wrong ways to fill ANSWER_PROMPT (context pasted into the question with an f-string, the context left out, a single-string PromptTemplate for a prompt with rules), so a choice question on which call builds the grounded prompt fits.",
+      "task": "t6"
+    },
+    {
+      "step": 6,
+      "title": "Parsing output",
+      "suitable": true,
+      "reason": "The page shows what CommaSeparatedListOutputParser hands back, ['a', 'b ', 'c'] with the trailing space kept and a lead-in sentence turned into an item, and tells the code using the list to expect that noise. A function that cleans such a list is standard library, a sibling of keywords(), and each named kind of noise fails a check.",
+      "task": "t7"
+    },
+    {
+      "step": 7,
+      "title": "Serialization of prompts",
+      "suitable": true,
+      "reason": "dumps and loads are LangChain, and the round trip is the demo rung itself. The step teaches when loads must never run and names the wrong ways (trusting a file because it has the lc and constructor keys, relying on the default allowed_objects, reaching for the deprecated load_prompt), so a choice question on a prompt file from outside the team fits.",
+      "task": "t8"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "choice",
+      "title": "RAG",
+      "step": 0,
+      "idea": "The chatbot answers \"How long does a refund take?\" with a period that is not in the shop's refund rule, and the printed retrieved documents include the refund article kb-012. What do you change? The right answer: the retrieval worked and the model strayed outside the context, so tighten the system prompt's rule to answer using only the context and say it does not know otherwise.",
+      "checks": [
+        "Fix the search so it finds the refund article: catches misreading the failure, when the page says a missing article in the printed documents is the sign of a retrieval failure and here the article is present.",
+        "Fine-tune the model on the help-centre articles: catches the step's RAG-against-fine-tuning row, a training run for facts that belong in documents a person can edit and cite.",
+        "Switch to a larger, newer chat model: catches the page's point that the answer depends on the context and the rules, however good the model is."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Models and their prices",
+      "step": 1,
+      "idea": "The reader writes call_cost(model_id, input_tokens, output_tokens), returning the call's cost in US dollars from the page's on-demand prices: amazon.nova-lite-v1:0 at 0.06 per million input tokens and 0.24 per million output tokens, amazon.titan-embed-text-v2:0 at 0.02 per million input tokens and nothing for output. call_cost(\"amazon.nova-lite-v1:0\", 1000, 200) returns about 0.000108, the page's worked example.",
+      "checks": [
+        "A Nova Lite call of 0 input and 1,000,000 output tokens costs 0.24; an answer that prices output tokens at the input rate, missing the page's four-times rule, returns 0.06.",
+        "A Titan V2 call of 1,000,000 input tokens costs 0.02; an answer that applies Nova Lite's prices to every model returns 0.06.",
+        "A Titan V2 call passed 500 output tokens costs the same as with 0; an answer that bills the embedding model for output tokens, which the page says it has no price for, returns more.",
+        "The page's check_bedrock.py call of 21 input and 26 output tokens costs about 0.0000075; an answer that forgets to divide by a million returns 7.5."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t3",
+      "kind": "choice",
+      "title": "Bedrock and the path of a request",
+      "step": 2,
+      "idea": "A learner changes CHAT_MODEL_ID to Nova Micro and the call through the rag-course profile ends with AccessDeniedException: no identity-based policy allows the bedrock:InvokeModel action. What happened? The right answer: the IAM checkpoint refused, because the course policy allows InvokeModel only on the Nova Lite and Titan V2 ARNs, which is the least-privilege design working; go back to Nova Lite.",
+      "checks": [
+        "The access key is wrong, so run aws configure again: catches mixing up the checkpoints, when a credentials problem shows as NoCredentialsError or ProfileNotFound in the page's table and AccessDeniedException is the IAM check.",
+        "Change the policy to allow bedrock:InvokeModel on every resource: catches dropping least privilege, which the page keeps so a leaked key reaches only two cheap models.",
+        "Make the call with the root user's credentials, which can call any model: catches the IAM best practices the page lists, least privilege for each identity and the all-powerful root user kept behind multi-factor authentication."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Reading a Converse reply",
+      "step": 3,
+      "idea": "The reader writes read_reply(response), where response is a dictionary in the shape the page tables for a Converse reply, and returns a tuple (text, cut_off): the model's text from response[\"output\"][\"message\"][\"content\"][0][\"text\"], and True when stopReason is \"max_tokens\", False when it is \"end_turn\". For a reply holding \"Use the Forgot password link.\" with stopReason end_turn it returns (\"Use the Forgot password link.\", False).",
+      "checks": [
+        "The text comes back as a string from four levels down; an answer that reads response[\"output\"][\"text\"], the slip the page names, raises KeyError.",
+        "The text is the string itself; an answer that stops at [\"content\"] returns the list of content blocks.",
+        "A reply whose stopReason is \"max_tokens\" returns cut_off True; an answer that treats any reply without an error as finished returns False.",
+        "A reply whose stopReason is \"end_turn\" returns cut_off False."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t5",
+      "kind": "choice",
+      "title": "LangChain and Bedrock",
+      "step": 4,
+      "idea": "model.invoke(\"How do I reset my password?\") through make_model() returns a reply that ends mid-sentence, and no error was raised. What do you do? The right answer: read reply.response_metadata[\"stopReason\"], which says max_tokens because the answer reached the 400-token cap, and send a system message asking for a short answer, as check_bedrock.py does.",
+      "checks": [
+        "Run the same call again, since a cut reply is a dropped connection: catches the brief's pitfall of reading the max_tokens cut as a bug, when the stop reason shows the cap was reached.",
+        "Rebuild the model with ChatBedrock(model_id=...), the other Bedrock class: catches the page's point that ChatBedrock is for custom models, and the cut comes from max_tokens in either class.",
+        "Read reply.text() again with brackets to get the full answer: catches the brief's slip that text is a property, and the missing words were never written."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t6",
+      "kind": "choice",
+      "title": "Prompt templates",
+      "step": 5,
+      "idea": "With SAMPLE_CONTEXT and a customer's question in hand, which call fills ANSWER_PROMPT so the grounding rule guards the answer? The right answer: ANSWER_PROMPT.invoke({\"context\": SAMPLE_CONTEXT, \"question\": question}), one value per hole.",
+      "checks": [
+        "Pass the question with the context pasted in by an f-string and an empty context: catches the slip the page says raises no error, after which the grounding rule guards nothing.",
+        "Pass only the question, since the context is already in the system message: catches the missing variable, which raises KeyError naming context when the template runs.",
+        "Rebuild the prompt with PromptTemplate.from_template and fill it with format: catches the page's table, where a single string holds no system message for the rules a chat model needs."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t7",
+      "kind": "python",
+      "title": "Parsing output",
+      "step": 6,
+      "idea": "The reader writes clean_keywords(items), where items is the list CommaSeparatedListOutputParser returned, and returns a new list with each item stripped of surrounding spaces, dropping empty items and any item of more than four words (a lead-in sentence the parser kept), in the original order. clean_keywords([\"Here are some keywords for your search\", \"refund \", \" return policy\"]) returns [\"refund\", \"return policy\"].",
+      "checks": [
+        "\"refund \" comes back as \"refund\"; an answer that keeps items as the parser left them returns the trailing space the page's 'b ' shows.",
+        "A lead-in sentence of seven words is dropped; an answer that trusts the parsed list, the page's warning, keeps it as a keyword.",
+        "\"Account login issues\", a three-word keyword from the page's run, is kept; an answer that drops every item with a space in it loses it."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t8",
+      "kind": "choice",
+      "title": "Serialization of prompts",
+      "step": 7,
+      "idea": "A teammate finds a prompt file in a forum post that promises better answers and wants to read it in with the chatbot's load_prompt, which calls loads. What do you tell them? The right answer: never point loads at a file the team did not write; open it as plain JSON to read it, and copy any wording worth keeping into prompts.py, which stays the source.",
+      "checks": [
+        "Load it, since it opens with \"lc\": 1 and \"type\": \"constructor\": catches taking the marks of a serialised LangChain object as a sign the file is safe, when loads builds whatever classes the file names.",
+        "Load it, since allowed_objects=\"core\" is the default and keeps it safe: catches the page's rule that loads is kept for files your own code wrote, whatever the setting.",
+        "Load it with langchain_core.prompts.load_prompt instead: catches reaching for the older function the page lists as deprecated, which changes the call and leaves the stranger's file untrusted."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    }
+  ]
+}

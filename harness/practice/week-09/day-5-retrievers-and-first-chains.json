@@ -1,0 +1,146 @@
+{
+  "day": "w09d5",
+  "page": "docs/weeks/week-09/day-5-retrievers-and-first-chains.html",
+  "assessed": "2026-12-03",
+  "verdict": "full",
+  "summary": "The day lends itself to two small pure-Python tasks on numbers and ids the page prints (a relevance threshold over measured distances, and the unique union of several result lists in order of first appearance) and four choice tasks on judgements the page names the wrong ways for (the dict and passthrough, porting LLMChain, joining two chains at the seam, and where to look when an answer is wrong); it does not lend itself to running any retriever, chain or Bedrock call, since LangChain, Chroma and boto3 cannot load in the page.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Retrievers: a question in, documents out",
+      "suitable": true,
+      "reason": "as_retriever and Chroma cannot run in the page, but the threshold idea is plain arithmetic a function returns: relevance is 1 minus the cosine distance, documents under score_threshold are dropped, and an off-topic question gets an empty list where a plain retriever always returns k. The page's own numbers (0.508 for kb-012, banana bread at 0.09) make the cases.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Multi-query retrieval: asking the same question several ways",
+      "suitable": true,
+      "reason": "The de-duplication in multi_query_retrieve is pure Python (a dict, setdefault, list of the values) and its result is a list a check can read: each id once, in order of first appearance. A sibling over lists of article ids leaves out the rewriter and the retriever, so it does not hand over the demo function.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "LangChain chains: the pipe, a dict of runnables and the passthrough",
+      "suitable": true,
+      "reason": "No Python check can run a RunnableSequence in the page, but the step teaches a judgement the reader can get wrong: steps join only where one's output is the next one's input, and the answer prompt needs a dict with both context and question, which is why RunnablePassthrough sits in the dict. A choice task asks which first step feeds the answer chain.",
+      "task": "t3"
+    },
+    {
+      "step": 3,
+      "title": "LLMChain: the one-step chain from prompt to model to parser",
+      "suitable": true,
+      "reason": "The step's point is porting old LLMChain code, which needs LangChain to run; the page and the brief name the wrong ports (keeping the langchain_classic import, reading [\"text\"] from a chain that returns a plain string, dropping StrOutputParser). A choice task on which port to write fits; format_docs is pure Python but the page names no mistake in it for a check to catch.",
+      "task": "t4"
+    },
+    {
+      "step": 4,
+      "title": "SimpleSequentialChain: two steps where one output feeds the next",
+      "suitable": true,
+      "reason": "Joining make_clean_chain and make_rag_chain needs a model, so no Python task; the judgement is which join fits at the seam (dict in, string out, string in), and the brief names the wrong ways: the reversed order, wrapping the string in a {\"question\": ...} dict, and the legacy SimpleSequentialChain class. A choice task fits.",
+      "task": "t5"
+    },
+    {
+      "step": 5,
+      "title": "The retrieval chain end to end",
+      "suitable": true,
+      "reason": "The input() loop is typed input and the chain needs Bedrock, both outside the page. The step's table teaches a diagnosis the reader can get wrong, retrieval missed against the answer ignored the context, decided by reading the retrieved ids first; a choice task asks where to look when the right article is in the list and the reply still does not use it.",
+      "task": "t6"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "Retrievers",
+      "step": 0,
+      "idea": "The reader writes relevant_ids(distances, threshold, k=4): distances is a dict of article id to cosine distance, relevance is 1 minus the distance, and it returns at most k ids whose relevance is at or above threshold, most relevant first, or [] when none passes. relevant_ids({\"kb-012\": 0.508, \"kb-011\": 0.804, \"kb-029\": 0.854}, 0.3) returns [\"kb-012\"].",
+      "checks": [
+        "For distances like the banana-bread question's (all above 0.9) at threshold 0.3 the result is an empty list; returning the k closest anyway is the plain retriever's behaviour the page warns about.",
+        "Relevance is 1 minus the distance, so the id with the smallest distance comes first and a far article is dropped; comparing the raw distance with the threshold keeps the far articles and drops the near one.",
+        "When more ids pass than k, the result holds exactly k ids; ignoring k returns every passing id."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Multi-query retrieval",
+      "step": 1,
+      "idea": "The reader writes unique_union(results), where results is a list of lists of article ids, one inner list per query with the customer's own question first, and returns each id once in order of first appearance. unique_union([[\"kb-006\", \"kb-025\"], [\"kb-001\", \"kb-006\"], [\"kb-025\", \"kb-003\"]]) returns [\"kb-006\", \"kb-025\", \"kb-001\", \"kb-003\"].",
+      "checks": [
+        "An id found by several queries appears once; joining the lists end to end keeps every repeat, which the page's \"each chunk once\" rules out.",
+        "The ids come back in order of first appearance, the original question's results first; collecting them in a set or sorting them loses the order the dict keeps."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t3",
+      "kind": "choice",
+      "title": "LangChain chains",
+      "step": 2,
+      "idea": "Scenario: find is a retriever, format_docs joins documents into text, and make_chain() is ANSWER_PROMPT | model | StrOutputParser(), whose prompt needs context and question; the chain should start from one question string. Right answer: {\"context\": find | format_docs, \"question\": RunnablePassthrough()} | make_chain().",
+      "checks": [
+        "find | format_docs | make_chain() catches the reader who ignores the joining rule: format_docs returns a string, and the prompt takes a dict with context and question.",
+        "{\"context\": find | format_docs} | make_chain() catches the reader who forgets why RunnablePassthrough is there: the dict must also carry the question forward beside the context."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t4",
+      "kind": "choice",
+      "title": "LLMChain",
+      "step": 3,
+      "idea": "Scenario: inherited code reads chain = LLMChain(llm=llm, prompt=prompt) and answer = chain.invoke({...})[\"text\"], and it must run on LangChain 1.x. Right answer: chain = prompt | model | StrOutputParser() with answer = chain.invoke({...}).",
+      "checks": [
+        "Switching the import to from langchain_classic.chains import LLMChain catches the tempting fix the page names: it runs today but is legacy, deprecated and scheduled for removal in 2.0.0.",
+        "prompt | model | StrOutputParser() followed by chain.invoke({...})[\"text\"] catches the reader who keeps the old dict habit: a pipe ending in StrOutputParser returns a plain string, not a dict with a text key.",
+        "prompt | model with no parser catches the reader who forgets the parser: the model returns an AI message, not the plain string the old code handed on."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t5",
+      "kind": "choice",
+      "title": "SimpleSequentialChain",
+      "step": 4,
+      "idea": "Scenario: make_clean_chain() takes {\"message\": ...} and returns one clear question as a string; make_rag_chain() takes a question string and returns an answer string; the reader wants one chain that cleans a message, then answers it. Right answer: make_clean_chain() | make_rag_chain().",
+      "checks": [
+        "make_rag_chain() | make_clean_chain() catches the reader who ignores the seam: the RAG chain would receive the message dict and the cleaning chain a string.",
+        "make_clean_chain() | (lambda q: {\"question\": q}) | make_rag_chain() catches the input-shape mistake the brief names: make_rag_chain() takes a plain string, and a {\"question\": ...} dict sent into the search fails.",
+        "SimpleSequentialChain(chains=[make_clean_chain(), make_rag_chain()]) catches the copied-tutorial habit: the old class lives only in langchain-classic, and the current form is chain_one | chain_two."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t6",
+      "kind": "choice",
+      "title": "The retrieval chain",
+      "step": 5,
+      "idea": "Scenario: a customer writes \"i cant get in\" and the reply says nothing about resetting a password; running multi_query_retrieve on the same question shows kb-001 Resetting a forgotten password in the list. Right answer: the answer ignored the context, so look at the answer prompt and the model.",
+      "checks": [
+        "Changing the rewrites, k or a filter catches the reader who blames the search without reading the ids: those are the fixes for retrieval missed, and kb-001 is already in the list.",
+        "Switching the retriever to MMR for more variety catches reading MMR as better: it trades relevance for variety and does not touch an answer that ignored a retrieved article."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    }
+  ]
+}

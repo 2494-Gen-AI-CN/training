@@ -1,0 +1,135 @@
+{
+  "day": "w09d4",
+  "page": "docs/weeks/week-09/day-4-document-loaders-and-embeddings.html",
+  "assessed": "2026-12-03",
+  "verdict": "partial",
+  "summary": "The day lends itself to five standard-library tasks on the plain logic under each block (a csv.DictReader loader with CSVLoader's column rules, a character splitter with overlap and start_index, scaling a vector to length 1, ranking by cosine distance, and a reset-then-upsert rebuild over a dict), and not to the LangChain, Bedrock and Chroma calls themselves, which cannot run in the page, nor to the overview step, which is vocabulary and phases.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Introduction to data connections: the road from files to vectors",
+      "suitable": false,
+      "reason": "The step names the four blocks, the indexing and query phases and the one-model-per-collection rule; it has no behaviour a check can see, and its judgements (which phase a step belongs to, why MiniLM vectors cannot meet a Titan question) are Check yourself's first two questions, so a choice task would only repeat them as recall.",
+      "task": null
+    },
+    {
+      "step": 1,
+      "title": "Document loaders: files in, Documents out",
+      "suitable": true,
+      "reason": "The page's own way out of the sunset package is a loader written over csv.DictReader, which runs in the page; with a Document stood in for by a dict of page_content and metadata, CSVLoader's column rules (content columns as column: value lines, source and a 0-based int row in metadata, metadata values kept as strings) are values a check can read. The encoding=\"utf-8\" pitfall cannot be checked, since Pyodide reads UTF-8 by default.",
+      "task": "t1"
+    },
+    {
+      "step": 2,
+      "title": "Document transformers: splitting long text into chunks",
+      "suitable": true,
+      "reason": "LangChain's splitter cannot run in the page, but the rules the step teaches about its output (chunk_size counts characters, neighbouring chunks share up to chunk_overlap characters, start_index is the character offset, a short article stays one chunk, no text is dropped as week 8's cut dropped it) are all visible in the list a plain splitter returns.",
+      "task": "t2"
+    },
+    {
+      "step": 3,
+      "title": "Text embedding with Titan Text Embeddings V2",
+      "suitable": true,
+      "reason": "Titan and BedrockEmbeddings cannot run in the page, but what normalize=True does on the reader's machine, dividing each number by the vector's length so a dot product becomes the cosine similarity, is arithmetic a check can read from a returned list. The page names the mix-up a check catches: the dot product with itself is the length squared, not the length.",
+      "task": "t3"
+    },
+    {
+      "step": 4,
+      "title": "The vector store: Chroma through LangChain",
+      "suitable": true,
+      "reason": "Chroma cannot run in the page, but the score similarity_search_with_score returns in the cosine space is 1 minus the dot product of unit vectors, ranked lowest first, which a plain function over a dict of id to vector reproduces. The page names the mistake: reading the score as a similarity, where higher is better, returns the worst match first.",
+      "task": "t4"
+    },
+    {
+      "step": 5,
+      "title": "The ingest script, and running it twice",
+      "suitable": true,
+      "reason": "What a rerun does to the count is the behaviour of an upsert by id and a reset, which a dict standing in for the collection shows exactly: same ids replace rather than double, and without the reset ids a new chunk size no longer makes, such as post-3-452, stay behind. The page's own table names both outcomes.",
+      "task": "t5"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "Document loaders",
+      "step": 1,
+      "idea": "The reader writes load_csv(path, source_column, content_columns, metadata_columns), a hand-made loader over csv.DictReader that returns one dict per row with page_content (each content column as a column: value line, joined by newlines) and metadata (source from source_column, row counted from 0, then each metadata column as read). On a two-row help-centre file the first result is {\"page_content\": \"title: Resetting a forgotten password\\ntext: Choose Forgot password...\", \"metadata\": {\"source\": \"kb-001\", \"row\": 0, \"category\": \"account\", \"updated\": \"2025\"}}.",
+      "checks": [
+        "page_content holds both the title line and the text line; keeping only the text column means the title never reaches the embedding.",
+        "metadata[\"source\"] is the row's id and metadata[\"row\"] is the int 0 for the first row; counting rows from 1 or keeping the row number as text gives a different value.",
+        "metadata[\"updated\"] stays the string \"2025\" and the text column is not copied into metadata; CSVLoader keeps values as read and copies only the named columns.",
+        "An article whose text holds a comma inside a quoted field comes back whole; splitting each line on commas by hand cuts it at the comma."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Document transformers",
+      "step": 2,
+      "idea": "The reader writes split_text(text, chunk_size, chunk_overlap), a plain character splitter that returns a list of (start_index, chunk) pairs: each chunk at most chunk_size characters, each next chunk starting chunk_overlap characters before the previous one ends, the last one reaching the end of the text. split_text(\"abcdefghij\", 4, 1) returns [(0, \"abcd\"), (3, \"defg\"), (6, \"ghij\")].",
+      "checks": [
+        "No chunk is longer than chunk_size characters; counting words instead of characters gives chunks far longer than the size.",
+        "Each start_index is the chunk's character offset in the text, and neighbouring chunks share exactly chunk_overlap characters; stepping by chunk_size leaves no overlap, so a sentence cut at a boundary is whole in neither chunk.",
+        "The last chunk ends at the last character of the text; stopping after a fixed cut drops the tail, as week 8's 1,000-character cut did.",
+        "A text shorter than chunk_size comes back as one chunk starting at 0, as every help-centre article does."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "Text embedding",
+      "step": 3,
+      "idea": "The reader writes normalize(vector), which returns a new list with each number divided by the vector's length (the square root of its dot product with itself), what BedrockEmbeddings' normalize=True does on the reader's machine. normalize([3.0, 4.0]) returns [0.6, 0.8].",
+      "checks": [
+        "The returned vector's dot product with itself is 1.0 within a small tolerance; dividing by the dot product, which is the length squared, gives a vector of the wrong length.",
+        "For two vectors pointing different ways, the dot product of their normalized forms equals the cosine similarity of the originals, while the raw dot product does not; skipping the division leaves the long vector's score inflated.",
+        "A vector that already has length 1, as Titan V2 returns, comes back with the same numbers."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Vector store",
+      "step": 4,
+      "idea": "The reader writes search_with_score(query, records, k), where query is a unit vector and records a dict of article id to unit vector, returning the k closest as (id, distance) pairs with distance = 1 minus the dot product, lowest first, the shape Chroma's cosine space gives. search_with_score([1.0, 0.0], {\"kb-001\": [0.8, 0.6], \"kb-004\": [0.0, 1.0]}, 1) returns [(\"kb-001\", 0.2)] within rounding.",
+      "checks": [
+        "A record pointing the same way as the query scores 0.0; returning the dot product, a similarity, gives it 1.0.",
+        "The first pair has the lowest distance; sorting from high to low, as for a similarity, returns the worst match first.",
+        "The result holds exactly k pairs, each carrying the stored id; returning every record ignores k."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t5",
+      "kind": "python",
+      "title": "Ingest and rerun",
+      "step": 5,
+      "idea": "With a dict of id to text standing in for a collection, the reader writes rebuild(collection, ids, texts), which empties the collection as reset_collection() does, upserts every id with its text (adds new ids, replaces existing ones) and returns the count. Rebuilding with the ids [\"post-3-0\", \"post-3-452\"] and then with [\"post-3-0\", \"post-3-360\"] leaves two records and no post-3-452.",
+      "checks": [
+        "Calling rebuild twice with the same ids returns the same count both times; adding records to a list instead of keying them by id doubles it.",
+        "After a second run with new ids, an id the second run no longer makes is gone; skipping the reset leaves the stale chunk beside the new ones and the count grows.",
+        "When an id comes back with new text, the collection holds the new text once; keeping the first text for an id ignores the update half of upsert."
+      ],
+      "approved": null,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    }
+  ]
+}
