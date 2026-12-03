@@ -1071,7 +1071,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "LangChain orientation, Bedrock & prompts",
           "subtitle": "RAG intro · models · Bedrock fundamentals & architecture · AWS SDK · prompt templates · output parsing",
           "subtopics": [
@@ -1095,7 +1095,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "Data connections: loaders, embeddings & the vector store",
           "subtitle": "document loaders · transformers · text embedding · vector store",
           "subtopics": [
@@ -1114,7 +1114,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "Retrievers & the first chains",
           "subtitle": "retrievers · multi-query · LCEL chains · the retrieval chain",
           "subtopics": [

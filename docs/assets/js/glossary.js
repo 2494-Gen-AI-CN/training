@@ -386,6 +386,32 @@
     { term: "speaker notes", def: "Private notes attached to each slide that the presenter sees and the audience does not.", aka: ["presenter notes", "presenter view"] },
     { term: "reproducibility", def: "The property of a notebook that reruns from top to bottom on a fresh runtime and lands on the same, or very close, numbers.", aka: ["reproducible", "rerun from the top"] },
     { term: "mixed audience", def: "Listeners with different roles and different distance from the work, such as engineers and managers in one meeting.", aka: ["non-technical audience", "mixed technical audience"] },
+    // — week 9 · day 3 —
+    { term: "foundation model", def: "A large model trained on broad data that many applications reuse through an API instead of training their own.", aka: ["FM", "base model"] },
+    { term: "Amazon Bedrock", def: "AWS's managed service for calling foundation models from many providers through one API, billed per token to your own account.", aka: ["Bedrock"] },
+    { term: "Converse API", def: "Bedrock's single request and reply shape for chat models: messages in, and a message, token usage and a stop reason out.", aka: ["Converse"] },
+    { term: "named profile", def: "A labelled set of AWS settings and credentials in the files under ~/.aws that a program selects with AWS_PROFILE or --profile.", aka: ["AWS profile"] },
+    { term: "IAM policy", def: "A JSON document attached to an AWS identity that lists which actions it may perform on which resources.", aka: ["inline policy", "identity-based policy"] },
+    { term: "prompt template", def: "A prompt with named holes such as {question} that are filled with values each time it runs.", aka: ["ChatPromptTemplate", "PromptTemplate"] },
+    { term: "output parser", def: "A step that turns a model's reply message into a Python value such as a string or a list.", aka: ["StrOutputParser", "CommaSeparatedListOutputParser"] },
+    { term: "grounding", def: "Telling a model to answer only from the context it was given and to say it does not know otherwise.", aka: ["grounded answer"] },
+    // — week 9 · day 4 —
+    { term: "document loader", def: "A LangChain class that reads one kind of source, such as a CSV file, and returns its contents as a list of `Document` objects.", aka: ["loader", "loaders", "CSVLoader"] },
+    { term: "LangChain Document", def: "LangChain's unit of text: a `page_content` string, a `metadata` dict and an optional `id`, often one chunk of a larger source.", aka: ["Document object", "page_content"] },
+    { term: "text splitter", def: "A tool that cuts long documents into smaller chunks that can each be embedded and retrieved on their own.", aka: ["chunking", "chunk", "chunks", "RecursiveCharacterTextSplitter"] },
+    { term: "chunk overlap", def: "The number of characters that neighbouring chunks share, so a sentence cut at a boundary still appears whole in one of them.", aka: ["chunk_overlap", "overlap"] },
+    { term: "ingestion", def: "The job that loads, splits, embeds and stores documents so they can be searched later, run whenever the source changes.", aka: ["ingestion pipeline", "indexing pipeline", "ingest script"] },
+    { term: "cosine distance", def: "One minus the cosine similarity of two vectors, so 0 means the same direction and a lower number means closer meaning.", aka: ["distance score", "cosine space"] },
+    { term: "collection", def: "A named set of records inside a Chroma database, each with an id, a vector, a text and metadata, all embedded by one model.", aka: ["Chroma collection", "collections"] },
+    // — week 9 · day 5 —
+    { term: "retriever", def: "An object that takes a question as text and returns a list of matching documents, usually by searching a vector store.", aka: ["retrievers", "as_retriever", "VectorStoreRetriever"] },
+    { term: "Runnable", def: "LangChain's common interface for a step (a prompt, a model, a parser, a retriever or a whole chain) that can be called with invoke, batch or stream.", aka: ["Runnables", "Runnable interface"] },
+    { term: "LCEL", def: "LangChain Expression Language: building a chain by joining runnables with the | operator so the output of one step becomes the input of the next.", aka: ["LangChain Expression Language", "pipe operator", "RunnableSequence"] },
+    { term: "maximal marginal relevance", def: "A search mode that picks results close to the question but different from each other, trading some relevance for variety.", aka: ["MMR", "search_type=\"mmr\""] },
+    { term: "multi-query retrieval", def: "Searching with the original question plus several model-written rewordings of it and keeping each document found once.", aka: ["multi-query", "MultiQueryRetriever", "query rewriting"] },
+    { term: "RunnableParallel", def: "A step that runs several runnables on the same input at once and returns their outputs as a dict; a dict inside a chain becomes one.", aka: ["dict of runnables"] },
+    { term: "RunnablePassthrough", def: "A step that returns its input unchanged, used to carry the question forward beside the retrieved context.", aka: ["passthrough"] },
+    { term: "retrieval chain", def: "A fixed chain that retrieves documents for a question, puts them in the prompt as context and has the model answer from them.", aka: ["RAG chain", "2-step RAG"] },
     // GLOSSARY:END
   ];
 
