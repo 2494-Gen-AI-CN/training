@@ -36,8 +36,9 @@ class CurriculumTests(unittest.TestCase):
                     self.assertEqual(HOLIDAY_SLOT_KEYS, set(d), f"{w['dir']} holiday slot {d['day']} carries extra keys {set(d) - HOLIDAY_SLOT_KEYS}")
 
     def test_teaching_day_counts_match_decision(self):
-        """D-0013, D-0101: week 1 = 4 days, week 11 = 4, everything else 5 (week 7's Thu and Fri are page days)."""
-        expected = {1: 4, 11: 4}
+        """D-0013, D-0101, D-0110: week 1 = 4 days, week 9 = 3 (two interview days), week 11 = 4, everything else 5
+        (week 7's Thu and Fri are page days)."""
+        expected = {1: 4, 9: 3, 11: 4}
         for w in self.cur["weeks"]:
             self.assertEqual(expected.get(w["week"], 5), len(build_index.teaching_days(w)), w["dir"])
         self.assertEqual(55 - len(self.cur["holidays"]), sum(1 for _ in all_days()))
@@ -94,7 +95,7 @@ class CurriculumTests(unittest.TestCase):
             with self.subTest(h=h):
                 for k in ("date", "label", "scope"):
                     self.assertIn(k, h)
-                self.assertIn(h["scope"], ("ca", "us", "trainer"))
+                self.assertIn(h["scope"], ("ca", "us", "trainer", "interview"))  # interview: no lesson, not a day off (D-0110)
                 d = dt.date.fromisoformat(h["date"])
                 self.assertLess(d.weekday(), 5, f"holiday {h['date']} is on a weekend")
                 self.assertTrue(grid_start <= d <= grid_end, f"holiday {h['date']} outside the training grid {grid_start}..{grid_end}")
