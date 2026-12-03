@@ -75,7 +75,16 @@
         "sdk": "boto3",
         "api": "converse",
         "model": "RESOLVE_AT_RESEARCH_TIME",
-        "envKey": "AWS_BEARER_TOKEN_BEDROCK"
+        "envKey": "AWS_PROFILE",
+        "auth": "D-0108, D-0111: a named AWS profile on the learner's own machine (personal AWS account, D-0110), read by boto3 and langchain-aws through the default credential chain; no key in a file of the repository"
+      },
+      "10": {
+        "provider": "bedrock",
+        "sdk": "boto3",
+        "api": "converse",
+        "model": "RESOLVE_AT_RESEARCH_TIME",
+        "envKey": "AWS_PROFILE",
+        "auth": "D-0108, D-0111: a named AWS profile on the learner's own machine (personal AWS account, D-0110), read by boto3 and langchain-aws through the default credential chain; no key in a file of the repository"
       }
     },
     "rule": "Model ids are resolved in the research brief from current docs, never from memory."
@@ -115,6 +124,13 @@
       "weeks": [1, 4],
       "repoDir": "ticket-desk",
       "file": "ticket_desk.py"
+    },
+    "p2-rag-chatbot": {
+      "domain": "A question-answering assistant for a small software team's help centre: a RAG chatbot that answers a customer's question from week 8's collections (the 30 invented help-centre articles and the forum posts), built block by block on the learner's own machine with LangChain 1.x and Amazon Bedrock for chat and embeddings (D-0108, slots from D-0110). W9D3 a Bedrock model call and a prompt template that takes context; W9D4 loaders, splitting, Bedrock embeddings and the collections rebuilt locally in Chroma by a script; W9D5 a retriever and the retrieval chain, the point where RAG works; W10D1 answers that cite their sources, structured output and a log of what was retrieved; W10D2 conversation memory, then a Streamlit chat page on top. It runs on Python 3.12 in a virtual environment (the course 3.15 cannot install chromadb) and reads AWS credentials from a named profile, never from a file in the repository.",
+      "project": "P2",
+      "weeks": [9, 10],
+      "repoDir": "rag-chatbot",
+      "file": "chatbot.py"
     }
   },
   "tracker": {
