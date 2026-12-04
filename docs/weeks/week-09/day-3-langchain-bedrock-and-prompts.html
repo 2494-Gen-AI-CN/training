@@ -785,6 +785,73 @@ loads(Path("saved_prompts/answer.json").read_text(encoding="utf-8"), allowed_obj
         </div>
       </section>
 
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t1" data-title="RAG" data-q="The chatbot answers &quot;How long does a refund take?&quot; with a period that is not in the shop&#x27;s refund rule. You print the retrieved documents, and the refund article &lt;code&gt;kb-012&lt;/code&gt; is among them. What do you change?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t1" value="0"> Fix the search so that it finds the refund article.</label></li>
+            <li><label><input type="radio" name="t1" value="1"> Tighten the system prompt's rule to use only the context.</label></li>
+            <li><label><input type="radio" name="t1" value="2"> Fine-tune the model on the help-centre articles.</label></li>
+            <li><label><input type="radio" name="t1" value="3"> Switch to a larger, newer chat model that guesses less.</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 1, "explain": "The refund article was among the retrieved documents, so retrieval worked and the model strayed outside the context, and that fix lives in the system prompt's rule to answer using only the context. A retrieval failure shows as the expected article missing from the printed documents, and here it is present."}</code></pre>
+        </div>
+        <div class="ix-task" data-id="t2" data-title="Models and their prices" data-q="Write &lt;code&gt;call_cost(model_id, input_tokens, output_tokens)&lt;/code&gt;. It returns what one call costs in US dollars at the page&#x27;s on-demand prices: &lt;code&gt;&quot;amazon.nova-lite-v1:0&quot;&lt;/code&gt; costs 0.06 per million input tokens and 0.24 per million output tokens, and &lt;code&gt;&quot;amazon.titan-embed-text-v2:0&quot;&lt;/code&gt; costs 0.02 per million input tokens and nothing for output tokens. &lt;code&gt;call_cost(&quot;amazon.nova-lite-v1:0&quot;, 1000, 200)&lt;/code&gt; returns about &lt;code&gt;0.000108&lt;/code&gt;.">
+<pre class="task-starter"><code>def call_cost(model_id, input_tokens, output_tokens):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert round(call_cost("amazon.nova-lite-v1:0", 0, 1000000), 10) == 0.24, "Nova Lite's output tokens cost 0.24 per million, four times its input price"
+assert round(call_cost("amazon.titan-embed-text-v2:0", 1000000, 0), 10) == 0.02, "Titan V2's input tokens cost its own price, 0.02 per million"
+assert round(call_cost("amazon.titan-embed-text-v2:0", 1000, 500), 10) == 0.00002, "Titan V2 charges nothing for output tokens"
+assert round(call_cost("amazon.nova-lite-v1:0", 21, 26), 10) == 0.0000075, "prices are per million tokens: 21 in and 26 out on Nova Lite cost about 0.0000075"</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t3" data-title="Bedrock and the path of a request" data-q="You change &lt;code&gt;CHAT_MODEL_ID&lt;/code&gt; in &lt;code&gt;config.py&lt;/code&gt; to Nova Micro, and the call through the &lt;code&gt;rag-course&lt;/code&gt; profile ends with &lt;code&gt;AccessDeniedException&lt;/code&gt;: no identity-based policy allows the bedrock:InvokeModel action. What happened, and what do you do?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t3" value="0"> The access key is wrong, so run <code>aws configure --profile rag-course</code> again.</label></li>
+            <li><label><input type="radio" name="t3" value="1"> The policy is too narrow, so allow <code>bedrock:InvokeModel</code> on every resource.</label></li>
+            <li><label><input type="radio" name="t3" value="2"> The policy allows only Nova Lite and Titan V2, so go back to Nova Lite.</label></li>
+            <li><label><input type="radio" name="t3" value="3"> The course user is too limited, so call with the root user's credentials.</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 2, "explain": "&lt;code&gt;AccessDeniedException&lt;/code&gt; comes from the IAM checkpoint: the course policy allows &lt;code&gt;bedrock:InvokeModel&lt;/code&gt; only on the Nova Lite and Titan V2 ARNs, so the refusal is least privilege working, and the call goes back to Nova Lite. A credentials problem shows as &lt;code&gt;NoCredentialsError&lt;/code&gt; or &lt;code&gt;ProfileNotFound&lt;/code&gt;, and widening the policy or using the root user would let a leaked key reach far more than two cheap models."}</code></pre>
+        </div>
+        <div class="ix-task" data-id="t4" data-title="Reading a Converse reply" data-q="Write &lt;code&gt;read_reply(response)&lt;/code&gt;, where &lt;code&gt;response&lt;/code&gt; is a Converse reply dictionary in the shape the page&#x27;s table gives. It returns a tuple &lt;code&gt;(text, cut_off)&lt;/code&gt;: &lt;code&gt;text&lt;/code&gt; is the model&#x27;s text as a string, and &lt;code&gt;cut_off&lt;/code&gt; is &lt;code&gt;True&lt;/code&gt; when &lt;code&gt;stopReason&lt;/code&gt; is &lt;code&gt;&quot;max_tokens&quot;&lt;/code&gt; and &lt;code&gt;False&lt;/code&gt; when it is &lt;code&gt;&quot;end_turn&quot;&lt;/code&gt;. For a reply whose text is &lt;code&gt;&quot;Use the Forgot password link.&quot;&lt;/code&gt; and whose &lt;code&gt;stopReason&lt;/code&gt; is &lt;code&gt;&quot;end_turn&quot;&lt;/code&gt;, it returns &lt;code&gt;(&quot;Use the Forgot password link.&quot;, False)&lt;/code&gt;.">
+<pre class="task-starter"><code>def read_reply(response):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>done = {"output": {"message": {"role": "assistant", "content": [{"text": "Use the Forgot password link."}]}}, "stopReason": "end_turn", "usage": {"inputTokens": 21, "outputTokens": 26, "totalTokens": 47}, "metrics": {"latencyMs": 394}}
+cut = {"output": {"message": {"role": "assistant", "content": [{"text": "To reset your password, first open"}]}}, "stopReason": "max_tokens", "usage": {"inputTokens": 9, "outputTokens": 400, "totalTokens": 409}, "metrics": {"latencyMs": 2950}}
+assert read_reply(done)[0] == "Use the Forgot password link.", "the text is read from output, message, content, its first block, then text"
+assert read_reply(cut)[0] == "To reset your password, first open", "the text is the string inside the first content block, not the list of blocks"
+assert read_reply(cut)[1] == True, "a reply that stopped at max_tokens gives cut_off True"
+assert read_reply(done) == ("Use the Forgot password link.", False), "a reply that stopped at end_turn gives the tuple (text, False)"</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t6" data-title="Prompt templates" data-q="&lt;code&gt;SAMPLE_CONTEXT&lt;/code&gt; holds two help-centre articles, and &lt;code&gt;question&lt;/code&gt; holds a customer&#x27;s question. Which call fills &lt;code&gt;ANSWER_PROMPT&lt;/code&gt; so that its rule to use only the context guards the answer?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t6" value="0"> <code>ANSWER_PROMPT.invoke({"context": SAMPLE_CONTEXT, "question": question})</code>: one value per hole</label></li>
+            <li><label><input type="radio" name="t6" value="1"> <code>ANSWER_PROMPT.invoke({"context": "", "question": f"{SAMPLE_CONTEXT} {question}"})</code>: the articles above the question</label></li>
+            <li><label><input type="radio" name="t6" value="2"> <code>ANSWER_PROMPT.invoke({"question": question})</code>: the system message already holds the context</label></li>
+            <li><label><input type="radio" name="t6" value="3"> <code>PromptTemplate.from_template("{context} {question}").format(context=SAMPLE_CONTEXT, question=question)</code>: one plain string</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 0, "explain": "Each hole gets its own value, so the articles land under &lt;code&gt;Context:&lt;/code&gt; in the system message, where the rule to use only the context guards them. Pasting the articles into the question with an f-string raises no error, but the template then receives an empty context and the grounding rule guards nothing."}</code></pre>
+        </div>
+        <div class="ix-task" data-id="t7" data-title="Parsing output" data-q="Write &lt;code&gt;clean_keywords(items)&lt;/code&gt;, where &lt;code&gt;items&lt;/code&gt; is the list &lt;code&gt;CommaSeparatedListOutputParser&lt;/code&gt; returned. It returns a list of the items in their original order, each with the spaces around it stripped. An item that is empty after stripping is dropped. This task&#x27;s rule for the noise the parser keeps: an item of more than four words is a lead-in sentence and is dropped. &lt;code&gt;clean_keywords([&quot;Here are some keywords for your search&quot;, &quot;refund &quot;, &quot; return policy&quot;])&lt;/code&gt; returns &lt;code&gt;[&quot;refund&quot;, &quot;return policy&quot;]&lt;/code&gt;.">
+<pre class="task-starter"><code>def clean_keywords(items):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert clean_keywords(["refund ", " return policy", "password reset"]) == ["refund", "return policy", "password reset"], "each item comes back with the spaces around it stripped"
+assert clean_keywords(["Here are some keywords for your search", "refund"]) == ["refund"], "an item of more than four words, a lead-in sentence, is dropped"
+assert clean_keywords(["Account login issues", "Reset my account password"]) == ["Account login issues", "Reset my account password"], "a keyword of two to four words is kept"
+assert clean_keywords(["refund", "", "  ", "login"]) == ["refund", "login"], "an item that is empty or only spaces is dropped"</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t8" data-title="Serialization of prompts" data-q="A teammate finds a prompt file in a forum post that promises better answers. They want to read it in with the chatbot&#x27;s &lt;code&gt;load_prompt&lt;/code&gt;, which calls &lt;code&gt;loads&lt;/code&gt;. What do you tell them?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t8" value="0"> Check that it opens with <code>"lc": 1</code> and <code>"type": "constructor"</code>, then pass it to <code>load_prompt</code>.</label></li>
+            <li><label><input type="radio" name="t8" value="1"> Leave the default <code>allowed_objects="core"</code> in place, which keeps any file safe to load.</label></li>
+            <li><label><input type="radio" name="t8" value="2"> Switch to <code>langchain_core.prompts.load_prompt</code>, LangChain's own prompt loader, and read it with that.</label></li>
+            <li><label><input type="radio" name="t8" value="3"> Read it as plain JSON: copy useful wording into <code>prompts.py</code> and keep <code>loads</code> off it.</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 3, "explain": "&lt;code&gt;loads&lt;/code&gt; rebuilds whatever classes a file names, so a stranger's file would decide what your program constructs; keep it for files your own code wrote and treat anything else as data to inspect. &lt;code&gt;prompts.py&lt;/code&gt; stays the source the code imports, so wording worth keeping is copied there."}</code></pre>
+        </div>
+      </section>
+
       <section class="step" data-diagram="0" data-step="8">
         <div class="tag">Check yourself</div>
         <h2>Check yourself</h2>

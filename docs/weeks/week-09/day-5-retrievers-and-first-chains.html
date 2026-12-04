@@ -668,6 +668,59 @@ python chatbot.py</code></pre>
         (it opens in a new tab): what helped this week, what did not, and what you would change.</p>
       </div>
 
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task" data-id="t1" data-title="Retrievers" data-q="Write &lt;code&gt;relevant_ids(distances, threshold, k=4)&lt;/code&gt;, the rule a score-threshold retriever applies. &lt;code&gt;distances&lt;/code&gt; is a dict of article id to cosine distance, and an article&#x27;s relevance is 1 minus its distance. Return a list of at most &lt;code&gt;k&lt;/code&gt; ids whose relevance is at or above &lt;code&gt;threshold&lt;/code&gt;, most relevant first, or &lt;code&gt;[]&lt;/code&gt; when no article reaches the threshold. For example, &lt;code&gt;relevant_ids({&quot;kb-012&quot;: 0.508, &quot;kb-011&quot;: 0.804, &quot;kb-029&quot;: 0.854}, 0.3)&lt;/code&gt; returns &lt;code&gt;[&quot;kb-012&quot;]&lt;/code&gt;.">
+<pre class="task-starter"><code>def relevant_ids(distances, threshold, k=4):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert relevant_ids({"kb-012": 0.508, "kb-011": 0.804, "kb-029": 0.854}, 0.3) == ["kb-012"], "keeps only the articles whose relevance, 1 minus the distance, reaches the threshold"
+assert relevant_ids({"kb-011": 0.75, "kb-029": 0.854, "kb-012": 0.508, "kb-010": 0.55}, 0.25) == ["kb-012", "kb-010", "kb-011"], "lists every id at or above the threshold, most relevant first"
+assert relevant_ids({"kb-028": 0.91, "kb-016": 0.93, "kb-020": 0.95}, 0.3) == [], "returns an empty list when no article is relevant enough"
+assert relevant_ids({"kb-001": 0.41, "kb-002": 0.62, "kb-003": 0.45, "kb-004": 0.58, "kb-005": 0.52, "kb-006": 0.66}, 0.3, k=2) == ["kb-001", "kb-003"], "returns at most k ids"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t2" data-title="Multi-query retrieval" data-q="Write &lt;code&gt;unique_union(results)&lt;/code&gt;, the step of multi-query retrieval that keeps each chunk once. &lt;code&gt;results&lt;/code&gt; is a list of lists of article ids, one inner list per search, with the customer&#x27;s own question first and then its rewrites. Return a list that holds each id once, in the order it was first found. For example, &lt;code&gt;unique_union([[&quot;kb-006&quot;, &quot;kb-025&quot;], [&quot;kb-001&quot;, &quot;kb-006&quot;], [&quot;kb-025&quot;, &quot;kb-003&quot;]])&lt;/code&gt; returns &lt;code&gt;[&quot;kb-006&quot;, &quot;kb-025&quot;, &quot;kb-001&quot;, &quot;kb-003&quot;]&lt;/code&gt;.">
+<pre class="task-starter"><code>def unique_union(results):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>assert sorted(unique_union([["kb-006", "kb-025"], ["kb-001", "kb-006"], ["kb-025", "kb-003"]])) == ["kb-001", "kb-003", "kb-006", "kb-025"], "lists each id once, however many searches found it"
+assert unique_union([["kb-006", "kb-025", "kb-029"], ["kb-001", "kb-006", "kb-003"], ["kb-001", "kb-005", "kb-025"], ["kb-004", "kb-001", "kb-006"]]) == ["kb-006", "kb-025", "kb-029", "kb-001", "kb-003", "kb-005", "kb-004"], "keeps the order of first appearance, the customer's own question's ids first"</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t3" data-title="LangChain chains" data-q="&lt;code&gt;find&lt;/code&gt; is a retriever, &lt;code&gt;format_docs&lt;/code&gt; joins documents into one block of text, and &lt;code&gt;make_chain()&lt;/code&gt; is &lt;code&gt;ANSWER_PROMPT | model | StrOutputParser()&lt;/code&gt;, whose prompt needs &lt;code&gt;context&lt;/code&gt; and &lt;code&gt;question&lt;/code&gt;. The chain has to start from one question string. Which chain answers it?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t3" value="0"> <code>find | format_docs | make_chain()</code></label></li>
+            <li><label><input type="radio" name="t3" value="1"> <code>{"context": find | format_docs} | make_chain()</code></label></li>
+            <li><label><input type="radio" name="t3" value="2"> <code>{"context": find | format_docs, "question": RunnablePassthrough()} | make_chain()</code></label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 2, "explain": "The answer prompt takes a dict with both &lt;code&gt;context&lt;/code&gt; and &lt;code&gt;question&lt;/code&gt;, but the chain starts with one string, so a dict hands that string to both values. &lt;code&gt;find | format_docs&lt;/code&gt; turns it into context text and &lt;code&gt;RunnablePassthrough()&lt;/code&gt; carries it on unchanged as the question; without the passthrough the prompt gets no question, and piping &lt;code&gt;format_docs&lt;/code&gt; straight in hands the prompt a string where it wants a dict."}</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t4" data-title="LLMChain" data-q="Code you inherit reads &lt;code&gt;chain = LLMChain(llm=llm, prompt=prompt)&lt;/code&gt; and then &lt;code&gt;answer = chain.invoke({...})[&quot;text&quot;]&lt;/code&gt;. It has to run on LangChain 1.x, where &lt;code&gt;from langchain.chains import LLMChain&lt;/code&gt; fails. Which port do you write?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t4" value="0"> Keep both lines and change the import to <code>from langchain_classic.chains import LLMChain</code>.</label></li>
+            <li><label><input type="radio" name="t4" value="1"> <code>chain = prompt | model | StrOutputParser()</code>, then <code>answer = chain.invoke({...})</code>.</label></li>
+            <li><label><input type="radio" name="t4" value="2"> <code>chain = prompt | model | StrOutputParser()</code>, then <code>answer = chain.invoke({...})["text"]</code>.</label></li>
+            <li><label><input type="radio" name="t4" value="3"> <code>chain = prompt | model</code>, then <code>answer = chain.invoke({...})</code>.</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 1, "explain": "&lt;code&gt;LLMChain&lt;/code&gt; is deprecated and scheduled for removal in 2.0.0, so the port is the pipe, and a pipe that ends in &lt;code&gt;StrOutputParser()&lt;/code&gt; returns the plain string the old code read from the &lt;code&gt;text&lt;/code&gt; key. The &lt;code&gt;langchain_classic&lt;/code&gt; import runs today, but it keeps legacy code that version 2.0.0 removes."}</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t5" data-title="SimpleSequentialChain" data-q="&lt;code&gt;make_clean_chain()&lt;/code&gt; takes &lt;code&gt;{&quot;message&quot;: ...}&lt;/code&gt; and returns one clear question as a string. &lt;code&gt;make_rag_chain()&lt;/code&gt; takes a question string and returns an answer string. Which one chain cleans a customer&#x27;s message and then answers it?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t5" value="0"> <code>make_rag_chain() | make_clean_chain()</code></label></li>
+            <li><label><input type="radio" name="t5" value="1"> <code>make_clean_chain() | (lambda q: {"question": q}) | make_rag_chain()</code></label></li>
+            <li><label><input type="radio" name="t5" value="2"> <code>SimpleSequentialChain(chains=[make_clean_chain(), make_rag_chain()])</code></label></li>
+            <li><label><input type="radio" name="t5" value="3"> <code>make_clean_chain() | make_rag_chain()</code></label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 3, "explain": "The cleaning chain returns a string and the RAG chain takes a string, so the shapes meet at the seam and the pipe joins them with no glue code. Wrapping the question in &lt;code&gt;{\"question\": ...}&lt;/code&gt; sends a dict into the search, which fails, because &lt;code&gt;make_rag_chain()&lt;/code&gt; takes a plain string."}</code></pre>
+        </div>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t6" data-title="The retrieval chain" data-q="A customer writes &quot;i cant get in&quot;, and the reply says nothing about resetting a password. You run &lt;code&gt;multi_query_retrieve&lt;/code&gt; on the same question, and &lt;code&gt;kb-001&lt;/code&gt; Resetting a forgotten password is in the list it returns. Where do you look?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t6" value="0"> At the answer prompt and the model, because the answer ignored the context.</label></li>
+            <li><label><input type="radio" name="t6" value="1"> At the rewrites, <code>k</code> or a filter, because the search missed the article.</label></li>
+            <li><label><input type="radio" name="t6" value="2"> At the search type, switching the retriever to MMR for more varied articles.</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 0, "explain": "The article that answers the question is in the list, so retrieval did not miss: the reply ignored the context, and the place to look is the answer prompt and the model. The rewrites, &lt;code&gt;k&lt;/code&gt; and a filter are the fixes for an article missing from the list, and MMR trades relevance for variety."}</code></pre>
+        </div>
+      </section>
+
       <section class="step" data-diagram="0" data-step="6">
         <div class="tag">Check yourself</div>
         <h2>Check yourself</h2>

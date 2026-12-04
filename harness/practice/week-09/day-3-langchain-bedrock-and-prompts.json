@@ -74,10 +74,18 @@
         "Fine-tune the model on the help-centre articles: catches the step's RAG-against-fine-tuning row, a training run for facts that belong in documents a person can edit and cite.",
         "Switch to a larger, newer chat model: catches the page's point that the answer depends on the context and the rules, however good the model is."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "The chatbot answers \"How long does a refund take?\" with a period that is not in the shop's refund rule. You print the retrieved documents, and the refund article <code>kb-012</code> is among them. What do you change?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "Fix the search so that it finds the refund article.",
+        "Tighten the system prompt's rule to use only the context.",
+        "Fine-tune the model on the help-centre articles.",
+        "Switch to a larger, newer chat model that guesses less."
+      ],
+      "answer": 1,
+      "explain": "The refund article was among the retrieved documents, so retrieval worked and the model strayed outside the context, and that fix lives in the system prompt's rule to answer using only the context. A retrieval failure shows as the expected article missing from the printed documents, and here it is present."
     },
     {
       "id": "t2",
@@ -91,10 +99,10 @@
         "A Titan V2 call passed 500 output tokens costs the same as with 0; an answer that bills the embedding model for output tokens, which the page says it has no price for, returns more.",
         "The page's check_bedrock.py call of 21 input and 26 output tokens costs about 0.0000075; an answer that forgets to divide by a million returns 7.5."
       ],
-      "approved": null,
-      "q": "",
-      "starter": "",
-      "tests": ""
+      "approved": true,
+      "q": "Write <code>call_cost(model_id, input_tokens, output_tokens)</code>. It returns what one call costs in US dollars at the page's on-demand prices: <code>\"amazon.nova-lite-v1:0\"</code> costs 0.06 per million input tokens and 0.24 per million output tokens, and <code>\"amazon.titan-embed-text-v2:0\"</code> costs 0.02 per million input tokens and nothing for output tokens. <code>call_cost(\"amazon.nova-lite-v1:0\", 1000, 200)</code> returns about <code>0.000108</code>.",
+      "starter": "def call_cost(model_id, input_tokens, output_tokens):\n    ...",
+      "tests": "assert round(call_cost(\"amazon.nova-lite-v1:0\", 0, 1000000), 10) == 0.24, \"Nova Lite's output tokens cost 0.24 per million, four times its input price\"\nassert round(call_cost(\"amazon.titan-embed-text-v2:0\", 1000000, 0), 10) == 0.02, \"Titan V2's input tokens cost its own price, 0.02 per million\"\nassert round(call_cost(\"amazon.titan-embed-text-v2:0\", 1000, 500), 10) == 0.00002, \"Titan V2 charges nothing for output tokens\"\nassert round(call_cost(\"amazon.nova-lite-v1:0\", 21, 26), 10) == 0.0000075, \"prices are per million tokens: 21 in and 26 out on Nova Lite cost about 0.0000075\""
     },
     {
       "id": "t3",
@@ -107,10 +115,18 @@
         "Change the policy to allow bedrock:InvokeModel on every resource: catches dropping least privilege, which the page keeps so a leaked key reaches only two cheap models.",
         "Make the call with the root user's credentials, which can call any model: catches the IAM best practices the page lists, least privilege for each identity and the all-powerful root user kept behind multi-factor authentication."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "You change <code>CHAT_MODEL_ID</code> in <code>config.py</code> to Nova Micro, and the call through the <code>rag-course</code> profile ends with <code>AccessDeniedException</code>: no identity-based policy allows the bedrock:InvokeModel action. What happened, and what do you do?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "The access key is wrong, so run <code>aws configure --profile rag-course</code> again.",
+        "The policy is too narrow, so allow <code>bedrock:InvokeModel</code> on every resource.",
+        "The policy allows only Nova Lite and Titan V2, so go back to Nova Lite.",
+        "The course user is too limited, so call with the root user's credentials."
+      ],
+      "answer": 2,
+      "explain": "<code>AccessDeniedException</code> comes from the IAM checkpoint: the course policy allows <code>bedrock:InvokeModel</code> only on the Nova Lite and Titan V2 ARNs, so the refusal is least privilege working, and the call goes back to Nova Lite. A credentials problem shows as <code>NoCredentialsError</code> or <code>ProfileNotFound</code>, and widening the policy or using the root user would let a leaked key reach far more than two cheap models."
     },
     {
       "id": "t4",
@@ -124,10 +140,10 @@
         "A reply whose stopReason is \"max_tokens\" returns cut_off True; an answer that treats any reply without an error as finished returns False.",
         "A reply whose stopReason is \"end_turn\" returns cut_off False."
       ],
-      "approved": null,
-      "q": "",
-      "starter": "",
-      "tests": ""
+      "approved": true,
+      "q": "Write <code>read_reply(response)</code>, where <code>response</code> is a Converse reply dictionary in the shape the page's table gives. It returns a tuple <code>(text, cut_off)</code>: <code>text</code> is the model's text as a string, and <code>cut_off</code> is <code>True</code> when <code>stopReason</code> is <code>\"max_tokens\"</code> and <code>False</code> when it is <code>\"end_turn\"</code>. For a reply whose text is <code>\"Use the Forgot password link.\"</code> and whose <code>stopReason</code> is <code>\"end_turn\"</code>, it returns <code>(\"Use the Forgot password link.\", False)</code>.",
+      "starter": "def read_reply(response):\n    ...",
+      "tests": "done = {\"output\": {\"message\": {\"role\": \"assistant\", \"content\": [{\"text\": \"Use the Forgot password link.\"}]}}, \"stopReason\": \"end_turn\", \"usage\": {\"inputTokens\": 21, \"outputTokens\": 26, \"totalTokens\": 47}, \"metrics\": {\"latencyMs\": 394}}\ncut = {\"output\": {\"message\": {\"role\": \"assistant\", \"content\": [{\"text\": \"To reset your password, first open\"}]}}, \"stopReason\": \"max_tokens\", \"usage\": {\"inputTokens\": 9, \"outputTokens\": 400, \"totalTokens\": 409}, \"metrics\": {\"latencyMs\": 2950}}\nassert read_reply(done)[0] == \"Use the Forgot password link.\", \"the text is read from output, message, content, its first block, then text\"\nassert read_reply(cut)[0] == \"To reset your password, first open\", \"the text is the string inside the first content block, not the list of blocks\"\nassert read_reply(cut)[1] == True, \"a reply that stopped at max_tokens gives cut_off True\"\nassert read_reply(done) == (\"Use the Forgot password link.\", False), \"a reply that stopped at end_turn gives the tuple (text, False)\""
     },
     {
       "id": "t5",
@@ -140,7 +156,7 @@
         "Rebuild the model with ChatBedrock(model_id=...), the other Bedrock class: catches the page's point that ChatBedrock is for custom models, and the cut comes from max_tokens in either class.",
         "Read reply.text() again with brackets to get the full answer: catches the brief's slip that text is a property, and the missing words were never written."
       ],
-      "approved": null,
+      "approved": false,
       "q": "",
       "starter": "",
       "tests": ""
@@ -156,10 +172,18 @@
         "Pass only the question, since the context is already in the system message: catches the missing variable, which raises KeyError naming context when the template runs.",
         "Rebuild the prompt with PromptTemplate.from_template and fill it with format: catches the page's table, where a single string holds no system message for the rules a chat model needs."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "<code>SAMPLE_CONTEXT</code> holds two help-centre articles, and <code>question</code> holds a customer's question. Which call fills <code>ANSWER_PROMPT</code> so that its rule to use only the context guards the answer?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "<code>ANSWER_PROMPT.invoke({\"context\": SAMPLE_CONTEXT, \"question\": question})</code>: one value per hole",
+        "<code>ANSWER_PROMPT.invoke({\"context\": \"\", \"question\": f\"{SAMPLE_CONTEXT} {question}\"})</code>: the articles above the question",
+        "<code>ANSWER_PROMPT.invoke({\"question\": question})</code>: the system message already holds the context",
+        "<code>PromptTemplate.from_template(\"{context} {question}\").format(context=SAMPLE_CONTEXT, question=question)</code>: one plain string"
+      ],
+      "answer": 0,
+      "explain": "Each hole gets its own value, so the articles land under <code>Context:</code> in the system message, where the rule to use only the context guards them. Pasting the articles into the question with an f-string raises no error, but the template then receives an empty context and the grounding rule guards nothing."
     },
     {
       "id": "t7",
@@ -172,10 +196,10 @@
         "A lead-in sentence of seven words is dropped; an answer that trusts the parsed list, the page's warning, keeps it as a keyword.",
         "\"Account login issues\", a three-word keyword from the page's run, is kept; an answer that drops every item with a space in it loses it."
       ],
-      "approved": null,
-      "q": "",
-      "starter": "",
-      "tests": ""
+      "approved": true,
+      "q": "Write <code>clean_keywords(items)</code>, where <code>items</code> is the list <code>CommaSeparatedListOutputParser</code> returned. It returns a list of the items in their original order, each with the spaces around it stripped. An item that is empty after stripping is dropped. This task's rule for the noise the parser keeps: an item of more than four words is a lead-in sentence and is dropped. <code>clean_keywords([\"Here are some keywords for your search\", \"refund \", \" return policy\"])</code> returns <code>[\"refund\", \"return policy\"]</code>.",
+      "starter": "def clean_keywords(items):\n    ...",
+      "tests": "assert clean_keywords([\"refund \", \" return policy\", \"password reset\"]) == [\"refund\", \"return policy\", \"password reset\"], \"each item comes back with the spaces around it stripped\"\nassert clean_keywords([\"Here are some keywords for your search\", \"refund\"]) == [\"refund\"], \"an item of more than four words, a lead-in sentence, is dropped\"\nassert clean_keywords([\"Account login issues\", \"Reset my account password\"]) == [\"Account login issues\", \"Reset my account password\"], \"a keyword of two to four words is kept\"\nassert clean_keywords([\"refund\", \"\", \"  \", \"login\"]) == [\"refund\", \"login\"], \"an item that is empty or only spaces is dropped\""
     },
     {
       "id": "t8",
@@ -188,10 +212,18 @@
         "Load it, since allowed_objects=\"core\" is the default and keeps it safe: catches the page's rule that loads is kept for files your own code wrote, whatever the setting.",
         "Load it with langchain_core.prompts.load_prompt instead: catches reaching for the older function the page lists as deprecated, which changes the call and leaves the stranger's file untrusted."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "A teammate finds a prompt file in a forum post that promises better answers. They want to read it in with the chatbot's <code>load_prompt</code>, which calls <code>loads</code>. What do you tell them?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "Check that it opens with <code>\"lc\": 1</code> and <code>\"type\": \"constructor\"</code>, then pass it to <code>load_prompt</code>.",
+        "Leave the default <code>allowed_objects=\"core\"</code> in place, which keeps any file safe to load.",
+        "Switch to <code>langchain_core.prompts.load_prompt</code>, LangChain's own prompt loader, and read it with that.",
+        "Read it as plain JSON: copy useful wording into <code>prompts.py</code> and keep <code>loads</code> off it."
+      ],
+      "answer": 3,
+      "explain": "<code>loads</code> rebuilds whatever classes a file names, so a stranger's file would decide what your program constructs; keep it for files your own code wrote and treat anything else as data to inspect. <code>prompts.py</code> stays the source the code imports, so wording worth keeping is copied there."
     }
   ]
 }

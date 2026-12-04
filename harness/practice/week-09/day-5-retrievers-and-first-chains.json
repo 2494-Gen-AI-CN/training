@@ -60,10 +60,10 @@
         "Relevance is 1 minus the distance, so the id with the smallest distance comes first and a far article is dropped; comparing the raw distance with the threshold keeps the far articles and drops the near one.",
         "When more ids pass than k, the result holds exactly k ids; ignoring k returns every passing id."
       ],
-      "approved": null,
-      "q": "",
-      "starter": "",
-      "tests": ""
+      "approved": true,
+      "q": "Write <code>relevant_ids(distances, threshold, k=4)</code>, the rule a score-threshold retriever applies. <code>distances</code> is a dict of article id to cosine distance, and an article's relevance is 1 minus its distance. Return a list of at most <code>k</code> ids whose relevance is at or above <code>threshold</code>, most relevant first, or <code>[]</code> when no article reaches the threshold. For example, <code>relevant_ids({\"kb-012\": 0.508, \"kb-011\": 0.804, \"kb-029\": 0.854}, 0.3)</code> returns <code>[\"kb-012\"]</code>.",
+      "starter": "def relevant_ids(distances, threshold, k=4):\n    ...",
+      "tests": "assert relevant_ids({\"kb-012\": 0.508, \"kb-011\": 0.804, \"kb-029\": 0.854}, 0.3) == [\"kb-012\"], \"keeps only the articles whose relevance, 1 minus the distance, reaches the threshold\"\nassert relevant_ids({\"kb-011\": 0.75, \"kb-029\": 0.854, \"kb-012\": 0.508, \"kb-010\": 0.55}, 0.25) == [\"kb-012\", \"kb-010\", \"kb-011\"], \"lists every id at or above the threshold, most relevant first\"\nassert relevant_ids({\"kb-028\": 0.91, \"kb-016\": 0.93, \"kb-020\": 0.95}, 0.3) == [], \"returns an empty list when no article is relevant enough\"\nassert relevant_ids({\"kb-001\": 0.41, \"kb-002\": 0.62, \"kb-003\": 0.45, \"kb-004\": 0.58, \"kb-005\": 0.52, \"kb-006\": 0.66}, 0.3, k=2) == [\"kb-001\", \"kb-003\"], \"returns at most k ids\""
     },
     {
       "id": "t2",
@@ -75,10 +75,10 @@
         "An id found by several queries appears once; joining the lists end to end keeps every repeat, which the page's \"each chunk once\" rules out.",
         "The ids come back in order of first appearance, the original question's results first; collecting them in a set or sorting them loses the order the dict keeps."
       ],
-      "approved": null,
-      "q": "",
-      "starter": "",
-      "tests": ""
+      "approved": true,
+      "q": "Write <code>unique_union(results)</code>, the step of multi-query retrieval that keeps each chunk once. <code>results</code> is a list of lists of article ids, one inner list per search, with the customer's own question first and then its rewrites. Return a list that holds each id once, in the order it was first found. For example, <code>unique_union([[\"kb-006\", \"kb-025\"], [\"kb-001\", \"kb-006\"], [\"kb-025\", \"kb-003\"]])</code> returns <code>[\"kb-006\", \"kb-025\", \"kb-001\", \"kb-003\"]</code>.",
+      "starter": "def unique_union(results):\n    ...",
+      "tests": "assert sorted(unique_union([[\"kb-006\", \"kb-025\"], [\"kb-001\", \"kb-006\"], [\"kb-025\", \"kb-003\"]])) == [\"kb-001\", \"kb-003\", \"kb-006\", \"kb-025\"], \"lists each id once, however many searches found it\"\nassert unique_union([[\"kb-006\", \"kb-025\", \"kb-029\"], [\"kb-001\", \"kb-006\", \"kb-003\"], [\"kb-001\", \"kb-005\", \"kb-025\"], [\"kb-004\", \"kb-001\", \"kb-006\"]]) == [\"kb-006\", \"kb-025\", \"kb-029\", \"kb-001\", \"kb-003\", \"kb-005\", \"kb-004\"], \"keeps the order of first appearance, the customer's own question's ids first\""
     },
     {
       "id": "t3",
@@ -90,10 +90,17 @@
         "find | format_docs | make_chain() catches the reader who ignores the joining rule: format_docs returns a string, and the prompt takes a dict with context and question.",
         "{\"context\": find | format_docs} | make_chain() catches the reader who forgets why RunnablePassthrough is there: the dict must also carry the question forward beside the context."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "<code>find</code> is a retriever, <code>format_docs</code> joins documents into one block of text, and <code>make_chain()</code> is <code>ANSWER_PROMPT | model | StrOutputParser()</code>, whose prompt needs <code>context</code> and <code>question</code>. The chain has to start from one question string. Which chain answers it?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "<code>find | format_docs | make_chain()</code>",
+        "<code>{\"context\": find | format_docs} | make_chain()</code>",
+        "<code>{\"context\": find | format_docs, \"question\": RunnablePassthrough()} | make_chain()</code>"
+      ],
+      "answer": 2,
+      "explain": "The answer prompt takes a dict with both <code>context</code> and <code>question</code>, but the chain starts with one string, so a dict hands that string to both values. <code>find | format_docs</code> turns it into context text and <code>RunnablePassthrough()</code> carries it on unchanged as the question; without the passthrough the prompt gets no question, and piping <code>format_docs</code> straight in hands the prompt a string where it wants a dict."
     },
     {
       "id": "t4",
@@ -106,10 +113,18 @@
         "prompt | model | StrOutputParser() followed by chain.invoke({...})[\"text\"] catches the reader who keeps the old dict habit: a pipe ending in StrOutputParser returns a plain string, not a dict with a text key.",
         "prompt | model with no parser catches the reader who forgets the parser: the model returns an AI message, not the plain string the old code handed on."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "Code you inherit reads <code>chain = LLMChain(llm=llm, prompt=prompt)</code> and then <code>answer = chain.invoke({...})[\"text\"]</code>. It has to run on LangChain 1.x, where <code>from langchain.chains import LLMChain</code> fails. Which port do you write?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "Keep both lines and change the import to <code>from langchain_classic.chains import LLMChain</code>.",
+        "<code>chain = prompt | model | StrOutputParser()</code>, then <code>answer = chain.invoke({...})</code>.",
+        "<code>chain = prompt | model | StrOutputParser()</code>, then <code>answer = chain.invoke({...})[\"text\"]</code>.",
+        "<code>chain = prompt | model</code>, then <code>answer = chain.invoke({...})</code>."
+      ],
+      "answer": 1,
+      "explain": "<code>LLMChain</code> is deprecated and scheduled for removal in 2.0.0, so the port is the pipe, and a pipe that ends in <code>StrOutputParser()</code> returns the plain string the old code read from the <code>text</code> key. The <code>langchain_classic</code> import runs today, but it keeps legacy code that version 2.0.0 removes."
     },
     {
       "id": "t5",
@@ -122,10 +137,18 @@
         "make_clean_chain() | (lambda q: {\"question\": q}) | make_rag_chain() catches the input-shape mistake the brief names: make_rag_chain() takes a plain string, and a {\"question\": ...} dict sent into the search fails.",
         "SimpleSequentialChain(chains=[make_clean_chain(), make_rag_chain()]) catches the copied-tutorial habit: the old class lives only in langchain-classic, and the current form is chain_one | chain_two."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "<code>make_clean_chain()</code> takes <code>{\"message\": ...}</code> and returns one clear question as a string. <code>make_rag_chain()</code> takes a question string and returns an answer string. Which one chain cleans a customer's message and then answers it?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "<code>make_rag_chain() | make_clean_chain()</code>",
+        "<code>make_clean_chain() | (lambda q: {\"question\": q}) | make_rag_chain()</code>",
+        "<code>SimpleSequentialChain(chains=[make_clean_chain(), make_rag_chain()])</code>",
+        "<code>make_clean_chain() | make_rag_chain()</code>"
+      ],
+      "answer": 3,
+      "explain": "The cleaning chain returns a string and the RAG chain takes a string, so the shapes meet at the seam and the pipe joins them with no glue code. Wrapping the question in <code>{\"question\": ...}</code> sends a dict into the search, which fails, because <code>make_rag_chain()</code> takes a plain string."
     },
     {
       "id": "t6",
@@ -137,10 +160,17 @@
         "Changing the rewrites, k or a filter catches the reader who blames the search without reading the ids: those are the fixes for retrieval missed, and kb-001 is already in the list.",
         "Switching the retriever to MMR for more variety catches reading MMR as better: it trades relevance for variety and does not touch an answer that ignored a retrieved article."
       ],
-      "approved": null,
-      "q": "",
+      "approved": true,
+      "q": "A customer writes \"i cant get in\", and the reply says nothing about resetting a password. You run <code>multi_query_retrieve</code> on the same question, and <code>kb-001</code> Resetting a forgotten password is in the list it returns. Where do you look?",
       "starter": "",
-      "tests": ""
+      "tests": "",
+      "options": [
+        "At the answer prompt and the model, because the answer ignored the context.",
+        "At the rewrites, <code>k</code> or a filter, because the search missed the article.",
+        "At the search type, switching the retriever to MMR for more varied articles."
+      ],
+      "answer": 0,
+      "explain": "The article that answers the question is in the list, so retrieval did not miss: the reply ignored the context, and the place to look is the answer prompt and the model. The rewrites, <code>k</code> and a filter are the fixes for an article missing from the list, and MMR trades relevance for variety."
     }
   ]
 }

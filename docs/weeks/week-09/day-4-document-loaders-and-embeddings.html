@@ -718,6 +718,73 @@ python ingest.py</code></pre>
         </div>
       </section>
 
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task" data-id="t1" data-title="Document loaders" data-q="Write &lt;code&gt;load_csv(path, source_column, content_columns, metadata_columns)&lt;/code&gt;, a loader of your own that follows CSVLoader&#x27;s column rules, with a dict standing in for each Document. Open the file at &lt;code&gt;path&lt;/code&gt; with &lt;code&gt;newline=&quot;&quot;&lt;/code&gt; and &lt;code&gt;encoding=&quot;utf-8&quot;&lt;/code&gt;, read it with &lt;code&gt;csv.DictReader&lt;/code&gt;, and return a list with one dict per row, holding two keys. &lt;code&gt;&quot;page_content&quot;&lt;/code&gt; is one &lt;code&gt;column: value&lt;/code&gt; line for each column in &lt;code&gt;content_columns&lt;/code&gt;, in that order, joined with &lt;code&gt;&quot;\n&quot;&lt;/code&gt;. &lt;code&gt;&quot;metadata&quot;&lt;/code&gt; is a dict holding &lt;code&gt;&quot;source&quot;&lt;/code&gt;, the row&#x27;s value in &lt;code&gt;source_column&lt;/code&gt;, then &lt;code&gt;&quot;row&quot;&lt;/code&gt;, the row number counted from 0 as an int, then each column in &lt;code&gt;metadata_columns&lt;/code&gt; with its value as read, and nothing else. A text that holds commas sits inside quotes in the file and comes back whole. For a help-centre file whose first article is &lt;code&gt;kb-001&lt;/code&gt;, &lt;code&gt;load_csv(path, &quot;id&quot;, [&quot;title&quot;, &quot;text&quot;], [&quot;category&quot;, &quot;updated&quot;])[0]&lt;/code&gt; is &lt;code&gt;{&quot;page_content&quot;: &quot;title: Resetting a forgotten password\ntext: Choose Forgot password on the sign-in page.&quot;, &quot;metadata&quot;: {&quot;source&quot;: &quot;kb-001&quot;, &quot;row&quot;: 0, &quot;category&quot;: &quot;account&quot;, &quot;updated&quot;: &quot;2025&quot;}}&lt;/code&gt;.">
+<pre class="task-starter"><code>import csv
+
+
+def load_csv(path, source_column, content_columns, metadata_columns):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>import csv, os, tempfile
+path = os.path.join(tempfile.mkdtemp(), "help_centre.csv")
+with open(path, "w", newline="", encoding="utf-8") as f:
+    csv.writer(f).writerows([
+        ["id", "title", "text", "category", "product", "updated"],
+        ["kb-001", "Resetting a forgotten password", "Choose Forgot password on the sign-in page.", "account", "web", "2025"],
+        ["kb-002", "Changing your plan", "Open Settings, then Billing, and pick a plan.", "billing", "web", "2024"],
+    ])
+docs = load_csv(path, "id", ["title", "text"], ["category", "updated"])
+assert docs[0]["page_content"] == "title: Resetting a forgotten password\ntext: Choose Forgot password on the sign-in page.", "page_content holds a column: value line for the title and one for the text"
+assert [(d["metadata"]["source"], d["metadata"]["row"]) for d in docs] == [("kb-001", 0), ("kb-002", 1)], "metadata gives each row's id as source and its row number, counted from 0, as row"
+assert docs[0]["metadata"] == {"source": "kb-001", "row": 0, "category": "account", "updated": "2025"}, "metadata holds source, row and the metadata columns only, each value as read"
+assert docs[1]["page_content"] == "title: Changing your plan\ntext: Open Settings, then Billing, and pick a plan.", "a text with commas inside a quoted field comes back whole"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t2" data-title="Document transformers" data-q="Write &lt;code&gt;split_text(text, chunk_size, chunk_overlap)&lt;/code&gt;, a plain character splitter that returns a list of &lt;code&gt;(start_index, chunk)&lt;/code&gt; pairs, where &lt;code&gt;start_index&lt;/code&gt; is the chunk&#x27;s character offset in &lt;code&gt;text&lt;/code&gt;. The first chunk starts at 0. No chunk is longer than &lt;code&gt;chunk_size&lt;/code&gt; characters. Each next chunk starts &lt;code&gt;chunk_overlap&lt;/code&gt; characters before the previous one ends, so neighbours share exactly &lt;code&gt;chunk_overlap&lt;/code&gt; characters, and the last chunk is the first one that reaches the end of the text. A text no longer than &lt;code&gt;chunk_size&lt;/code&gt; comes back as one chunk starting at 0. &lt;code&gt;chunk_overlap&lt;/code&gt; is always smaller than &lt;code&gt;chunk_size&lt;/code&gt;. &lt;code&gt;split_text(&quot;abcdefghij&quot;, 4, 1)&lt;/code&gt; returns &lt;code&gt;[(0, &quot;abcd&quot;), (3, &quot;defg&quot;), (6, &quot;ghij&quot;)]&lt;/code&gt;.">
+<pre class="task-starter"><code>def split_text(text, chunk_size, chunk_overlap):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>post = "The launch slipped a week, so the camera budget is still open for review."
+assert max(len(chunk) for start, chunk in split_text(post, 20, 5)) &lt;= 20, "no chunk is longer than chunk_size characters"
+assert split_text("abcdefghij", 4, 1) == [(0, "abcd"), (3, "defg"), (6, "ghij")], "each chunk starts at its offset, chunk_overlap characters before the previous one ends"
+assert split_text(post, 20, 5)[-1][0] + len(split_text(post, 20, 5)[-1][1]) == len(post), "the last chunk ends at the last character of the text"
+assert split_text("Choose Forgot password on the sign-in page.", 500, 50) == [(0, "Choose Forgot password on the sign-in page.")], "a text shorter than chunk_size comes back as one chunk starting at 0"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t3" data-title="Text embedding" data-q="Write &lt;code&gt;normalize(vector)&lt;/code&gt;, which does to a plain list what &lt;code&gt;normalize=True&lt;/code&gt; in BedrockEmbeddings does on your machine: it returns a list holding each number of &lt;code&gt;vector&lt;/code&gt; divided by the vector&#x27;s length. The length is the square root of the vector&#x27;s dot product with itself, which is the sum of each number times itself. &lt;code&gt;math.sqrt&lt;/code&gt; returns the square root of a number once &lt;code&gt;import math&lt;/code&gt; has run. The result has length 1, so the dot product of two normalized vectors is the cosine similarity of the originals, and a vector that already has length 1 comes back with the same numbers. &lt;code&gt;normalize([3.0, 4.0])&lt;/code&gt; returns &lt;code&gt;[0.6, 0.8]&lt;/code&gt;, within rounding.">
+<pre class="task-starter"><code>import math
+
+
+def normalize(vector):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>def dot_product(a, b):
+    return sum(x * y for x, y in zip(a, b))
+unit = normalize([2.0, 6.0, 3.0])
+assert round(dot_product(unit, unit), 6) == 1.0, "the returned vector has length 1: its dot product with itself is 1.0"
+assert round(dot_product(normalize([3.0, 4.0]), normalize([12.0, 5.0])), 6) == round(56 / 65, 6), "the dot product of two normalized vectors is the cosine similarity of the originals"
+assert [round(x, 6) for x in normalize([0.6, 0.8])] == [0.6, 0.8], "a vector that already has length 1 comes back with the same numbers"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t4" data-title="Vector store" data-q="Write &lt;code&gt;search_with_score(query, records, k)&lt;/code&gt;, which ranks stored vectors the way a Chroma collection in the cosine space does. &lt;code&gt;query&lt;/code&gt; is a vector of length 1, given as a list of numbers, and &lt;code&gt;records&lt;/code&gt; is a dict from article id to a vector of length 1. Each record&#x27;s distance is 1 minus the dot product of its vector with &lt;code&gt;query&lt;/code&gt; (the dot product multiplies the numbers in matching positions and adds the results), so a record pointing the same way as the query scores 0.0. Return a list of &lt;code&gt;(id, distance)&lt;/code&gt; pairs for the &lt;code&gt;k&lt;/code&gt; closest records, exactly &lt;code&gt;k&lt;/code&gt; of them, lowest distance first. &lt;code&gt;search_with_score([1.0, 0.0], {&quot;kb-001&quot;: [0.8, 0.6], &quot;kb-004&quot;: [0.0, 1.0]}, 1)&lt;/code&gt; returns &lt;code&gt;[(&quot;kb-001&quot;, 0.2)]&lt;/code&gt;, within rounding.">
+<pre class="task-starter"><code>def search_with_score(query, records, k):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>records = {"kb-004": [0.0, 1.0], "kb-001": [0.8, 0.6], "kb-015": [1.0, 0.0]}
+assert [(i, round(d, 6)) for i, d in search_with_score([1.0, 0.0], records, 1)] == [("kb-015", 0.0)], "a record pointing the same way as the query scores 0.0"
+assert [i for i, d in search_with_score([1.0, 0.0], records, 3)] == ["kb-015", "kb-001", "kb-004"], "the closest record, with the lowest distance, comes first"
+assert len(search_with_score([1.0, 0.0], records, 2)) == 2, "returns exactly k pairs"
+assert [(i, round(d, 6)) for i, d in search_with_score([1.0, 0.0], records, 3)] == [("kb-015", 0.0), ("kb-001", 0.2), ("kb-004", 1.0)], "each distance is 1 minus the dot product, as in the cosine space"</code></pre>
+        </div>
+        <div class="ix-task" data-id="t5" data-title="Ingest and rerun" data-q="A dict from id to text stands in for a collection. Write &lt;code&gt;rebuild(collection, ids, texts)&lt;/code&gt;, which does to &lt;code&gt;collection&lt;/code&gt; what &lt;code&gt;rebuild&lt;/code&gt; in &lt;code&gt;ingest.py&lt;/code&gt; does to a Chroma collection. First it empties &lt;code&gt;collection&lt;/code&gt;, as &lt;code&gt;reset_collection()&lt;/code&gt; does; &lt;code&gt;collection.clear()&lt;/code&gt; empties a dict in place. Then it upserts each id in &lt;code&gt;ids&lt;/code&gt; with the text at the same position in &lt;code&gt;texts&lt;/code&gt;, adding an id that is new and replacing the text of an id that exists, and it returns how many records &lt;code&gt;collection&lt;/code&gt; holds. Running it twice with the same ids gives the same count. After &lt;code&gt;rebuild(store, [&quot;post-3-0&quot;, &quot;post-3-452&quot;], old_texts)&lt;/code&gt; and then &lt;code&gt;rebuild(store, [&quot;post-3-0&quot;, &quot;post-3-360&quot;], new_texts)&lt;/code&gt;, &lt;code&gt;store&lt;/code&gt; holds two records, &lt;code&gt;post-3-0&lt;/code&gt; with its new text, and no &lt;code&gt;post-3-452&lt;/code&gt;.">
+<pre class="task-starter"><code>def rebuild(collection, ids, texts):
+    ...</code></pre>
+<pre class="task-tests" hidden><code>store = {}
+first = rebuild(store, ["post-3-0", "post-3-452"], ["The launch slipped a week.", "The camera budget is still open."])
+again = rebuild(store, ["post-3-0", "post-3-452"], ["The launch slipped a week.", "The camera budget is still open."])
+assert [first, again] == [2, 2], "a rerun with the same ids returns the same count"
+rebuild(store, ["post-3-0", "post-3-360"], ["The launch slipped two weeks.", "The camera budget closes on Friday."])
+assert sorted(store) == ["post-3-0", "post-3-360"], "an id the new run no longer makes is gone"
+assert store["post-3-0"] == "The launch slipped two weeks.", "an id that comes back holds its new text"</code></pre>
+        </div>
+      </section>
+
       <section class="step" data-diagram="0" data-step="6">
         <div class="tag">Check yourself</div>
         <h2>Check yourself</h2>
