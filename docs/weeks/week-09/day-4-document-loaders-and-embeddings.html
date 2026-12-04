@@ -69,9 +69,8 @@
         <p>The course calls the first four blocks data connections, because together they connect your own files to a
         model that has never seen them. The fifth, the retriever, is Friday's. Keeping the blocks apart means a PDF loader or
         a different store replaces one block and leaves the rest alone.</p>
-        <p>The similarity calculation itself is done by the vector store, not by the embedding
-        model.<sup class="cite"><a href="#src-2">2</a></sup> The model's only job is to turn text into numbers; the store
-        compares those numbers and ranks them.</p>
+        <p>The vector store does the similarity calculation itself, and the embedding model only turns text into
+        numbers.<sup class="cite"><a href="#src-2">2</a></sup> The store compares those numbers and ranks them.</p>
         <h3>Indexing runs once, questions run every time</h3>
         <p>LangChain's RAG tutorial calls the first phase indexing: you take the source content and convert chunks of it
         into numerical representations.<sup class="cite"><a href="#src-3">3</a></sup> Load, split, embed and store all
@@ -273,7 +272,7 @@ print(len(docs), docs[0].metadata)</code></pre>
         <p>The intuition is that one vector stands for the whole text it came from. A long post that covers a launch
         delay and then a camera budget gets one vector somewhere between the two subjects, and a question about the
         camera matches it only half well. Cut the post in two and the camera half gets a vector of its own.</p>
-        <p>The numbers decide which file is split. The longest help-centre <code>page_content</code> is 255 characters,
+        <p>Only the forum file needs splitting. The longest help-centre <code>page_content</code> is 255 characters,
         below the 500-character chunk size, so every article stays one chunk. Forum posts run from 112 to 2,999
         characters, so the long ones are cut.</p>
         <h3>RecursiveCharacterTextSplitter: size, overlap and separators</h3>
@@ -681,8 +680,8 @@ python ingest.py</code></pre>
         <code>upsert</code>, which creates the ids that are new and updates the ones that
         exist.<sup class="cite"><a href="#src-26">26</a></sup></p>
         <p><code>ingest.py</code> resets first, so each rerun empties every collection and refills it with the same
-        ids. Stable ids alone would also stop a rerun from doubling the collection. The reset earns its place when the
-        ids change. Set <code>chunk_size=400</code> and the second chunk of <code>post-3</code> starts somewhere else, so
+        ids. Stable ids alone would also stop a rerun from doubling the collection. The reset matters when the ids
+        change. Set <code>chunk_size=400</code> and the second chunk of <code>post-3</code> starts somewhere else, so
         <code>post-3-452</code> is never made again. Without the reset it stays in the collection beside the new chunks,
         and a search can still return its old text.</p>
         <table>
@@ -698,8 +697,8 @@ python ingest.py</code></pre>
         records that changed: upsert the changed ids and delete the removed ones, which every store supports by
         id.<sup class="cite"><a href="#src-22">22</a></sup> Either way, ids that come from the data, such as
         <code>kb-001</code> or <code>post-3-452</code>, are what make a record findable again.</p>
-        <p>One rule of order follows from all this: <code>python ingest.py</code> runs before anything opens a collection,
-        because a store opened before ingestion is empty. Friday's retriever opens these same two collections by
+        <p><code>python ingest.py</code> has to run before anything opens a collection, because a store opened before
+        ingestion is empty. Friday's retriever opens these same two collections by
         name.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>ingest.py loads, splits, embeds and stores both collections in one run of about a minute.</li>
