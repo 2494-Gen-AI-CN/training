@@ -59,7 +59,7 @@ class TrackerDataTests(unittest.TestCase):
         self.assertEqual(len(cur["weeks"]), len(self.data["weeks"]))
         days = [d for w in self.data["weeks"] for d in w["days"]]
         teaching = [d for d in days if d["kind"] != "holiday"]
-        self.assertEqual(51, len(teaching))   # D-0101: week 7's Thu and Fri are page days; D-0110: two interview days in week 9
+        self.assertEqual(50, len(teaching))   # D-0101: week 7's Thu and Fri are page days; D-0110, D-0112: three interview days in week 9
         self.assertEqual(len(cur["holidays"]), len(days) - len(teaching))
         self.assertEqual(len(list(live_days())), sum(1 for d in teaching if d["status"] == "live"))
         self.assertEqual(len(list(authored_days())), sum(1 for d in teaching if d["status"] in ("authored", "live")))
@@ -110,7 +110,7 @@ class RunLogTests(unittest.TestCase):
 
     def test_every_authored_day_and_every_plan_has_a_record(self):
         runs = log_run.read_runs()
-        recorded_days = {d for r in runs for d in r["days"]}
+        recorded_days = {d for r in runs for d in log_run.current_ids(r)}   # a re-slotted day keeps its records (D-0112)
         for w, d, rel in authored_days():
             self.assertIn(d["id"], recorded_days, f"{d['id']} is {d['status']} but no run in harness/runs.jsonl names it")
         planned_weeks = {r["week"] for r in runs if r["kind"] == "week-plan"}

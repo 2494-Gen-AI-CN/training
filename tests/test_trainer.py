@@ -81,8 +81,11 @@ class TrainerTests(unittest.TestCase):
                     # D-0096: presentation order and content notes; earlier runbooks keep the shape they were delivered with
                     self.assertIn("](crib-sheet.md)", head, "line 3 links the crib sheet (D-0096)")
                     self.assertNotRegex(text, re.compile(r"^\s*- (\*\*)?(Teach|Say|Bridge|Behind this):", re.M), "notes, not a script (D-0096)")
-                    order = [text.index(h) for h in ("## Setup check", "## Notes page handoff", SPRINT, "## Common questions", "## If running long / short")]
-                    self.assertEqual(order, sorted(order), "sections follow the day; the two reference sections are last (D-0096)")
+                    # D-0112: the sprint slot may fall before the handoff (W9D5's is before lunch), so each is ordered
+                    # against the setup check and the reference sections, not against the other
+                    for mid in ("## Notes page handoff", SPRINT):
+                        order = [text.index(h) for h in ("## Setup check", mid, "## Common questions", "## If running long / short")]
+                        self.assertEqual(order, sorted(order), "sections follow the day; the two reference sections are last (D-0096)")
                     self.assertNotRegex(text.split("## If running long / short", 1)[1], re.compile(r"^## (?!Delivery record)", re.M), "nothing but the delivery record follows the reference sections")
                     if re.search(r"^\|\s*Lunch\s*\|", text, re.M):
                         self.assertRegex(text, re.compile(r"^## Lunch \(\d+ min\)", re.M), "a Lunch row has its own section (D-0096)")

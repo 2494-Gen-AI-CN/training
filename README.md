@@ -15,9 +15,10 @@ Training runs **Tue 2026-10-13 → Thu 2026-12-24**, Monday to Friday, Eastern t
 | Mon 2026-10-12 | Thanksgiving (Canada) |
 | Mon 2026-12-07 | Interviews (no lesson, D-0110) |
 | Tue 2026-12-08 | Interviews (no lesson, D-0110) |
+| Wed 2026-12-09 | Interviews (no lesson, D-0112) |
 | Fri 2026-12-25 | Christmas Day |
 
-So week 1 is Tue–Fri, week 9 (Dec 9–11) is Wed–Fri and week 11 (Dec 21–24) is Mon–Thu. In week 7, Thu 2026-11-26 and Fri 2026-11-27 (US Thanksgiving) have no call: the trainer is off and they are project days with a notes page each. The [notes site](https://2494-gen-ai-cn.github.io/training/) calendar shows the date on every day and highlights today.
+So week 1 is Tue–Fri, week 9 (Dec 10–11) is Thu afternoon and Fri and week 11 (Dec 21–24) is Mon–Thu. In week 7, Thu 2026-11-26 and Fri 2026-11-27 (US Thanksgiving) have no call: the trainer is off and they are project days with a notes page each. The [notes site](https://2494-gen-ai-cn.github.io/training/) calendar shows the date on every day and highlights today.
 
 ## How each day works
 

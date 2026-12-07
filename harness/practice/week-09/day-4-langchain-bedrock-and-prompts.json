@@ -1,6 +1,6 @@
 {
-  "day": "w09d3",
-  "page": "docs/weeks/week-09/day-3-langchain-bedrock-and-prompts.html",
+  "day": "w09d4",
+  "page": "docs/weeks/week-09/day-4-langchain-bedrock-and-prompts.html",
   "assessed": "2026-12-03",
   "verdict": "full",
   "summary": "The day lends itself to three small standard-library Python tasks on the plain data around a model call (pricing a call from token counts, reading a Converse reply dictionary, cleaning a parsed keyword list) and to five choice questions on judgements the page names the wrong ways (which RAG failure, which checkpoint refused, a reply cut at max_tokens, the f-string that bypasses the context hole, loading a stranger's prompt file), and not to any task that calls Bedrock or imports boto3 or LangChain, which run only on the learner's laptop.",

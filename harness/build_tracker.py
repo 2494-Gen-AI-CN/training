@@ -183,7 +183,8 @@ def parse_decisions() -> dict:
 def load_runs() -> list[dict]:
     if not RUNS.is_file():
         return []
-    return [json.loads(ln) for ln in RUNS.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    import log_run  # re-slotted days are shown under the ids they carry today (D-0112)
+    return [log_run.current_view(json.loads(ln)) for ln in RUNS.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
 def load_last_tests() -> dict | None:

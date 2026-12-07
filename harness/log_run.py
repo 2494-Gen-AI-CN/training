@@ -46,6 +46,41 @@ FIELDS = ["kind", "date", "week", "days", "runId", "agents", "minutes", "tokens"
           "flagged", "flags", "tests", "resolved", "note"]
 STATUSES = ("done", "flagged", "cached", "skipped")
 
+# Re-slots (D-0112): a decision that moves authored days to new slots changes their ids (ids follow the slot, D-0014),
+# while the records written before it keep the ids of their day. runs.jsonl is never rewritten: a record of `week`
+# dated before `before` is read through `days` (old id -> the id the same day carries now) by current_ids() and
+# current_view(), which the tracker and the tests use; validate() accepts the old ids on those records.
+RESLOTS = [
+    {"decision": "D-0112", "before": "2026-12-07", "week": 9, "days": {"w09d3": "w09d4", "w09d4": "w09d5", "w09d5": "w10d1"}},
+]
+
+
+def _reslot(rec: dict) -> dict:
+    """old id -> current id for this record ({} when no re-slot applies to it)."""
+    out: dict = {}
+    for r in RESLOTS:
+        if rec.get("week") == r["week"] and str(rec.get("date") or "") < r["before"]:
+            out.update(r["days"])
+    return out
+
+
+def current_ids(rec: dict) -> list[str]:
+    """The record's days under the ids those days carry today."""
+    m = _reslot(rec)
+    return [m.get(d, d) for d in rec.get("days") or []]
+
+
+def current_view(rec: dict) -> dict:
+    """A copy of the record with every day id (days, artifacts, flags) translated to today's ids; for display only."""
+    m = _reslot(rec)
+    if not m:
+        return rec
+    out = dict(rec)
+    out["days"] = [m.get(d, d) for d in rec.get("days") or []]
+    out["artifacts"] = [{**a, "day": m.get(a.get("day"), a.get("day"))} for a in rec.get("artifacts") or []]
+    out["flags"] = [{**f, "day": m.get(f.get("day"), f.get("day"))} for f in rec.get("flags") or []]
+    return out
+
 
 def normalize(rec: dict) -> dict:
     """Fill defaults, cap long strings, keep a stable key order."""
@@ -76,7 +111,7 @@ def validate(rec: dict, cur: dict | None = None) -> list[str]:
     if week is None:
         p.append(f"week {rec.get('week')!r} is not in the curriculum")
     else:
-        ids = {d["id"] for d in bi.teaching_days(week)}
+        ids = {d["id"] for d in bi.teaching_days(week)} | set(_reslot(rec))
         for d in rec.get("days") or []:
             if d not in ids:
                 p.append(f"day {d!r} is not a teaching day of week {rec['week']}")
