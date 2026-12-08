@@ -1,0 +1,196 @@
+{
+  "day": "w10d3",
+  "page": "docs/weeks/week-10/day-3-conversation-memory-and-streamlit.html",
+  "assessed": "2026-12-08",
+  "verdict": "full",
+  "summary": "The day lends itself to four small pure-Python tasks on the list handling the memory code does (messages kept apart by thread id, the history text the clean step reads, a window trimmed on read, and the ids a summary fold removes) and three choice tasks on judgements the page names the wrong ways for (which thread a follow-up needs, where the Streamlit page keeps its graph and thread id, and the order of a first LangChain pull request); it does not lend itself to running LangGraph, trim_messages, Streamlit or a Bedrock call, since none of them loads in the page.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Introduction to memory: the model keeps nothing between calls",
+      "suitable": true,
+      "reason": "The step's point is a model call that needs Bedrock, so no Python task. It teaches a judgement the reader can get wrong, with the wrong ways named on the page and in the brief: the model is stateless, a new thread holds no earlier turns, and the history helps the clean step only. A choice task asks what makes the store-credit follow-up come out right.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "A conversation's messages: a graph, a checkpointer and a thread",
+      "suitable": true,
+      "reason": "LangGraph cannot load in the page, but what the checkpointer does per thread is plain Python a check can read: a dict of thread id to a list of messages, appended to rather than replaced, with no thread id refused. The page names the mistakes (a call without a thread_id raises ValueError, a typo such as \"T1\" starts a new empty thread); a dict-of-lists sibling uses no TypedDict or operator.add, which stay W10D4's.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "Keep everything: buffer memory",
+      "suitable": true,
+      "reason": "get_buffer_string is LangChain, but the history text it makes is a string a function returns: one \"Human: \" or \"AI: \" line per earlier message, the newest message left out because it goes in as message, and \"(none)\" on a first message through the or idiom the page explains. A pure-Python sibling over (type, content) pairs leaves the library call out, so it does not hand over recall or the answer node.",
+      "task": "t3"
+    },
+    {
+      "step": 3,
+      "title": "Keep the last few messages: trim_messages on read",
+      "suitable": true,
+      "reason": "trim_messages cannot load in the page, but the rule the page measures is list slicing a check can read: keep the last n messages, drop any leading AI message so the window opens on a question, and leave the saved list as it was. The page and the brief name each mistake (q2 a2 q3 a3 for 4, q3 a3 for 3, a2 q3 a3 without start_on, the checkpoint still holding six, k counting turns against messages).",
+      "task": "t4"
+    },
+    {
+      "step": 4,
+      "title": "Summarise the older turns: a summary key and RemoveMessage",
+      "suitable": true,
+      "reason": "The summary itself needs a model call, but the rest of the summarise node is plain Python: six messages or fewer return an empty update, past six every message but the last two is named for removal by id. A sibling that takes the summary text as an argument returns a dict a check can read, and the page names the mistakes (folding at six, the wrong end of the [:-2] slice, returning the shorter list instead of ids to remove).",
+      "task": "t5"
+    },
+    {
+      "step": 5,
+      "title": "Streamlit: a chat page over the same graph",
+      "suitable": true,
+      "reason": "Streamlit, its reruns and AppTest cannot run in the page, so no Python task. The step teaches a judgement the reader can get wrong and the brief's pitfalls name the wrong ways: a graph built without @st.cache_resource gets a new empty InMemorySaver on every rerun, a thread id set outside the not-in guard starts a new thread on every message, and a thread id kept in the cached resource is shared by every tab. A choice task asks which app.py keeps each tab's conversation.",
+      "task": "t6"
+    },
+    {
+      "step": 6,
+      "title": "Adding to the LangChain open-source project",
+      "suitable": true,
+      "reason": "The step teaches a process on GitHub with uv and make, nothing a Python check can see. It names the wrong ways a first pull request goes (a larger change without a linked, approved issue, a fork owned by an organisation, the fix written before a failing test, unreviewed generated content), so a choice task asks which plan follows the contributing guide; a question on the vocabulary alone would belong in the quiz.",
+      "task": "t7"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "choice",
+      "title": "Introduction to memory",
+      "step": 0,
+      "idea": "Scenario: the help-centre chatbot rewrites \"and what if I paid with store credit?\" into a question that loses the refund, because it was sent on a new thread. Right answer: send it on the same thread id as \"How long does a refund take?\", so the program sends the earlier turns back and the clean step can write a standalone question about refund timing.",
+      "checks": [
+        "An option that sends the follow-up alone and trusts Nova Lite to recall the earlier call catches the reader who misses that the model is stateless and keeps nothing between calls.",
+        "An option that adds the conversation to the answer prompt and leaves the clean step as it was catches the reader who thinks memory reaches every step; the search still runs on the wrongly cleaned question.",
+        "An option that gives every message its own new thread id to keep each call small catches the reader who confuses a thread with a message; a thread is one conversation, and a new one holds no earlier turns."
+      ],
+      "approved": true,
+      "q": "The help-centre chatbot answered \"How long does a refund take?\" on thread <code>t1</code>. The customer's next message, \"and what if I paid with store credit?\", went out on a new thread, and the clean step wrote a question that lost the refund. What makes the follow-up come out right?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Resend it alone, since Nova Lite remembers the earlier call.",
+        "Send it on <code>t1</code>, so the earlier turns go with it.",
+        "Give the conversation to the answer prompt, not the clean step.",
+        "Give each message a new thread id to keep calls small."
+      ],
+      "answer": 1,
+      "explain": "The model keeps nothing between calls, so the program has to send the earlier turns back, and thread <code>t1</code> is the conversation that holds the refund question. Only the clean step reads the conversation, so it is the step that needs it to write a standalone question; the search and the answer work on what it wrote."
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "A conversation's messages",
+      "step": 1,
+      "idea": "The reader writes save_turn(threads, thread_id, question, answer): threads is a dict of thread id to a list of messages, each message a dict with \"type\" (\"human\" or \"ai\") and \"content\". It appends the customer's question and the reply to that thread's list, starting the list on a thread id it has not seen, returns the thread's list, and raises ValueError when thread_id is None or empty. After save_turn(threads, \"t1\", \"How long does a refund take?\", \"5 to 10 business days.\"), threads[\"t1\"] holds a human message and an ai message.",
+      "checks": [
+        "Two turns on \"t1\" leave four messages in the order human, ai, human, ai; assigning the new pair to the thread instead of appending it keeps only the last turn, the opposite of the reducer that adds a returned message to the list.",
+        "A turn on \"t2\" leaves \"t1\" as it was and \"t2\" holds only its own pair, as a typo such as \"T1\" starts a new, empty thread; keeping one shared list for every thread mixes the conversations.",
+        "A thread_id of None raises ValueError, as the checkpointer refuses a call without a thread_id in the config; saving under a None key raises nothing."
+      ],
+      "approved": true,
+      "q": "Write <code>save_turn(threads, thread_id, question, answer)</code>, the job a checkpointer does for each thread. <code>threads</code> is a dict of thread id to a list of messages, and each message is a dict with <code>\"type\"</code> (<code>\"human\"</code> or <code>\"ai\"</code>) and <code>\"content\"</code>. Add the customer's question as a human message and the reply as an ai message to the end of that thread's list, starting a new list for a thread id the dict does not hold yet, and return the thread's list. Raise <code>ValueError</code> when <code>thread_id</code> is <code>None</code> or empty. For example, on an empty dict, <code>save_turn(threads, \"t1\", \"How long does a refund take?\", \"5 to 10 business days.\")</code> leaves <code>threads[\"t1\"]</code> holding <code>[{\"type\": \"human\", \"content\": \"How long does a refund take?\"}, {\"type\": \"ai\", \"content\": \"5 to 10 business days.\"}]</code>.",
+      "starter": "def save_turn(threads, thread_id, question, answer):\n    ...",
+      "tests": "threads = {}\nsave_turn(threads, \"t1\", \"How long does a refund take?\", \"5 to 10 business days.\")\nsave_turn(threads, \"t1\", \"and what if I paid with store credit?\", \"A store credit refund reaches your wallet at once.\")\nlatest = save_turn(threads, \"t2\", \"Can I change the delivery address?\", \"Yes, before dispatch, in Orders.\")\nassert threads[\"t1\"] == [{\"type\": \"human\", \"content\": \"How long does a refund take?\"}, {\"type\": \"ai\", \"content\": \"5 to 10 business days.\"}, {\"type\": \"human\", \"content\": \"and what if I paid with store credit?\"}, {\"type\": \"ai\", \"content\": \"A store credit refund reaches your wallet at once.\"}], \"two turns on \\\"t1\\\" leave four messages: question, reply, question, reply\"\nassert threads[\"t2\"] == [{\"type\": \"human\", \"content\": \"Can I change the delivery address?\"}, {\"type\": \"ai\", \"content\": \"Yes, before dispatch, in Orders.\"}], \"a turn on \\\"t2\\\" holds only its own question and reply\"\nassert latest == threads[\"t2\"], \"returns the thread's list of messages\"\nassert raises(ValueError, save_turn, {}, None, \"hi\", \"Hello.\") and raises(ValueError, save_turn, {}, \"\", \"hi\", \"Hello.\"), \"raises ValueError when the thread id is None or empty\""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "Buffer memory",
+      "step": 2,
+      "idea": "The reader writes history_text(messages), where messages is a list of (type, content) pairs, \"human\" or \"ai\", with the newest customer message last. It returns the history the clean step reads: one line per earlier message, \"Human: \" or \"AI: \" and the content, joined with \"\\n\", leaving the newest message out, or \"(none)\" when there is no earlier message. history_text([(\"human\", \"q1\"), (\"ai\", \"a1\"), (\"human\", \"q2\")]) returns \"Human: q1\\nAI: a1\".",
+      "checks": [
+        "The newest message is left out of the history; joining every message repeats the new message, which already goes in as message.",
+        "Each line starts with \"Human: \" for a human message and \"AI: \" for an ai one, and the lines are joined with \"\\n\" and no trailing line break, as get_buffer_string writes them; writing the raw type (\"human: q1\") fails.",
+        "A list holding only the first message returns \"(none)\"; returning the empty string sends nothing in its place, which the answer node's or \"(none)\" avoids."
+      ],
+      "approved": true,
+      "q": "Write <code>history_text(messages)</code>, which builds the history text the clean step reads. <code>messages</code> is a list of <code>(type, content)</code> pairs, with <code>type</code> either <code>\"human\"</code> or <code>\"ai\"</code> and the customer's newest message last. Leave the newest message out, since it goes in as the message, and return one line per earlier message: <code>\"Human: \"</code> or <code>\"AI: \"</code> followed by its content, with the lines joined by <code>\"\\n\"</code>. When there is no earlier message, return <code>\"(none)\"</code>. For example, <code>history_text([(\"human\", \"q1\"), (\"ai\", \"a1\"), (\"human\", \"q2\")])</code> returns <code>\"Human: q1\\nAI: a1\"</code>.",
+      "starter": "def history_text(messages):\n    ...",
+      "tests": "assert history_text([(\"human\", \"How long does a refund take?\"), (\"ai\", \"5 to 10 business days.\"), (\"human\", \"and what if I paid with store credit?\")]) == \"Human: How long does a refund take?\\nAI: 5 to 10 business days.\", \"leaves the newest message out: it goes in as the message\"\nassert history_text([(\"human\", \"q1\"), (\"ai\", \"a1\"), (\"human\", \"q2\"), (\"ai\", \"a2\"), (\"human\", \"q3\")]) == \"Human: q1\\nAI: a1\\nHuman: q2\\nAI: a2\", \"starts each line with \\\"Human: \\\" or \\\"AI: \\\" and puts one line break between lines\"\nassert history_text([(\"human\", \"How long does a refund take?\")]) == \"(none)\", \"returns \\\"(none)\\\" when there is no earlier message\""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Window memory",
+      "step": 3,
+      "idea": "The reader writes window(messages, max_messages), where messages is a list of (type, content) pairs: it returns the last max_messages messages, minus any leading ai messages so the window opens on a human one, and leaves the list it was given unchanged. On the page's six messages q1 a1 q2 a2 q3 a3, window(six, 4) returns the pairs for q2, a2, q3, a3 and window(six, 3) returns q3, a3.",
+      "checks": [
+        "window(six, 4) returns the four messages q2, a2, q3, a3; reading the limit as turns, as the old class's k did, returns eight messages' worth.",
+        "window(six, 3) returns q3, a3; keeping the last three without the start-on-human rule returns a2, q3, a3, an answer whose question was cut off.",
+        "After the call the list passed in still holds all six messages; deleting the older messages from it is the mistake trimming on read avoids, since the checkpoint keeps every message."
+      ],
+      "approved": true,
+      "q": "Write <code>window(messages, max_messages)</code>, the rule <code>trim_messages</code> follows with <code>token_counter=len</code> and <code>start_on=\"human\"</code>. <code>messages</code> is a list of <code>(type, content)</code> pairs. Take the last <code>max_messages</code> messages, drop any <code>\"ai\"</code> messages at the start of them so the window opens on a human message, and return the result as a list. Leave the list you were given as it was: trimming happens on read. For example, with <code>six = [(\"human\", \"q1\"), (\"ai\", \"a1\"), (\"human\", \"q2\"), (\"ai\", \"a2\"), (\"human\", \"q3\"), (\"ai\", \"a3\")]</code>, <code>window(six, 4)</code> returns <code>[(\"human\", \"q2\"), (\"ai\", \"a2\"), (\"human\", \"q3\"), (\"ai\", \"a3\")]</code> and <code>window(six, 3)</code> returns <code>[(\"human\", \"q3\"), (\"ai\", \"a3\")]</code>.",
+      "starter": "def window(messages, max_messages):\n    ...",
+      "tests": "SIX = ((\"human\", \"q1\"), (\"ai\", \"a1\"), (\"human\", \"q2\"), (\"ai\", \"a2\"), (\"human\", \"q3\"), (\"ai\", \"a3\"))\nassert window(list(SIX), 4) == [(\"human\", \"q2\"), (\"ai\", \"a2\"), (\"human\", \"q3\"), (\"ai\", \"a3\")], \"counts messages, not turns: 4 keeps the last four messages\"\nassert window(list(SIX), 3) == [(\"human\", \"q3\"), (\"ai\", \"a3\")], \"drops an ai message at the start, so the window opens on a human message\"\nsaved = list(SIX)\ntrimmed = window(saved, 4)\nassert saved == list(SIX), \"leaves the list it was given holding all six messages\""
+    },
+    {
+      "id": "t5",
+      "kind": "python",
+      "title": "Summary memory",
+      "step": 4,
+      "idea": "The reader writes fold_update(messages, summary), where messages is a list of dicts with \"id\", \"type\" and \"content\" and summary is the text a model wrote. It returns {} when there are six messages or fewer; past six it returns {\"summary\": summary, \"remove\": [...]}, the ids of every message but the last two, in order. With eight messages m1 to m8, fold_update(msgs, \"Order 1042 ...\") returns {\"summary\": \"Order 1042 ...\", \"remove\": [\"m1\", \"m2\", \"m3\", \"m4\", \"m5\", \"m6\"]}.",
+      "checks": [
+        "Exactly six messages return {}; folding at six instead of past six makes a model call on a turn the page's node leaves alone.",
+        "With eight messages the update names m1 to m6 for removal; slicing [-2:] instead of [:-2] removes the two messages that should stay word for word.",
+        "The update lists ids to remove, not the two messages to keep; returning the shorter list deletes nothing, because the reducer appends and updates by id."
+      ],
+      "approved": true,
+      "q": "Write <code>fold_update(messages, summary)</code>, the update the <code>summarise</code> node returns, with the summary text passed in instead of written by a model call. <code>messages</code> is a list of dicts with <code>\"id\"</code>, <code>\"type\"</code> and <code>\"content\"</code>. With six messages or fewer, return <code>{}</code>. Past six, return <code>{\"summary\": summary, \"remove\": ids}</code>, where <code>ids</code> is the list of the ids of every message except the last two, oldest first. For example, with eight messages whose ids are <code>\"m1\"</code> to <code>\"m8\"</code>, <code>fold_update(msgs, \"Order 1042 ...\")</code> returns <code>{\"summary\": \"Order 1042 ...\", \"remove\": [\"m1\", \"m2\", \"m3\", \"m4\", \"m5\", \"m6\"]}</code>.",
+      "starter": "def fold_update(messages, summary):\n    ...",
+      "tests": "msgs = [{\"id\": \"m\" + str(n), \"type\": \"human\" if n % 2 else \"ai\", \"content\": \"turn \" + str(n)} for n in range(1, 9)]\nassert fold_update(msgs[:6], \"Order 1042 ...\") == {}, \"leaves six messages alone: no summary and nothing removed\"\nassert fold_update(msgs, \"Order 1042 ...\")[\"remove\"] == [\"m1\", \"m2\", \"m3\", \"m4\", \"m5\", \"m6\"], \"past six, names the id of every message but the last two, oldest first\"\nassert fold_update(msgs, \"Order 1042 ...\") == {\"summary\": \"Order 1042 ...\", \"remove\": [\"m1\", \"m2\", \"m3\", \"m4\", \"m5\", \"m6\"]}, \"returns the summary and the ids to remove, not the messages to keep\""
+    },
+    {
+      "id": "t6",
+      "kind": "choice",
+      "title": "Streamlit",
+      "step": 5,
+      "idea": "Scenario: app.py must keep each browser tab's conversation across the reruns that every message causes, with two tabs holding two conversations. Right answer: build the graph in a function under @st.cache_resource, and set st.session_state.thread_id to str(uuid.uuid4()) inside the if \"thread_id\" not in st.session_state: guard.",
+      "checks": [
+        "An option that builds the graph at the top of the script without @st.cache_resource catches the reader who writes the page like a normal script: each rerun makes a new graph with a new, empty InMemorySaver, so the page forgets every turn.",
+        "An option that sets st.session_state.thread_id = str(uuid.uuid4()) outside the not-in guard catches the reader who misses that the line runs on every rerun, so every message starts a new thread.",
+        "An option that makes the thread id once inside the cached function catches the reader who confuses the two places: a cached resource is shared by every tab of the server, so two tabs would share one conversation."
+      ],
+      "approved": true,
+      "q": "Every message reruns <code>app.py</code> from the top. The page must keep each browser tab's conversation across those reruns, and two tabs must hold two conversations. Where do the graph and the thread id line, <code>st.session_state.thread_id = str(uuid.uuid4())</code>, go? The guard is <code>if \"thread_id\" not in st.session_state:</code>.",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "<code>graph = build_graph(...)</code> at the top; thread id line inside the <code>not in</code> guard.",
+        "<code>@st.cache_resource</code> on <code>get_graph()</code>; thread id line on its own, after <code>graph = get_graph()</code>.",
+        "<code>@st.cache_resource</code> on <code>get_graph()</code>; thread id line inside the <code>not in</code> guard.",
+        "<code>@st.cache_resource</code> on <code>get_graph()</code>, which also makes the thread id once and returns it."
+      ],
+      "answer": 2,
+      "explain": "The cached function builds the graph and its <code>InMemorySaver</code> once per server, so every rerun finds the saved conversations, and the guard makes this tab's thread id once in session state, which each tab keeps for itself. A cached resource is shared by every tab, so a thread id made there would give two tabs one conversation."
+    },
+    {
+      "id": "t7",
+      "kind": "choice",
+      "title": "Contributing to LangChain",
+      "step": 6,
+      "idea": "Scenario: a reader has found a bug in langchain-core whose fix is more than a typo and wants to send it. Right answer: reproduce the bug, get a linked issue approved, fork to a personal account, clone the fork, run make test as a baseline in libs/core, branch, write a unit test that fails because of the bug, make the smallest fix, run make format, make lint and make test, and open the pull request with Fixes #ISSUE_NUMBER.",
+      "checks": [
+        "An option that opens the pull request straight away with no issue catches the reader who applies the typo rule to a larger change, which needs a linked issue and maintainer approval first.",
+        "An option that forks to the reader's organisation account catches the reader who misses that such a fork stops maintainers from editing the branch.",
+        "An option that writes the fix first and adds a test afterwards, with no baseline run, catches the reader who skips the failing test that proves the bug before the fix."
+      ],
+      "approved": true,
+      "q": "You found a bug in langchain-core, and its fix is more than a typo. Each plan below starts by reproducing the bug and ends with <code>make format</code>, <code>make lint</code>, <code>make test</code> and the pull request. Which plan follows LangChain's contributing guide?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Issue approved first; personal fork; baseline <code>make test</code>; failing test, then the smallest fix.",
+        "No issue; personal fork; baseline <code>make test</code>; failing test, then the smallest fix.",
+        "Issue approved first; fork on an organisation account; baseline <code>make test</code>; failing test, then the smallest fix.",
+        "Issue approved first; personal fork; the fix first, then a passing test."
+      ],
+      "answer": 0,
+      "explain": "A change bigger than a typo needs a linked issue a maintainer has approved before the pull request, and a fork on your personal account lets maintainers edit your branch. The baseline <code>make test</code> and a test that fails because of the bug, written before the fix, show the bug is real and that the smallest fix makes the test pass."
+    }
+  ]
+}

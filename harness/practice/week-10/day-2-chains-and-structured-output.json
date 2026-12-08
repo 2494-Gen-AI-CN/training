@@ -1,0 +1,206 @@
+{
+  "day": "w10d2",
+  "page": "docs/weeks/week-10/day-2-chains-and-structured-output.html",
+  "assessed": "2026-12-08",
+  "verdict": "full",
+  "summary": "The day lends itself to three standard-library Python tasks on the parts that are plain code (checking a logged record's citations, a masking regex, reading the audit log) and to four choice tasks on the LangChain and Pydantic judgements (the dict seam, a schema that breaks, router design, never evaluating model text), since LangChain, Pydantic and Bedrock do not run in the browser.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Named outputs: one dict that grows step by step",
+      "suitable": true,
+      "reason": "RunnablePassthrough.assign needs langchain-core, which the browser runtime does not load, and imitating it with plain dicts would be faking the step. The step does teach a judgement the page names the wrong ways of, the seam when the input becomes a dict (the old lambda hands the whole dict to the search; a step that drops a key breaks later readers with a KeyError), so it fits a choice task.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Structured output design: a schema the model fills",
+      "suitable": true,
+      "reason": "Pydantic and with_structured_output are packages the runtime lacks, so no Python task. The page measures the wrong fixes for an \"I do not know\" question that raises ValidationError (temperature 0 gives \".\", a retry costs paid calls, reading it as a broken install) against the right one, an answer description that says what to write then, which is a choice task.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "Citing sources and checking each citation",
+      "suitable": true,
+      "reason": "Comparing cited ids with retrieved ids is plain Python with a set and a list comprehension, and the page's format drift ('[kb-012]') and invented ids give values a check can read. Run on a logged record's two lists (the page says the log keeps both so someone can check them later), it stays a sibling of unknown_sources, which reads Document objects.",
+      "task": "t3"
+    },
+    {
+      "step": 3,
+      "title": "A function as a step: masking contact details",
+      "suitable": true,
+      "reason": "re is standard library and present in Pyodide, and the step's lessons (a pattern masks only the shapes it was written for; test it on text it must leave alone, such as order 1042 and the date 2026-12-01) show up in a returned string. The rung's email and phone patterns stay out; the sibling masks payment card data, which the audit-trail step lists among what a log must never hold.",
+      "task": "t4"
+    },
+    {
+      "step": 4,
+      "title": "Routing: a model picks the destination",
+      "suitable": true,
+      "reason": "The Literal schema, with_structured_output and RunnableLambda are packages the runtime lacks, and a plain-Python label-to-branch map would fake them. The page names the design judgement and its wrong ways (free text could say anything, skipping the router still searches, sending unsure messages to other loses shop questions), so it fits a choice task.",
+      "task": "t5"
+    },
+    {
+      "step": 5,
+      "title": "Audit-trail logging for reliability",
+      "suitable": true,
+      "reason": "The page's table for reading a record (off-topic, retrieval missed, answer ignored the context) is a decision over a dict of plain values that a function can return, and the mistakes it guards against (blaming the search when the right id was retrieved, calling an off-topic record a retrieval miss) give a different label. It is a sibling of audit_record and write_log, which build and write the record.",
+      "task": "t6"
+    },
+    {
+      "step": 6,
+      "title": "The old math chain and the other older chains you will meet",
+      "suitable": true,
+      "reason": "The step is mostly history and porting, and a Python arithmetic task would either be trivial or build the calculator tool that the week plan defers to W10D4. It does teach one judgement with named wrong ways (trust the model's figure, hand its text to eval, copy LLMMathChain from an old tutorial), which fits a choice task.",
+      "task": "t7"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "choice",
+      "title": "Named outputs",
+      "step": 0,
+      "idea": "The chain now carries a dict with message and question, and the retrieval step from Monday must be added as the docs key. The reader picks the step that fits: an assign whose lambda reads x[\"question\"] and passes that string to multi_query_retrieve.",
+      "checks": [
+        "Keeping Monday's lambda question: multi_query_retrieve(question, ...) catches the seam error the page names: the whole dict reaches the rewriter and the retriever, which want a string.",
+        "A step that returns a new dict holding only docs catches the dropped-key mistake: the printing loop and the log read question by name and fail with a KeyError.",
+        "Replacing the question key with the retrieved documents catches the rename mistake: every step only adds keys, and the answer prompt and the log still read question."
+      ],
+      "approved": true,
+      "q": "Monday's retrieval step was <code>lambda question: multi_query_retrieve(question, retriever, rewriter)</code>. The chain now carries a dict with <code>message</code> and <code>question</code>, and the printing loop and the log read <code>question</code>, <code>docs</code> and <code>answer</code> by name. Which step adds the retrieved documents?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "<code>RunnablePassthrough.assign(docs=lambda question: multi_query_retrieve(question, retriever, rewriter))</code>",
+        "<code>RunnablePassthrough.assign(docs=lambda x: multi_query_retrieve(x[\"question\"], retriever, rewriter))</code>",
+        "<code>RunnableLambda(lambda x: {\"docs\": multi_query_retrieve(x[\"question\"], retriever, rewriter)})</code>",
+        "<code>RunnablePassthrough.assign(question=lambda x: multi_query_retrieve(x[\"question\"], retriever, rewriter))</code>"
+      ],
+      "answer": 1,
+      "explain": "The input is now a dict, so the step reads the one key it needs, <code>x[\"question\"]</code>, and <code>assign</code> adds the documents under <code>docs</code> while every other key travels on. Monday's lambda would hand the whole dict to the rewriter and the retriever, which want a string, and a step that drops or replaces <code>question</code> breaks every later reader of that key."
+    },
+    {
+      "id": "t2",
+      "kind": "choice",
+      "title": "Structured output design",
+      "step": 1,
+      "idea": "\"Do you sell gift cards?\" raises pydantic.ValidationError, Field required for answer and sources, on about half the calls, while refund questions never fail. The reader picks the first fix: change the answer field's description to say what to write when the context holds no answer.",
+      "checks": [
+        "Reinstalling the packages catches the misreading the brief names: the error is the model leaving fields out of a schema it is only asked to fill, not a broken install.",
+        "Setting temperature=0 catches the fix the page measured and set aside: the failures stopped but the gift-card replies were the text \".\".",
+        "Wrapping the call in with_retry(stop_after_attempt=3) as the first fix catches the cost the page names: each retry is another paid model call, so fix the description first."
+      ],
+      "approved": true,
+      "q": "The <code>answer</code> field's description reads \"The reply to the customer, written from the context only.\" Now \"Do you sell gift cards?\" raises <code>pydantic.ValidationError</code>, \"Field required\" for <code>answer</code> and <code>sources</code>, on about half the calls, while refund questions never fail. What do you change first?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Reinstall <code>pydantic</code> and <code>langchain-aws</code>, since a broken install stops Pydantic building a <code>CitedAnswer</code>.",
+        "Set <code>temperature=0</code> on the model, so every call fills the three fields in the same way.",
+        "Wrap the call in <code>with_retry(stop_after_attempt=3)</code>, so a call that raises is simply tried again.",
+        "Change the <code>answer</code> description to say what to write when the context holds no answer."
+      ],
+      "answer": 3,
+      "explain": "Field descriptions are instructions the model reads, and the old one said nothing about a question the context cannot answer; adding \"or that you do not know\" stopped every failure in 330 calls. <code>temperature=0</code> also stopped the failures but brought back the reply \".\", and a retry works but each one is another paid model call."
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "Checking citations",
+      "step": 2,
+      "idea": "The reader writes uncited_claims(record), where record is a logged answer with \"retrieved\" and \"cited\" lists of article ids, and returns the cited ids that are not among the retrieved ones, in the order they were cited. For {\"retrieved\": [\"kb-012\", \"kb-019\", \"kb-015\"], \"cited\": [\"[kb-012]\", \"kb-019\"]} it returns [\"[kb-012]\"].",
+      "checks": [
+        "A record whose cited ids were all retrieved gives an empty list, and so does the gift-card record whose cited list is empty.",
+        "A cited id written with its brackets, '[kb-012]', is reported, the format drift the page names; a check that strips or searches the text lets it through.",
+        "An invented id such as kb-099 is reported and a retrieved-but-uncited id is not; returning the retrieved ids missing from cited, the reverse direction, fails it.",
+        "Several unknown ids come back in the order they were cited, which a set difference does not keep."
+      ],
+      "approved": true,
+      "q": "Write <code>unknown_citations(record)</code>, the citation check run on one logged answer. <code>record</code> is a dict whose <code>\"retrieved\"</code> and <code>\"cited\"</code> keys each hold a list of article ids. Return a list of the cited ids that are not among the retrieved ones, in the order they were cited, or <code>[]</code> when every cited id was retrieved. For example, <code>unknown_citations({\"retrieved\": [\"kb-012\", \"kb-019\", \"kb-015\"], \"cited\": [\"[kb-012]\", \"kb-019\"]})</code> returns <code>[\"[kb-012]\"]</code>.",
+      "starter": "def unknown_citations(record):\n    ...",
+      "tests": "refund = {\"retrieved\": [\"kb-012\", \"kb-019\", \"kb-015\"], \"cited\": [\"kb-012\"]}\ngift = {\"retrieved\": [\"kb-022\", \"kb-014\", \"kb-003\", \"kb-027\", \"kb-009\", \"kb-018\"], \"cited\": []}\nassert [unknown_citations(refund), unknown_citations(gift)] == [[], []], \"returns an empty list when every cited id was retrieved or nothing was cited\"\nassert unknown_citations({\"retrieved\": [\"kb-012\", \"kb-019\", \"kb-015\"], \"cited\": [\"[kb-012]\", \"kb-019\"]}) == [\"[kb-012]\"], \"reports an id written with its square brackets, which matches no retrieved id\"\nassert unknown_citations({\"retrieved\": [\"kb-001\", \"kb-004\", \"kb-030\"], \"cited\": [\"kb-001\", \"kb-099\"]}) == [\"kb-099\"], \"reports an invented id and leaves out retrieved ids that were not cited\"\nassert unknown_citations({\"retrieved\": [\"kb-012\"], \"cited\": [\"kb-099\", \"kb-012\", \"kb-050\", \"kb-031\"]}) == [\"kb-099\", \"kb-050\", \"kb-031\"], \"lists the unknown ids in the order they were cited\""
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "Masking with a regular expression",
+      "step": 3,
+      "idea": "The reader writes mask_card(text) with re, returning the text with every 16-digit payment card number, written as four groups of four digits split by a space, a hyphen or nothing, replaced by [card]. \"card 4111 1111 1111 1111 for order 1042\" becomes \"card [card] for order 1042\".",
+      "checks": [
+        "A card number with spaces, with hyphens and with no separator is masked in each case; a pattern written only for one separator misses the others, the shape the page's first PHONE pattern missed.",
+        "Order 1042 and the date 2026-12-01 come back unchanged; a loose pattern such as a run of digits and hyphens masks them, as the page's first PHONE did the date.",
+        "A message with no card number comes back exactly as it was, since sub returns the string unchanged when nothing matches."
+      ],
+      "approved": true,
+      "q": "Write <code>mask_card(text)</code>, a masking step like <code>mask_contact</code> for payment card numbers. A card number is 16 digits written as four groups of four, with a space, a hyphen or nothing between the groups. Return <code>text</code> with every card number replaced by <code>[card]</code> and everything else as it was, including an order number such as 1042 and a date such as 2026-12-01. A pattern made with <code>re.compile</code> has a <code>sub</code> method, as in <code>mask_contact</code>; <code>\\d{4}</code> means exactly four digits. For example, <code>mask_card(\"card 4111 1111 1111 1111 for order 1042\")</code> returns <code>\"card [card] for order 1042\"</code>.",
+      "starter": "import re\n\n\ndef mask_card(text):\n    ...",
+      "tests": "spaced = mask_card(\"card 4111 1111 1111 1111 please\")\nhyphens = mask_card(\"card 5500-0000-0000-0004 please\")\njoined = mask_card(\"card 4012888888881881 please\")\nassert [spaced, hyphens, joined] == [\"card [card] please\"] * 3, \"masks a card number written with spaces, with hyphens and with no separator\"\nassert mask_card(\"Order 1043 on 2026-12-01: card 4111 1111 1111 1111, then 5500-0000-0000-0004\") == \"Order 1043 on 2026-12-01: card [card], then [card]\", \"masks both card numbers and leaves the order number and the date as they were\"\nassert mask_card(\"My parcel for order 1042 has not arrived.\") == \"My parcel for order 1042 has not arrived.\", \"returns a message with no card number unchanged\""
+    },
+    {
+      "id": "t5",
+      "kind": "choice",
+      "title": "Routing",
+      "step": 4,
+      "idea": "A teammate wants off-topic messages such as the weather question kept away from the help-centre search. The reader picks the design the page teaches: the model fills a schema whose one field is a Literal of help_centre and other, and the program maps each label to a fixed chain.",
+      "checks": [
+        "A free-text destination field the program searches for words catches the mistake the page names: an answer such as \"send it to billing\" could be anything, while a closed set gives the program exactly two values.",
+        "Skipping the router and relying on the answer prompt's \"say you do not know\" rule catches the cost the page names: a plain retriever always returns k articles, so every off-topic message still costs a search.",
+        "Sending a message to other whenever the label is unsure catches the costlier failure the page names: a shop question sent to other gets a useless fixed reply, while a stray message in help_centre only gets a \"do not know\"."
+      ],
+      "approved": true,
+      "q": "A teammate wants off-topic messages such as \"What is the weather in Toronto?\" kept away from the help-centre search, without losing any shop questions. Which design do you build?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "The model fills a schema whose one field is <code>Literal[\"help_centre\", \"other\"]</code>, and the program maps each label to a fixed chain.",
+        "The model writes a free-text <code>destination</code> field, and the program searches that text for words such as \"shop\" or \"order\".",
+        "No router: the answer prompt already tells the model to say it does not know when the context holds no answer.",
+        "The model fills the <code>Literal</code> schema, and its description tells it to pick <code>other</code> whenever it is unsure."
+      ],
+      "answer": 0,
+      "explain": "A closed <code>Literal</code> set gives the program exactly two values to compare, Pydantic rejects anything else, and a <code>RunnableLambda</code> returns the chain for each label, so an off-topic message never reaches the search. When the label is unsure, <code>help_centre</code> is the cheaper mistake: a stray message there gets a \"do not know\", while a shop question sent to <code>other</code> gets a useless fixed reply."
+    },
+    {
+      "id": "t6",
+      "kind": "python",
+      "title": "Reading the audit log",
+      "step": 5,
+      "idea": "The reader writes diagnose(record, right_id), where record is one audit-log record (a dict with \"route\", \"retrieved\" and \"cited\") and right_id is the article that holds the answer. It returns \"off-topic\" when the route is other, \"retrieval missed\" when right_id is not in retrieved, \"answer ignored the context\" when it was retrieved but not cited, and \"ok\" when it was cited.",
+      "checks": [
+        "The weather record (route other, retrieved empty) gives \"off-topic\"; testing retrieved before the route calls it a retrieval miss.",
+        "A record with kb-012 in retrieved and cited empty gives \"answer ignored the context\"; blaming the search for it is the mix-up the page's table separates.",
+        "A record without kb-012 in retrieved gives \"retrieval missed\".",
+        "A record that cites kb-012 gives \"ok\"."
+      ],
+      "approved": true,
+      "q": "Write <code>diagnose(record, right_id)</code>, which reads one audit-log record the way the page's table does. <code>record</code> is a dict with <code>\"route\"</code>, <code>\"retrieved\"</code> and <code>\"cited\"</code>, and <code>right_id</code> is the id of the article that holds the answer. Checking in this order, return <code>\"off-topic\"</code> when the route is <code>\"other\"</code>, <code>\"retrieval missed\"</code> when <code>right_id</code> is not in the retrieved ids, <code>\"answer ignored the context\"</code> when it was retrieved but not cited, and <code>\"ok\"</code> when it was cited. For example, <code>diagnose({\"route\": \"help_centre\", \"retrieved\": [\"kb-012\", \"kb-019\"], \"cited\": []}, \"kb-012\")</code> returns <code>\"answer ignored the context\"</code>.",
+      "starter": "def diagnose(record, right_id):\n    ...",
+      "tests": "weather = {\"route\": \"other\", \"retrieved\": [], \"cited\": [], \"answered\": False}\nignored = {\"route\": \"help_centre\", \"retrieved\": [\"kb-019\", \"kb-012\", \"kb-015\"], \"cited\": [], \"answered\": False}\nmissed = {\"route\": \"help_centre\", \"retrieved\": [\"kb-019\", \"kb-015\", \"kb-011\"], \"cited\": [\"kb-019\"], \"answered\": True}\ncited = {\"route\": \"help_centre\", \"retrieved\": [\"kb-012\", \"kb-019\", \"kb-015\"], \"cited\": [\"kb-012\"], \"answered\": True}\nassert diagnose(weather, \"kb-012\") == \"off-topic\", \"a record routed to other is off-topic, though nothing was retrieved\"\nassert diagnose(ignored, \"kb-012\") == \"answer ignored the context\", \"a right article that was retrieved but not cited means the answer ignored the context\"\nassert diagnose(missed, \"kb-012\") == \"retrieval missed\", \"a right article missing from the retrieved ids means retrieval missed\"\nassert diagnose(cited, \"kb-012\") == \"ok\", \"a record that cites the right article is ok\""
+    },
+    {
+      "id": "t7",
+      "kind": "choice",
+      "title": "Exact values come from code",
+      "step": 6,
+      "idea": "A model has turned \"What is 15% of 80?\" into the text 0.15 * 80. The reader picks how a program should get the figure: code that accepts arithmetic and nothing else computes the expression.",
+      "checks": [
+        "Printing the figure the model writes in its reply catches the belief the page corrects: a model predicts the text \"12\", so a number it computes is a guess.",
+        "Passing the model's text to eval catches the risk the page names: eval runs whatever the model wrote, with the program's permissions.",
+        "Copying from langchain.chains import LLMMathChain out of an old tutorial catches the porting mistake the page names: the import fails with ModuleNotFoundError on LangChain 1.x, and the class is deprecated."
+      ],
+      "approved": true,
+      "q": "A model has turned \"What is 15% of 80?\" into the text <code>0.15 * 80</code>. How should the program get the figure?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Ask the model for the figure as well, and print the number it writes in its reply.",
+        "Pass the model's text to <code>eval</code>, which computes <code>0.15 * 80</code> and gives 12.",
+        "Compute the expression with code that accepts arithmetic and nothing else.",
+        "Copy <code>from langchain.chains import LLMMathChain</code> from an older tutorial and run that."
+      ],
+      "answer": 2,
+      "explain": "A value the program can know exactly comes from the program: a model only predicts the text \"12\", so code that accepts arithmetic and nothing else computes the expression. <code>eval</code> would run whatever the model wrote, with the program's permissions."
+    }
+  ]
+}

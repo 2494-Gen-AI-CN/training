@@ -1,0 +1,259 @@
+{
+  "day": "w10d5",
+  "page": "docs/weeks/week-10/day-5-multi-agent-patterns-and-crewai.html",
+  "assessed": "2026-12-08",
+  "verdict": "full",
+  "summary": "The day lends itself to four small pure-Python tasks on the control rules the page states exactly (the critic loop's draft counter, the supervisor's guard, the fan-in rule for a key with and without a reducer, and a namespace store's get and prefix search) and five choice tasks on the judgements it names the wrong ways for (whether to split, which channel reaches another company's agent, what brakes a network, how crewAI reuses a LangChain tool, what protects a thread); it does not lend itself to running any graph, agent, crew or Bedrock call, since LangGraph, LangChain and crewAI cannot load in the page.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Why split work across agents, and how to choose a pattern",
+      "suitable": true,
+      "reason": "Nothing in the step runs, but it teaches a decision the reader can get wrong, and the page names the wrong ways: splitting for accuracy (the supervisor team took 8 to 9 calls where one agent took 2, with no extra accuracy), forgetting that multi-agent runs use about 15 times a chat's tokens, and splitting a job whose agents all need the same context. A choice task asks what to do before replacing a working two-tool agent with a team.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "The pipeline and the planner-executor-critic loop",
+      "suitable": true,
+      "reason": "The graph needs LangGraph and Nova Lite, but the loop's stopping rule is plain control flow a function returns: a log of node names that ends on approval or at three drafts, seven entries in the worst case. A sibling that replays a list of critic verdicts leaves out the model, and the page's named mistakes (no counter, an off-by-one on drafts >= 3) give a different log.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "How agents pass information to each other",
+      "suitable": true,
+      "reason": "Command, MCP and A2A cannot run in the page, and the reducer idea is practised at step 5. The step teaches which channel fits where, and names the limits: state keys and Command work only inside one graph in one process, MCP connects an agent to tools and data, A2A connects it to other agents. A choice task asks how the support graph reaches a refunds agent another company runs.",
+      "task": "t3"
+    },
+    {
+      "step": 3,
+      "title": "The supervisor: hub and spoke",
+      "suitable": true,
+      "reason": "The model's choice needs Bedrock, but the guard that overrules it is pure Python over a choice and a list of notes, and the page names the wrong guard: turning a repeated choice into reply ended the run with the policy part lost. A sibling over three workers instead of two keeps it off the demo's supervisor function.",
+      "task": "t4"
+    },
+    {
+      "step": 4,
+      "title": "Hierarchical and network patterns",
+      "suitable": true,
+      "reason": "Subgraphs and handoffs need LangGraph, and a hop-counter function would repeat step 1's task. The step teaches what actually ends a network and names the wrong beliefs: the old tutorials' limit of 25, the default of 10,007 super-steps as a brake, and trusting a model's choice to stop. A choice task asks what to add to two agents that keep handing a ticket back and forth.",
+      "task": "t5"
+    },
+    {
+      "step": 5,
+      "title": "Parallel fan-out and fan-in with Send",
+      "suitable": true,
+      "reason": "Send needs LangGraph, but the fan-in rule is exact and a function can return or raise it: a key with a reducer joins the branches' lists in Send order, and a key without one takes one value and fails on two. The page names the mistake that hides in a one-id test and the one that reads finishing order as stored order.",
+      "task": "t6"
+    },
+    {
+      "step": 6,
+      "title": "Tools, long-term memory and shared state stores",
+      "suitable": true,
+      "reason": "InMemoryStore cannot load in the page, but its rules are printed on the page and a small dict-backed class can show them: get returns None for a missing key, search matches a namespace by prefix, and two customers' namespaces stay apart. The tool half (permissions, docstrings) is judgement with no behaviour a check sees, so the task keeps to the store; the trainer may prefer a choice task on checkpointer against store instead.",
+      "task": "t7"
+    },
+    {
+      "step": 7,
+      "title": "crewAI: agents with roles, crews and flows",
+      "suitable": true,
+      "reason": "The step is for reading: crewAI does not install beside the course's packages and nothing of it runs in the page. It names the wrong moves for reusing a LangChain tool: passing the @tool straight into Agent(tools=[...]) fails validation, and installing crewai into rag-chatbot/.venv ends in ResolutionImpossible. A choice task asks how a crewAI clerk uses order_status.",
+      "task": "t8"
+    },
+    {
+      "step": 8,
+      "title": "Agent identity and session security",
+      "suitable": true,
+      "reason": "A Python check here would have only one wrong answer, not checking. The step teaches a judgement the page spells out: a thread_id is a lookup key that proves nothing about the caller, keys never go into state, and only a server-side owner check protects a thread. A choice task asks what makes a handler that resumes a thread from the request safe.",
+      "task": "t9"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "choice",
+      "title": "Why split work across agents",
+      "step": 0,
+      "idea": "Scenario: the support desk's one agent holds order_status and policy and answers the two-part message \"Where is order 1042, and how long does a refund take?\" correctly; a teammate proposes a supervisor with two worker agents. Right answer: run the same messages through the single agent and the team and compare answers judged correct, model calls and seconds per message.",
+      "checks": [
+        "Switch to the team because more agents give more accurate answers catches the belief the page measures against: on two small tools the split took 8 to 9 calls against 2 and bought no extra accuracy.",
+        "Switch to the team because each worker's clean context makes the run cheaper catches the reader who forgets the cost: multi-agent runs used about 15 times a chat's tokens, and the hub adds a choice after every worker.",
+        "Split it into one agent per sentence of the message, since both halves need the same context, catches the poor fit Anthropic names: domains that require all agents to share the same context."
+      ],
+      "approved": true,
+      "q": "The support desk's one agent holds <code>order_status</code> and <code>policy</code> and answers the two-part message \"Where is order 1042, and how long does a refund take?\" correctly. A teammate proposes replacing it with a supervisor and two worker agents. What do you do?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Switch: more agents answer more accurately",
+        "Switch: clean worker contexts cost less",
+        "Compare both: correctness, calls, seconds",
+        "One agent per half, sharing one context"
+      ],
+      "answer": 2,
+      "explain": "On this desk one agent with both tools answered the two-part message in 2 model calls, while the supervisor team took 8 to 9 and bought no extra accuracy, so the split is decided by measuring the same messages both ways. A clean context does not make the team cheaper: multi-agent runs used about 15 times a chat's tokens, and the hub adds a choice after every worker."
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "The planner-executor-critic loop",
+      "step": 1,
+      "idea": "The reader writes critic_loop(verdicts, max_drafts=3): verdicts is the list of answers the critic would give, True for approved, one per draft in turn. It returns the log of node names the loop would build: \"planner\" once, then \"executor\" and \"critic\" for each draft, stopping after the first approved draft or after max_drafts drafts. critic_loop([False, True]) returns [\"planner\", \"executor\", \"critic\", \"executor\", \"critic\"].",
+      "checks": [
+        "A critic that never approves (five False verdicts) gives a log of 7 names, three drafts; a loop that waits only for approval runs past the third draft, which is the missing counter the page warns about.",
+        "Approval on the first draft gives the three-name pipeline path; a loop that always writes max_drafts drafts ignores the verdict.",
+        "With max_drafts=2 and no approval the log holds exactly two executor entries; testing drafts > max_drafts instead of drafts >= max_drafts writes one draft too many."
+      ],
+      "approved": true,
+      "q": "Write <code>critic_loop(verdicts, max_drafts=3)</code>, which returns the list of node names the planner-executor-critic loop logs in one run. <code>verdicts</code> holds the critic's answers in turn, one per draft, <code>True</code> for approved, with at least as many items as the loop can use. The log starts with <code>\"planner\"</code> once, then adds <code>\"executor\"</code> and <code>\"critic\"</code> for each draft. The loop stops after the first approved draft, or once <code>max_drafts</code> drafts are written, whichever comes first. <code>critic_loop([False, True])</code> returns <code>[\"planner\", \"executor\", \"critic\", \"executor\", \"critic\"]</code>.",
+      "starter": "def critic_loop(verdicts, max_drafts=3):\n    ...",
+      "tests": "assert critic_loop([False, True]) == [\"planner\", \"executor\", \"critic\", \"executor\", \"critic\"], \"approval on the second draft ends the run after two drafts\"\nassert critic_loop([True, False, False]) == [\"planner\", \"executor\", \"critic\"], \"approval on the first draft ends the run after one draft\"\nassert critic_loop([False, False, False, False, False]) == [\"planner\", \"executor\", \"critic\", \"executor\", \"critic\", \"executor\", \"critic\"], \"a critic that never approves stops the run after three drafts\"\nassert critic_loop([False, False, False, False, False], max_drafts=2).count(\"executor\") == 2, \"max_drafts=2 stops the run after exactly two drafts\""
+    },
+    {
+      "id": "t3",
+      "kind": "choice",
+      "title": "How agents pass information",
+      "step": 2,
+      "idea": "Scenario: the support graph needs to ask a refunds agent that a partner company runs in its own program. Right answer: call it over A2A, finding it through its Agent Card and authenticating with a scheme the card declares.",
+      "checks": [
+        "Write the question into a shared state key the refunds agent reads catches the reader who forgets the limit the page names: state keys exist only inside one graph running in one process.",
+        "Return Command(goto=\"refunds\", update={...}) from a node catches the reader who reads a handoff as reaching anywhere: Command picks the next node of the same graph.",
+        "Connect to the refunds agent as an MCP server catches the mix-up the A2A site settles: MCP connects an agent to tools, APIs and data, and A2A connects it to other agents."
+      ],
+      "approved": true,
+      "q": "The support graph needs to ask a refunds agent that a partner company runs in its own program. How does the graph reach it?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Over A2A, through its Agent Card",
+        "Through a shared state key",
+        "By returning <code>Command(goto=\"refunds\", update={...})</code> from a node",
+        "As an MCP server, through <code>tools/call</code>"
+      ],
+      "answer": 0,
+      "explain": "State keys and a <code>Command</code> handoff work only inside one graph running in one process, and this agent runs in another company's program. MCP connects an agent to tools, APIs and data, while A2A connects it to other agents, found through an Agent Card and called with the authentication the card declares."
+    },
+    {
+      "id": "t4",
+      "kind": "python",
+      "title": "The supervisor's guard",
+      "step": 3,
+      "idea": "The reader writes next_step(choice, notes, workers): choice is the supervisor model's pick (a worker name or \"reply\"), notes is the list of notes so far, each starting with its worker's label and a colon, and workers is the list of worker names in order. It keeps a choice of a worker with no note yet, sends a repeated or early \"reply\" choice to the first worker in workers without a note, and returns \"reply\" once every worker has a note. next_step(\"orders\", [\"orders: shipped\"], [\"orders\", \"policy\", \"billing\"]) returns \"policy\".",
+      "checks": [
+        "A repeated choice goes to the first worker with no note; turning it into \"reply\" is the simpler guard the page shows losing the policy part.",
+        "An early \"reply\" choice, with a worker still missing a note, goes to that worker; trusting the model's \"reply\" ends the run with a part unanswered.",
+        "Once every worker has a note the result is \"reply\" whatever the model chose; passing the choice through sends the run back to a worker that already reported, as Nova Lite picking orders 12 times out of 12 would.",
+        "A choice of a worker with no note yet is kept, so the guard reads the labels before each colon rather than overruling every choice."
+      ],
+      "approved": true,
+      "q": "Write <code>next_step(choice, notes, workers)</code>, the guard a supervisor runs on its model's pick, and return the step the run takes next. <code>choice</code> is the model's pick, a worker name or <code>\"reply\"</code>. <code>notes</code> is the list of notes so far, each starting with its worker's label and a colon, such as <code>\"orders: shipped\"</code>. <code>workers</code> lists the worker names in order. Once every worker has a note, return <code>\"reply\"</code> whatever the model picked. Otherwise keep a pick of a worker that has no note yet, and send a repeated pick or an early <code>\"reply\"</code> to the first worker in <code>workers</code> without a note. <code>next_step(\"orders\", [\"orders: shipped\"], [\"orders\", \"policy\", \"billing\"])</code> returns <code>\"policy\"</code>.",
+      "starter": "def next_step(choice, notes, workers):\n    ...",
+      "tests": "team = [\"orders\", \"policy\", \"billing\"]\nassert next_step(\"orders\", [\"orders: shipped\"], team) == \"policy\", \"a repeated pick goes to the first worker with no note\"\nassert next_step(\"reply\", [\"orders: shipped\", \"billing: paid\"], team) == \"policy\", \"an early reply goes to the worker still missing a note\"\nassert next_step(\"orders\", [\"orders: shipped\", \"policy: 5 to 10 business days\", \"billing: paid\"], team) == \"reply\", \"once every worker has a note the run goes to the reply\"\nassert next_step(\"billing\", [\"orders: shipped\"], team) == \"billing\", \"a pick of a worker with no note yet is kept\""
+    },
+    {
+      "id": "t5",
+      "kind": "choice",
+      "title": "Hierarchical and network patterns",
+      "step": 4,
+      "idea": "Scenario: in a network of two agents, the orders agent and the billing agent keep handing one ticket back and forth, and every hand-off is a paid model call. Right answer: add a hop counter to the state and a conditional edge to END when it reaches a small number.",
+      "checks": [
+        "Nothing to add, because LangGraph stops a graph after 25 super-steps, catches the number older tutorials quote; since version 1.1.4 the default is 10,007.",
+        "Rely on the default recursion limit to raise GraphRecursionError catches the reader who takes the built-in brake as enough: at 10,007 super-steps a ping-pong spends thousands of paid calls first.",
+        "Tell both agents in their prompts to stop after three hand-offs catches the reader who trusts the model to finish: the page's supervisor showed a model's choice is a suggestion and the code decides."
+      ],
+      "approved": true,
+      "q": "In a network of two agents, the orders agent and the billing agent keep handing one ticket back and forth, and every hand-off is a paid model call. What do you add to the graph?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Nothing: graphs stop at 25 super-steps",
+        "Nothing: the default recursion limit",
+        "Prompts telling both agents when to stop",
+        "A hop counter in state, with a conditional edge to <code>END</code>"
+      ],
+      "answer": 3,
+      "explain": "The only built-in brake is the recursion limit, 10,007 super-steps by default since version 1.1.4, so a ping-pong spends thousands of paid calls before it raises. A model's choice is a suggestion and the code decides, so a network gets the same fix as the critic loop: a counter in state and a conditional edge to <code>END</code>."
+    },
+    {
+      "id": "t6",
+      "kind": "python",
+      "title": "Fan-out and fan-in",
+      "step": 5,
+      "idea": "The reader writes fan_in(updates, key, reducer=None): updates is the list of dicts the branches returned in one super-step, in Send order. With a reducer such as operator.add it returns the values under key joined left to right, starting from []; without one it returns the single value when one branch wrote key and raises ValueError when two or more did. fan_in([{\"results\": [\"1042: shipped\"]}, {\"results\": [\"1043: waiting for payment\"]}], \"results\", operator.add) returns [\"1042: shipped\", \"1043: waiting for payment\"].",
+      "checks": [
+        "With operator.add, three branches' one-item lists come back as one list in the order of updates; sorting the lines or reversing them reads the finishing order or anything else as the stored order.",
+        "Without a reducer, one branch's value comes back as it is; raising on every reducer-less key breaks the one-id case the page says works.",
+        "Without a reducer, two branches writing key raise ValueError; keeping the last value hides the bug the page says a one-id test never shows.",
+        "With a reducer and no updates the result is []; starting from None or the first value fails on an empty order_ids list."
+      ],
+      "approved": true,
+      "q": "Write <code>fan_in(updates, key, reducer=None)</code>, which returns the value a state key holds after one super-step of fan-out. <code>updates</code> is the list of dicts the branches returned, in <code>Send</code> order, each holding <code>key</code>. With a reducer such as <code>operator.add</code>, start from <code>[]</code> and apply the reducer to the result so far and each branch's value in the order of <code>updates</code>. With no reducer, return the value when exactly one branch wrote the key, and raise <code>ValueError</code> when two or more did. <code>fan_in([{\"results\": [\"1042: shipped\"]}, {\"results\": [\"1043: waiting for payment\"]}], \"results\", operator.add)</code> returns <code>[\"1042: shipped\", \"1043: waiting for payment\"]</code>.",
+      "starter": "def fan_in(updates, key, reducer=None):\n    ...",
+      "tests": "import operator\nassert fan_in([{\"results\": [\"1044: delivered\"]}, {\"results\": [\"1042: shipped\"]}, {\"results\": [\"1043: waiting for payment\"]}], \"results\", operator.add) == [\"1044: delivered\", \"1042: shipped\", \"1043: waiting for payment\"], \"with operator.add the branches' lists are joined in Send order\"\nassert fan_in([{\"results\": [\"1042: shipped\"]}], \"results\") == [\"1042: shipped\"], \"with no reducer one branch's value comes back as it is\"\nassert raises(ValueError, fan_in, [{\"results\": [\"1042: shipped\"]}, {\"results\": [\"1043: waiting for payment\"]}], \"results\"), \"with no reducer two branches writing the key raise ValueError\"\nassert fan_in([], \"results\", operator.add) == [], \"with a reducer and no branches the result is []\""
+    },
+    {
+      "id": "t7",
+      "kind": "python",
+      "title": "Long-term memory store",
+      "step": 6,
+      "idea": "The reader writes a small class MemoryStore with put(namespace, key, value), get(namespace, key) and search(prefix), where a namespace is a tuple such as (\"customer-17\", \"preferences\"). get returns the stored value, or None for a key never put; search returns the keys of every item whose namespace starts with the prefix tuple, in the order they were put. After put((\"customer-17\", \"preferences\"), \"contact\", {\"channel\": \"email\"}), search((\"customer-17\",)) returns [\"contact\"].",
+      "checks": [
+        "get on a missing key returns None; indexing a dict straight away raises KeyError where the page's store printed None.",
+        "search with the shorter tuple (\"customer-17\",) finds the item stored under (\"customer-17\", \"preferences\"); comparing the whole namespace for equality finds nothing, where the page's search matched by prefix.",
+        "search((\"customer-17\",)) leaves out customer-22's items; matching on the key alone mixes two customers' memories.",
+        "A second put on the same namespace and key replaces the value, so get returns the newer dict."
+      ],
+      "approved": true,
+      "q": "Write a class <code>MemoryStore</code> with three methods, where a namespace is a tuple such as <code>(\"customer-17\", \"preferences\")</code>. <code>put(namespace, key, value)</code> stores <code>value</code> under that namespace and key, replacing any value already there. <code>get(namespace, key)</code> returns the stored value, or <code>None</code> for a key never put under that namespace. <code>search(prefix)</code> returns the keys of every item whose namespace starts with the tuple <code>prefix</code>, in the order the items were first put. After <code>put((\"customer-17\", \"preferences\"), \"contact\", {\"channel\": \"email\"})</code>, <code>search((\"customer-17\",))</code> returns <code>[\"contact\"]</code>.",
+      "starter": "class MemoryStore:\n    def __init__(self):\n        ...\n\n    def put(self, namespace, key, value):\n        ...\n\n    def get(self, namespace, key):\n        ...\n\n    def search(self, prefix):\n        ...",
+      "tests": "store = MemoryStore()\nstore.put((\"customer-17\", \"preferences\"), \"contact\", {\"channel\": \"email\"})\nassert store.get((\"customer-17\", \"preferences\"), \"address\") == None, \"get on a key never put returns None\"\nassert store.search((\"customer-17\",)) == [\"contact\"], \"search with a shorter tuple finds the item under a longer namespace\"\nstore.put((\"customer-22\", \"preferences\"), \"contact\", {\"channel\": \"phone\"})\nstore.put((\"customer-17\", \"orders\"), \"last_order\", {\"order_id\": \"1042\"})\nassert store.search((\"customer-17\",)) == [\"contact\", \"last_order\"], \"search leaves out another customer's items\"\nstore.put((\"customer-17\", \"preferences\"), \"contact\", {\"channel\": \"chat\"})\nassert store.get((\"customer-17\", \"preferences\"), \"contact\") == {\"channel\": \"chat\"}, \"a second put on the same namespace and key replaces the value\""
+    },
+    {
+      "id": "t8",
+      "kind": "choice",
+      "title": "crewAI and LangChain",
+      "step": 7,
+      "idea": "Scenario: a crewAI clerk agent should use the LangChain order_status tool from the support graph. Right answer: in a separate environment, subclass crewAI's BaseTool with a name, a description and a _run that calls order_status.invoke({\"order_id\": order_id}), and pass an instance in Agent(tools=[...]).",
+      "checks": [
+        "Pass order_status straight into Agent(tools=[order_status]) catches the move the page shows failing: crewAI raises \"Input should be a valid dictionary or instance of BaseTool\".",
+        "Install crewai[bedrock] into rag-chatbot/.venv and then wrap the tool catches treating crewAI as one more pip install: its pydantic and boto3 pins conflict with the course's, and pip reports ResolutionImpossible."
+      ],
+      "approved": true,
+      "q": "A crewAI clerk agent should use the LangChain <code>order_status</code> tool from the support graph. How do you give the clerk that tool?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Pass it straight in: <code>Agent(tools=[order_status])</code>",
+        "Wrap it in a <code>BaseTool</code> subclass, in its own environment",
+        "Wrap it in a <code>BaseTool</code> subclass, in <code>rag-chatbot/.venv</code>"
+      ],
+      "answer": 1,
+      "explain": "A crewAI agent accepts only crewAI's own <code>BaseTool</code>, so the documented wrapper calls the LangChain tool inside <code>_run</code>; passing the tool straight in fails with \"Input should be a valid dictionary or instance of BaseTool\". crewAI's pins on <code>pydantic</code> and <code>boto3</code> conflict with the course's, so pip reports <code>ResolutionImpossible</code> in the course venv and the crew needs an environment of its own."
+    },
+    {
+      "id": "t9",
+      "kind": "choice",
+      "title": "Agent identity and session security",
+      "step": 8,
+      "idea": "Scenario: a web handler resumes a customer's conversation with config = {\"configurable\": {\"thread_id\": request.args[\"thread\"]}}. Right answer: the server stores an owner with each thread and refuses an id the signed-in caller does not own.",
+      "checks": [
+        "Make thread ids long random strings catches reading the id as proof of identity: whoever knows the id can resume the thread unless the server checks an owner.",
+        "Put the customer's API key in the graph state and compare it in the first node catches the key leak the page names: a checkpointer saves state after every step, so keys never go into state.",
+        "Nothing to change, because the checkpointer keeps every thread apart, catches the reader who confuses separating conversations with protecting them: the thread_id keeps two conversations apart and proves nothing about who is asking."
+      ],
+      "approved": true,
+      "q": "A web handler resumes a customer's conversation with <code>config = {\"configurable\": {\"thread_id\": request.args[\"thread\"]}}</code> and passes <code>config</code> to <code>graph.invoke</code>. What keeps another caller out of that conversation?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Long, unguessable thread ids",
+        "An API key kept in state",
+        "An owner per thread, checked by the server",
+        "Nothing: the checkpointer keeps threads apart"
+      ],
+      "answer": 2,
+      "explain": "A <code>thread_id</code> is a lookup key: it keeps two conversations apart and proves nothing about who is asking, so whoever knows or copies an id can resume the thread unless the server checks an owner. Keys never go into state either, because a checkpointer saves the state after every step."
+    }
+  ]
+}

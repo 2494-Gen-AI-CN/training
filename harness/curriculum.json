@@ -1117,7 +1117,7 @@
           "notes": "DAY SHAPE (D-0112): two blocks. AM: the prompt-template block that finishes Thursday's page (prompt templates, output parsing, serialising prompts). PM: the data connections facilitation and the ingest block, which ends with the collection rebuilt locally on the Bedrock embedding model; the retriever and the retrieval chain are W10D1's. The weekly feedback form closes the day."
         }
       ],
-      "notes": "CURRENCY RISK: the listed topics (LLMChain, SimpleSequentialChain, SequentialChain, LLMRouterChain, TransformChain, MathChain, ConversationBufferMemory / BufferWindow / Summary memory, ChatMessageHistory) are pre-1.0 LangChain classes, deprecated or moved to langchain-classic. Research briefs MUST verify against current LangChain 1.x docs and teach the current equivalent (LCEL runnables / prompt | model | parser pipes, RunnableBranch or routing via structured output, with_structured_output, RunnableWithMessageHistory or LangGraph checkpointer-based memory, create_agent). Keep the curriculum topic NAME in titles so the grid matches, but the demo code must be current. Bedrock: use langchain-aws ChatBedrockConverse; model ids from current Bedrock docs. WEEK ARC (D-0108, re-slotted by D-0110 and D-0112): Mon 2026-12-07 to Wed 2026-12-09 are interview days with no content, so the week has two teaching days, the first a half day, and its thread finishes in week 10. The thread is one RAG chatbot built block by block on the learner's own machine (walkthrough days, no Colab): W9D4 (Thu, afternoon only: a QC session takes the morning) a Bedrock model call; W9D5 (Fri) a prompt that takes context in the morning, then loaders, splitting, Bedrock embeddings and week 8's help-centre and forum collections rebuilt locally by a script; W10D1 (Mon) the retriever and the retrieval chain (the point where RAG works); W10D2 (Tue) answers that cite their sources, structured output and a log of what was retrieved; W10D3 (Wed) conversation memory, which makes it a chatbot, then a Streamlit chat page on top. The week-9 plan covers W9D4 and W9D5 only (blocks 01 to 03); the week-10 plan starts from W9D5's ingest block and its first two blocks, the retrievers and the retrieval chain, are already authored. The W9D4 page (orientation, Bedrock and prompts) is taught across Thursday afternoon and Friday morning. Chat and embeddings both come from Bedrock, so no PyTorch is installed locally and the collection is re-embedded with the Bedrock embedding model (one model per collection, W8D3). RUNTIME: the course Python 3.15 cannot install chromadb (its onnxruntime dependency has no 3.15 wheel), langchain-chroma or langchain-pinecone (checked 2026-11-24); the whole set (boto3, langchain, langchain-aws, langchain-chroma, chromadb, langchain-pinecone, pinecone, streamlit) resolves on Python 3.12, so weeks 9 onward use a second interpreter, Python 3.12 (settled by the trainer 2026-12-03), in a virtual environment; the week-9 plan pins the install line (STATUS O-33). AWS: each learner uses a personal AWS account (trainer's word 2026-12-03; Revature provides none), with credentials in a named profile and never in a file of the repository; the briefs state what a learner must enable for Bedrock and what the week's calls cost. Anthropic API keys are not allowed for learners: every model call goes through Bedrock. The three RAG rows held from the Revature vector-database units (D-0107) are taught here."
+      "notes": "CURRENCY RISK: the listed topics (LLMChain, SimpleSequentialChain, SequentialChain, LLMRouterChain, TransformChain, MathChain, ConversationBufferMemory / BufferWindow / Summary memory, ChatMessageHistory) are pre-1.0 LangChain classes, deprecated or moved to langchain-classic. Research briefs MUST verify against current LangChain 1.x docs and teach the current equivalent (LCEL runnables / prompt | model | parser pipes, RunnableBranch or routing via structured output, with_structured_output, LangGraph checkpointer-based short-term memory (D-0113), create_agent). Keep the curriculum topic NAME in titles so the grid matches, but the demo code must be current. Bedrock: use langchain-aws ChatBedrockConverse; model ids from current Bedrock docs. WEEK ARC (D-0108, re-slotted by D-0110 and D-0112): Mon 2026-12-07 to Wed 2026-12-09 are interview days with no content, so the week has two teaching days, the first a half day, and its thread finishes in week 10. The thread is one RAG chatbot built block by block on the learner's own machine (walkthrough days, no Colab): W9D4 (Thu, afternoon only: a QC session takes the morning) a Bedrock model call; W9D5 (Fri) a prompt that takes context in the morning, then loaders, splitting, Bedrock embeddings and week 8's help-centre and forum collections rebuilt locally by a script; W10D1 (Mon) the retriever and the retrieval chain (the point where RAG works); W10D2 (Tue) answers that cite their sources, structured output and a log of what was retrieved; W10D3 (Wed) conversation memory, which makes it a chatbot, then a Streamlit chat page on top. The week-9 plan covers W9D4 and W9D5 only (blocks 01 to 03); the week-10 plan starts from W9D5's ingest block and its first two blocks, the retrievers and the retrieval chain, are already authored. The W9D4 page (orientation, Bedrock and prompts) is taught across Thursday afternoon and Friday morning. Chat and embeddings both come from Bedrock, so no PyTorch is installed locally and the collection is re-embedded with the Bedrock embedding model (one model per collection, W8D3). RUNTIME: the course Python 3.15 cannot install chromadb (its onnxruntime dependency has no 3.15 wheel), langchain-chroma or langchain-pinecone (checked 2026-11-24); the whole set (boto3, langchain, langchain-aws, langchain-chroma, chromadb, langchain-pinecone, pinecone, streamlit) resolves on Python 3.12, so weeks 9 onward use a second interpreter, Python 3.12 (settled by the trainer 2026-12-03), in a virtual environment; the week-9 plan pins the install line (STATUS O-33). AWS: each learner uses a personal AWS account (trainer's word 2026-12-03; Revature provides none), with credentials in a named profile and never in a file of the repository; the briefs state what a learner must enable for Bedrock and what the week's calls cost. Anthropic API keys are not allowed for learners: every model call goes through Bedrock. The three RAG rows held from the Revature vector-database units (D-0107) are taught here."
     },
     {
       "week": 10,
@@ -1152,7 +1152,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "Chains & structured output",
           "subtitle": "SequentialChain · router · transform · math · structured output & audit-trail logging",
           "subtopics": [
@@ -1171,7 +1171,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "Conversation memory & Streamlit",
           "subtitle": "ChatMessageHistory · buffer · buffer window · summary memory · a Streamlit chat page",
           "subtopics": [
@@ -1183,7 +1183,7 @@
             "Streamlit",
             "Adding to LangChain open-source project"
           ],
-          "notes": "DAY SHAPE (D-0110, D-0112): the last day of the RAG chatbot thread, two blocks: conversation memory (AM), then the Streamlit chat page on top (PM). 'Adding to LangChain open-source project' is notes-only. The curriculum's 'LangChain review' is dropped: its slot went to the interview days."
+          "notes": "DAY SHAPE (D-0110, D-0112): the last day of the RAG chatbot thread, two blocks: conversation memory as LangGraph short-term memory, a StateGraph around the fixed pipeline with a checkpointer and a thread id (D-0113) (AM), then the Streamlit chat page on top (PM). 'Adding to LangChain open-source project' is notes-only. The curriculum's 'LangChain review' is dropped: its slot went to the interview days."
         },
         {
           "day": 4,
@@ -1192,7 +1192,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "Agentic AI concepts & LangGraph fundamentals",
           "subtitle": "LLM vs chain vs agent · autonomy, planning, memory, tool use · graphs, nodes, edges, state, reducers · branching workflows",
           "subtopics": [
@@ -1208,7 +1208,7 @@
             "Managing memory and async tool execution",
             "Comparison to LangChain agents"
           ],
-          "notes": "DAY SHAPE (D-0110, D-0112): two curriculum days in one. The agentic AI concepts are a morning facilitation block (no code); the LangGraph fundamentals block follows and carries the hands-on."
+          "notes": "DAY SHAPE (D-0110, D-0112): two curriculum days in one. The agentic AI concepts are a morning facilitation block (no code); the LangGraph fundamentals block follows and carries the hands-on, building on Wednesday's memory graph and adding middleware on create_agent (D-0113)."
         },
         {
           "day": 5,
@@ -1217,7 +1217,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "planned",
+          "status": "authored",
           "title": "Multi-agent patterns, crewAI & agent security",
           "subtitle": "planner–executor–critic · shared state · pipeline, supervisor, hierarchical, network, fan-out · crewAI · agent identity & session security",
           "subtopics": [
@@ -1241,7 +1241,7 @@
           "notes": "DAY SHAPE (D-0112): two curriculum days in one. The multi-agent patterns carry the day's demo blocks in LangGraph. crewAI (the framework, multi-role orchestration, its LangChain and LangGraph integration) and agent identity and session security are one short facilitation plus the notes page: no crewAI hands-on block and no crewAI install in the room. The curriculum's Friday 'LangGraph review' is dropped: its slot went to the interview days."
         }
       ],
-      "notes": "WEEK SHAPE (D-0110, D-0112): W10D1 (Mon) to W10D3 (Wed) finish week 9's RAG chatbot thread (the retriever and the retrieval chain, authored and released with week 9; structured output and the audit log; memory and Streamlit) with week 9's LangChain 1.x rules and runtime (see week 9's notes: Bedrock for every model call, the second interpreter). The agentic content takes W10D4 and W10D5: concepts and LangGraph fundamentals in one day, then multi-agent patterns with crewAI and agent security as a short facilitation and notes (no crewAI hands-on block); there is no review day. CURRENCY RISK: 'LangGraph agents', 'comparison to LangChain agents' and crewAI integration assume pre-1.0 APIs (AgentExecutor, initialize_agent). Research briefs MUST verify against current LangGraph 1.x docs: StateGraph, typed state with reducers, checkpointers for memory, interrupt() for human-in-the-loop, create_agent / prebuilt agents, Send API for fan-out. crewAI: verify current version, Flows vs Crews, and the current LangChain-tool integration path; model ids from current docs."
+      "notes": "WEEK SHAPE (D-0110, D-0112): W10D1 (Mon) to W10D3 (Wed) finish week 9's RAG chatbot thread (the retriever and the retrieval chain, authored and released with week 9; structured output and the audit log; memory and Streamlit) with week 9's LangChain 1.x rules and runtime (see week 9's notes: Bedrock for every model call, the second interpreter). The agentic content takes W10D4 and W10D5: concepts and LangGraph fundamentals in one day, then multi-agent patterns with crewAI and agent security as a short facilitation and notes (no crewAI hands-on block); there is no review day. CURRENCY RISK: 'LangGraph agents', 'comparison to LangChain agents' and crewAI integration assume pre-1.0 APIs (AgentExecutor, initialize_agent). Research briefs MUST verify against current LangGraph 1.x docs: StateGraph, typed state with reducers, checkpointers for memory, interrupt() for human-in-the-loop, create_agent / prebuilt agents, Send API for fan-out. crewAI: verify current version, Flows vs Crews, and the current LangChain-tool integration path; model ids from current docs. MEMORY (D-0113): W10D3 teaches memory as LangGraph short-term memory (a StateGraph around the fixed pipeline, a checkpointer and a thread id, trim and summarise; no chat-history class, InMemoryChatMessageHistory being deprecated since langchain-core 1.6.4); middleware on create_agent (HumanInTheLoopMiddleware, SummarizationMiddleware) is taught on W10D4."
     },
     {
       "week": 11,

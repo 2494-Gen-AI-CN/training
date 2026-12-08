@@ -1,0 +1,227 @@
+{
+  "day": "w10d4",
+  "page": "docs/weeks/week-10/day-4-agentic-ai-and-langgraph-fundamentals.html",
+  "assessed": "2026-12-08",
+  "verdict": "partial",
+  "summary": "The day lends itself to one pure-Python task on the reducer rule (an update joins a key that has a reducer and replaces one that has none) and six choice tasks on judgements the page names the wrong ways for (who picks the next step, what needs a graph, where a bad branch name fails, which thread id to send, where the interrupt goes, how to port old agent code); it does not lend itself to running any graph, agent, tool call or Bedrock call, since LangGraph and LangChain cannot load in the page, and the overview step is history and vocabulary.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "LLMs, chains and agents, and the four core components",
+      "suitable": true,
+      "reason": "create_agent and @tool need LangChain and Bedrock, so no Python task. The step teaches a judgement the reader can get wrong, who picks the next step, and the page names the tempting wrong answer: Tuesday's router is not an agent. A choice task asks which of four programs for the order 1042 question is the agent.",
+      "task": "t1"
+    },
+    {
+      "step": 1,
+      "title": "Why fixed chains fall short",
+      "suitable": true,
+      "reason": "The RunnableSequence example needs LangChain, and the point is a judgement: a chain runs forward once even when it branches, so a loop until a check passes needs a graph, while a fixed pipeline with a known call count stays a chain. A choice task asks which feature needs a graph, with the router branch and the fixed pipeline as the named wrong answers.",
+      "task": "t2"
+    },
+    {
+      "step": 2,
+      "title": "From LangChain to LangGraph, and LangGraph in one picture",
+      "suitable": false,
+      "reason": "The step is history and vocabulary (chain classes to LCEL to LangGraph, the four parts, durable execution, the pip show line), with no behaviour a check can see; its judgements come back as tasks on steps 5 to 7, so a choice task here would be recall.",
+      "task": null
+    },
+    {
+      "step": 3,
+      "title": "The graph: state, nodes, edges and reducers",
+      "suitable": true,
+      "reason": "The reducer rule is plain Python a function can return: a partial update joins a key that has a reducer (operator.add, taught on the page) and replaces a key that has none, and keys the update leaves out stay as they were. A sibling that merges one update into a state dict leaves out StateGraph and the walkthrough's nodes.",
+      "task": "t3"
+    },
+    {
+      "step": 4,
+      "title": "Branching with conditional edges",
+      "suitable": true,
+      "reason": "A sibling routing function would be the walkthrough's one-line route rung, and the add_conditional_edges call needs LangGraph. The step teaches a judgement the page names the wrong ways for: a route that returns a name missing from the targets list compiles fine and fails with KeyError only for tickets that take that edge. A choice task fits.",
+      "task": "t4"
+    },
+    {
+      "step": 5,
+      "title": "The checkpointer on an agent, middleware, and tool calls run together",
+      "suitable": true,
+      "reason": "InMemorySaver, middleware and ainvoke need LangGraph, so no Python task; the step and the brief's first pitfall name the thread mistakes: one fixed thread_id for every ticket carries the old state forward, no config raises ValueError, a new id on every call loses the conversation. A choice task asks which thread ids to send.",
+      "task": "t5"
+    },
+    {
+      "step": 6,
+      "title": "Human in the loop: interrupt, Command(resume=...) and its middleware",
+      "suitable": true,
+      "reason": "interrupt and Command(resume=...) need LangGraph, so no Python task. The step names three wrong places for the pause (a log write or model call above interrupt runs twice on resume, interrupt inside a broad try/except, a pause after the refund has run), so a choice task asks which escalate node is safe.",
+      "task": "t6"
+    },
+    {
+      "step": 7,
+      "title": "create_agent against a hand-built graph",
+      "suitable": true,
+      "reason": "Porting old agent code needs LangChain to run, but the page's table of old forms names each wrong port (AgentExecutor raises ImportError from langchain.agents, initialize_agent is deprecated, create_react_agent with prompt= warns LangGraphDeprecatedSinceV10). A choice task on which port to write fits, as W10D1's LLMChain task did.",
+      "task": "t7"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "choice",
+      "title": "Agentic AI",
+      "step": 0,
+      "idea": "Scenario: four programs answer \"Where is order 1042 and can I still return it?\": one MODEL.invoke call, a clean | retrieve | answer chain, Tuesday's router that picks one of two chains, and create_agent(MODEL, tools=[order_status]). The question asks which one lets the model decide the next step. Right answer: the create_agent program, where the model chooses to call order_status and when to stop.",
+      "checks": [
+        "The router catches the reader who takes a branch for autonomy: the page says a router is not an agent, since it picks one of two branches the developer wrote and calls no tool.",
+        "The clean | retrieve | answer chain catches the reader who thinks retrieval makes a program agentic: its steps are fixed by the developer in advance, and no help article knows where order 1042 is.",
+        "The single MODEL.invoke call catches the reader who thinks the model alone can look things up: there is one step, and a model that has never seen the shop's orders can only guess."
+      ],
+      "approved": true,
+      "q": "Four programs answer the customer message \"Where is order 1042 and can I still return it?\". Which one is an agent, where the model decides the next step?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "A single <code>MODEL.invoke([...])</code> call with the message.",
+        "The chain <code>clean | retrieve | answer</code> over the help-centre articles.",
+        "Tuesday's router, where a model label picks one of two chains.",
+        "<code>create_agent(MODEL, tools=[order_status])</code>, which may look the order up."
+      ],
+      "answer": 3,
+      "explain": "An agent is a model calling tools in a loop until the task is done: the model chooses to call <code>order_status</code> with <code>'1042'</code> and decides when it has enough to answer. The router only picks one of two branches the developer wrote and calls no tool, so it is a workflow, not an agent."
+    },
+    {
+      "id": "t2",
+      "kind": "choice",
+      "title": "Limits of chains",
+      "step": 1,
+      "idea": "Scenario: the chatbot team lists features and asks which one a forward-once chain cannot express. Right answer: a checker reads each draft answer and sends it back to be rewritten, with the error kept, until it passes.",
+      "checks": [
+        "Sending help-centre questions down one path and other messages down another catches the reader who thinks Tuesday's router already loops: a branch is still forward-only, it picks a path, runs it once and stops.",
+        "Running clean, route, rewrite and answer on every message with four calls known up front catches the reader who reaches for a graph everywhere: when every request needs the same steps and the cost must be known, a chain stays the right tool.",
+        "Adding a fifth step to the pipe that masks emails before the answer catches the reader who confuses more steps with going back: a longer chain still runs forward once and has no edge back to an earlier step."
+      ],
+      "approved": true,
+      "q": "The chatbot team lists four features for the help-centre bot. Which one can a chain built with the pipe not express, so that it needs a graph?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Send help-centre questions one way, other messages another.",
+        "A checker sends each draft back, error kept, until it passes.",
+        "Run clean, route, rewrite and answer: four calls, known up front.",
+        "Add a fifth pipe step that masks emails before answering."
+      ],
+      "answer": 1,
+      "explain": "A chain runs forward once, even when it branches, and keeps no state between steps, so looping until a check passes needs an edge back to the writer and a state that holds the earlier attempt and its error, which a graph has. The router only picks one path and runs it once, which a chain already does."
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "Fundamentals",
+      "step": 3,
+      "idea": "The reader writes apply_update(state, update, reducers): state and update are dicts, reducers maps some keys to a two-argument function such as operator.add, and it returns a new state where each key in update is joined with reducer(old, new) when it has a reducer and replaced when it does not, and every key not in update is kept. apply_update({\"category\": \"refund\", \"steps\": [\"classify\"]}, {\"category\": \"question\", \"steps\": [\"answer\"]}, {\"steps\": operator.add}) returns {\"category\": \"question\", \"steps\": [\"classify\", \"answer\"]}.",
+      "checks": [
+        "A key with a reducer joins the stored value and the update, so steps becomes [\"classify\", \"answer\"]; overwriting every key, the default the page says a reducer changes, leaves only [\"answer\"].",
+        "A key with no reducer is replaced, so category becomes \"question\"; applying operator.add to every key gives \"refundquestion\".",
+        "A key the update leaves out keeps its stored value, since nodes return partial updates; returning the update alone drops it."
+      ],
+      "approved": true,
+      "q": "Write <code>apply_update(state, update, reducers)</code>, the rule LangGraph follows when a node's partial update meets the stored state. <code>state</code> and <code>update</code> are dicts, and <code>reducers</code> maps some keys to a two-argument function such as <code>operator.add</code>. Return the merged state as a dict: a key in <code>update</code> that has a reducer becomes <code>reducer(stored, new)</code>, a key with no reducer takes the update's value, and a key the update leaves out keeps its stored value. For example, <code>apply_update({\"category\": \"refund\", \"steps\": [\"classify\"]}, {\"category\": \"question\", \"steps\": [\"answer\"]}, {\"steps\": operator.add})</code> returns <code>{\"category\": \"question\", \"steps\": [\"classify\", \"answer\"]}</code>.",
+      "starter": "def apply_update(state, update, reducers):\n    ...",
+      "tests": "import operator\nassert apply_update({\"category\": \"refund\", \"steps\": [\"classify\"]}, {\"category\": \"question\", \"steps\": [\"answer\"]}, {\"steps\": operator.add})[\"steps\"] == [\"classify\", \"answer\"], \"joins a key that has a reducer: the stored list, then the update\"\nassert apply_update({\"category\": \"refund\", \"steps\": [\"classify\"]}, {\"category\": \"question\"}, {\"steps\": operator.add})[\"category\"] == \"question\", \"replaces a key that has no reducer with the update's value\"\nassert apply_update({\"message\": \"Where is order 1042?\", \"category\": \"\", \"steps\": []}, {\"category\": \"question\"}, {\"steps\": operator.add}) == {\"message\": \"Where is order 1042?\", \"category\": \"question\", \"steps\": []}, \"keeps every key the update leaves out as it was stored\"\nassert apply_update({\"category\": \"refund\", \"attempts\": 2}, {\"attempts\": 1}, {\"attempts\": max})[\"attempts\"] == 2, \"calls the key's own reducer, whatever function it is\""
+    },
+    {
+      "id": "t4",
+      "kind": "choice",
+      "title": "Branching",
+      "step": 4,
+      "idea": "Scenario: a triage graph has builder.add_conditional_edges(\"classify\", route, [\"answer\", \"escalate\"]), and route returns \"refund\" for refund tickets by mistake; the question asks what happens. Right answer: compile() succeeds, question tickets run as before, and a refund ticket fails with KeyError: 'refund' when it takes that edge.",
+      "checks": [
+        "compile() refusing the graph catches the reader who expects the builder to check route's return values: the page measured that compile succeeds and the error comes at run time.",
+        "Every ticket failing, question tickets included, catches the reader who misses that the error appears only for the tickets that take the broken branch, which is why the page says to send one ticket down each branch.",
+        "The Literal on Category stopping the bad name catches the reader who mixes up the model's label with route's return: the Literal keeps the label inside three values, while route can still return a name that is not a node."
+      ],
+      "approved": true,
+      "q": "A triage graph has <code>builder.add_conditional_edges(\"classify\", route, [\"answer\", \"escalate\"])</code>, and by mistake <code>route</code> returns <code>\"refund\"</code> for refund tickets instead of <code>\"escalate\"</code>. What happens?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "<code>compile()</code> succeeds; only a refund ticket fails, with <code>KeyError: 'refund'</code>.",
+        "<code>compile()</code> refuses the graph before any ticket runs.",
+        "<code>compile()</code> succeeds; every ticket then fails with <code>KeyError: 'refund'</code>.",
+        "Nothing fails: the <code>Literal</code> on <code>Category</code> stops the bad name."
+      ],
+      "answer": 0,
+      "explain": "A routing function that returns a name missing from the list fails at run time, not at <code>compile()</code>, and only for the tickets that take that edge, which is why a test should send one ticket down each branch. The <code>Literal</code> keeps the model's label inside three values; it does not check what <code>route</code> returns."
+    },
+    {
+      "id": "t5",
+      "kind": "choice",
+      "title": "Memory & async",
+      "step": 5,
+      "idea": "Scenario: a graph compiled with InMemorySaver serves many support tickets, and each ticket can have follow-up messages; the question asks which thread ids to send. Right answer: a new thread_id for each ticket, and the same one on every follow-up call for that ticket.",
+      "checks": [
+        "One fixed thread_id such as \"ticket-1\" for every ticket catches the pitfall the page names: a new ticket carries the old ticket's state forward, and the steps list keeps growing.",
+        "Calling invoke with no config catches the reader who thinks the checkpointer picks a thread itself: a checkpointed graph called with no config raises ValueError asking for thread_id.",
+        "A new thread_id on every call, follow-ups included, catches the reader who misses that memory lives per thread: a new thread starts empty, so the follow-up loses the earlier turns."
+      ],
+      "approved": true,
+      "q": "A graph compiled with <code>InMemorySaver</code> handles many support tickets, and a customer can send follow-up messages on the same ticket. Which <code>thread_id</code> values do you send in the config?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "<code>\"ticket-1\"</code> on every call, for every ticket.",
+        "No config, so the checkpointer picks a thread itself.",
+        "A new <code>thread_id</code> per ticket, reused on each of its follow-ups.",
+        "A new <code>thread_id</code> on every call, follow-ups included."
+      ],
+      "answer": 2,
+      "explain": "The checkpointer saves the state under the thread id, and the next call on that thread starts from it, so one id per ticket keeps each conversation and keeps tickets apart. Reusing one id for a new ticket carries the old ticket's state forward, and a new id on a follow-up starts empty."
+    },
+    {
+      "id": "t6",
+      "kind": "choice",
+      "title": "Human in the loop",
+      "step": 6,
+      "idea": "Scenario: four versions of an escalate node for refund tickets, each meant to wait for a support lead's decision; the question asks which one is safe to pause and resume. Right answer: the node whose first line is decision = interrupt({...}) and which only then builds the reply, before any refund runs.",
+      "checks": [
+        "A node that writes a log line or calls the model and then calls interrupt catches the pitfall that the paused node reruns from its first line on resume, so the log write or model call happens twice.",
+        "A node with interrupt inside a broad try/except catches the reader who does not see that the except can catch the pause itself, which the page says never to do.",
+        "A node that issues the refund and then calls interrupt to report it catches the reader who misplaces the approval: a pause after the money moves can only report what already happened."
+      ],
+      "approved": true,
+      "q": "The <code>escalate</code> node of a checkpointed triage graph must wait for a support lead's decision on a refund ticket, which comes back through <code>Command(resume=...)</code>. Which version of the node is safe to pause and resume?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Writes a log line, then calls <code>decision = interrupt({...})</code>.",
+        "Calls <code>decision = interrupt({...})</code> inside a broad <code>try/except</code> block.",
+        "Issues the refund, then calls <code>decision = interrupt({...})</code> to report it.",
+        "Calls <code>decision = interrupt({...})</code> first, then builds the reply from it."
+      ],
+      "answer": 3,
+      "explain": "On resume the paused node runs again from its first line, so <code>interrupt</code> belongs first, and the approval belongs before the money moves. A log line written above the pause is written twice, once before the pause and once on resume."
+    },
+    {
+      "id": "t7",
+      "kind": "choice",
+      "title": "Agents compared",
+      "step": 7,
+      "idea": "Scenario: an inherited tutorial runs AgentExecutor(agent=agent, tools=tools).invoke({\"input\": ...}) with a system prompt, and it must run on langchain 1.5.2; the question asks which port to write. Right answer: from langchain.agents import create_agent with create_agent(MODEL, tools=[...], system_prompt=...) and agent.invoke({\"messages\": [...]}).",
+      "checks": [
+        "Keeping from langchain.agents import AgentExecutor catches the copied-tutorial habit: on langchain 1.5.2 that import raises ImportError, and the class lives only in langchain-classic.",
+        "Switching to initialize_agent(tools, llm, agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION) catches the reader who reaches for the other old name: it is deprecated since 0.1.0 with removal in 2.0.0.",
+        "from langgraph.prebuilt import create_react_agent with prompt= catches the half-migration the page names: it still runs but warns LangGraphDeprecatedSinceV10, and the current form moved to langchain.agents with system_prompt=."
+      ],
+      "approved": true,
+      "q": "An inherited tutorial builds an agent with a system prompt and runs it with <code>AgentExecutor(agent=agent, tools=tools).invoke({\"input\": ...})</code>. The code must run on langchain 1.5.2 in its current form, with no deprecated import and no deprecation warning. Which port do you write?",
+      "starter": "",
+      "tests": "",
+      "options": [
+        "Keep <code>from langchain.agents import AgentExecutor</code> and the <code>{\"input\": ...}</code> call.",
+        "<code>create_agent(MODEL, tools=[...], system_prompt=...)</code> from <code>langchain.agents</code>, invoked on <code>{\"messages\": [...]}</code>.",
+        "<code>initialize_agent(tools, llm, agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION)</code> with the old <code>{\"input\": ...}</code> call.",
+        "<code>create_react_agent(MODEL, tools=[...], prompt=...)</code> from <code>langgraph.prebuilt</code>, invoked on <code>{\"messages\": [...]}</code>."
+      ],
+      "answer": 1,
+      "explain": "On langchain 1.x the agent is <code>create_agent</code> from <code>langchain.agents</code>, which takes <code>system_prompt=</code> and runs on a list of messages. <code>create_react_agent</code> still runs but warns <code>LangGraphDeprecatedSinceV10</code>, because the prebuilt moved to <code>langchain.agents</code> and <code>prompt</code> became <code>system_prompt</code>."
+    }
+  ]
+}
