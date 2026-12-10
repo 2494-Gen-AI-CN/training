@@ -1,6 +1,6 @@
 {
-  "day": "w10d1",
-  "page": "docs/weeks/week-10/day-1-retrievers-and-first-chains.html",
+  "day": "w10d2",
+  "page": "docs/weeks/week-10/day-2-retrievers-and-first-chains.html",
   "assessed": "2026-12-03",
   "verdict": "full",
   "summary": "The day lends itself to two small pure-Python tasks on numbers and ids the page prints (a relevance threshold over measured distances, and the unique union of several result lists in order of first appearance) and four choice tasks on judgements the page names the wrong ways for (the dict and passthrough, porting LLMChain, joining two chains at the seam, and where to look when an answer is wrong); it does not lend itself to running any retriever, chain or Bedrock call, since LangChain, Chroma and boto3 cannot load in the page.",

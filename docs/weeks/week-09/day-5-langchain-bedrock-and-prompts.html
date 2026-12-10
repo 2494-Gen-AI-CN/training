@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tc-day" content="w09d4">
-<title>W9·D3 — LangChain orientation, Bedrock &amp; prompts | 2494 · Gen-AI Python</title>
+<meta name="tc-day" content="w09d5">
+<title>W9·D5 —LangChain orientation, Bedrock &amp; prompts | 2494 · Gen-AI Python</title>
 <link rel="stylesheet" href="../../assets/css/style.css?v=20261208">
 <script src="../../assets/js/theme.js?v=20261208"></script>
 </head>
@@ -33,10 +33,10 @@
       <div class="lede">
         <h1>LangChain orientation, Bedrock &amp; prompts: a model call on your own AWS account, and a prompt that takes context</h1>
         <div class="meta">
-          <span><b>Week 9</b> · Day 4</span>
-          <span>Thu Dec 10, 2026</span>
+          <span><b>Week 9</b> · Day 5</span>
+          <span>Fri Dec 11, 2026</span>
           <span>LangChain</span>
-          <span><b>~40 min</b> · reference notes @150 wpm · diagram · check</span>
+          <span><b>~42 min</b> · reference notes @150 wpm · diagram · check</span>
           <span class="verified">Sources checked 2026-12-03 · python 3.12.10 · boto3 1.44.18 · langchain-core 1.9.0 · langchain-aws 1.10.0</span>
         </div>
         <p class="summary">Week 8 turned text into vectors with MiniLM and searched them in Chroma on Colab. This week
@@ -78,7 +78,7 @@
         data".<sup class="cite"><a href="#src-3">3</a></sup> AWS adds one more duty: keep the external data up to date,
         or the answers go stale.<sup class="cite"><a href="#src-1">1</a></sup></p>
         <p>The chatbot follows the same order across this week and the start of the next. This page makes a model call and writes a prompt that
-        takes context typed by hand; Friday builds the index and Monday the retrieval. In other people's code, RAG shows
+        takes context typed by hand; Monday builds the index and Tuesday the retrieval. In other people's code, RAG shows
         up as a prompt with a <code>Context:</code> block above the question, or as an architecture diagram with
         "vector store", "retriever" and "LLM" boxes in a row.</p>
         <h3>RAG against fine-tuning</h3>
@@ -149,7 +149,7 @@
         message, and it reads up to 8K tokens of text.<sup class="cite"><a href="#src-7">7</a></sup></p>
         <p>An embedding model has only an input price: Titan V2 costs US$0.02 per million input
         tokens.<sup class="cite"><a href="#src-6">6</a></sup> This page only names the model. Nothing is embedded
-        here; Friday's page does that.</p>
+        here; Monday's page does that.</p>
         <h3>The vector store is not a model</h3>
         <p>Chroma, week 8's vector database, stores each vector with its text and metadata and finds the stored vectors
         nearest to a query vector. It learns nothing and writes nothing. It runs as a folder on your laptop, so a search
@@ -161,7 +161,7 @@
           <tbody>
             <tr><td>Chat model (Nova Lite)</td><td>Messages</td><td>One message</td><td>Input and output tokens</td><td><code>ChatBedrockConverse(...)</code> or <code>client.converse(...)</code></td></tr>
             <tr><td>Embedding model (Titan V2)</td><td>Text</td><td>A list of numbers</td><td>Input tokens only</td><td>A request body with <code>inputText</code></td></tr>
-            <tr><td>Vector store (Chroma)</td><td>A query vector</td><td>The nearest stored texts</td><td>Nothing per search</td><td>No code on this page; Friday's page builds it</td></tr>
+            <tr><td>Vector store (Chroma)</td><td>A query vector</td><td>The nearest stored texts</td><td>Nothing per search</td><td>No code on this page; Monday's page builds it</td></tr>
           </tbody>
         </table>
         <div class="recap"><div class="k">Takeaways</div><ul>
@@ -611,7 +611,7 @@ print(repr(StrOutputParser().invoke(AIMessage("hello"))))</code></pre>
         its steps "sequentially, with one Runnable's output serving as the next's
         input".<sup class="cite"><a href="#src-30">30</a></sup> A Runnable is any LangChain piece with
         <code>invoke</code>, <code>batch</code> and <code>stream</code>: the prompt, the model and the parser all are.
-        The prompt's messages go into the model, and the model's message goes into the parser. Monday's page names this
+        The prompt's messages go into the model, and the model's message goes into the parser. Tuesday's page names this
         a chain.</p>
         <h3>A grounded answer from a typed context</h3>
         <p><code>chatbot.py</code> imports <code>StrOutputParser</code> and <code>ANSWER_PROMPT</code> and gains two
@@ -627,7 +627,7 @@ def ask(question, context):
         <p><code>ask</code> passes one dictionary whose keys match the prompt's
         two holes. For now the context is typed by hand as <code>SAMPLE_CONTEXT</code>: two help-centre articles, on
         password resets (<code>kb-001</code>) and refund timelines (<code>kb-012</code>). Each is written as its id in
-        square brackets, then the article, with a blank line between them, the shape Monday's retrieval will
+        square brackets, then the article, with a blank line between them, the shape Tuesday's retrieval will
         produce.</p>
 <pre><code>from chatbot import SAMPLE_CONTEXT, ask
 print(ask("How long does a refund take?", SAMPLE_CONTEXT))
@@ -784,6 +784,13 @@ loads(Path("saved_prompts/answer.json").read_text(encoding="utf-8"), allowed_obj
           generated copy that's easy to diff in review.</p>
         </div>
       </section>
+
+      <div class="callout mindset">
+        <div class="k">Weekly feedback form</div>
+        <p>Week 9 ends with this page. Before Check yourself, take ten minutes for the
+        <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=iuJja_motUeqQJfiMSFRZMU3bOO2vNdAiSFsti9sgKVUQkhYWEhIRzJSWjNOVVM5REFOU0tWT0JXQyQlQCN0PWcu&amp;route=shorturl" target="_blank" rel="noopener">weekly feedback form</a>
+        (it opens in a new tab): what helped this week, what did not, and what you would change.</p>
+      </div>
 
       <section class="practice" id="practice" hidden>
         <div class="tag">Practice</div>
@@ -943,7 +950,7 @@ assert clean_keywords(["refund", "", "  ", "login"]) == ["refund", "login"], "an
   </div>
 </main>
 
-<footer class="foot">2494 · Gen-AI Python Developer Training · Week 9 Day 4</footer>
+<footer class="foot">2494 · Gen-AI Python Developer Training · Week 9 Day 5</footer>
 
 <!-- quiz modal -->
 <div id="quiz-modal" class="modal-overlay" hidden>
@@ -958,7 +965,7 @@ assert clean_keywords(["refund", "", "  ", "login"]) == ["refund", "login"], "an
 <div id="goals-modal" class="modal-overlay" hidden>
   <div class="modal-card">
     <button class="modal-close" type="button" aria-label="Close">✕</button>
-    <h2>Day 4 — goals</h2>
+    <h2>Day 5 — goals</h2>
     <div class="ma-k">By the end of today you can</div>
     <ul class="goals-list">
       <li>Explain retrieval-augmented generation, and tell a chat model, an embedding model and a vector store apart by what they take, return and cost</li>
@@ -970,14 +977,14 @@ assert clean_keywords(["refund", "", "  ", "login"]) == ["refund", "login"], "an
 </div>
 
 <script>
-window.NEXT = { label: "Day 5 — Data connections: loaders, embeddings & the vector store →", href: "day-5-document-loaders-and-embeddings.html" };
+window.NEXT = { label: "Week 10, Day 1 — Data connections: loaders, embeddings & the vector store →", href: "../week-10/day-1-document-loaders-and-embeddings.html" };
 window.DIAGRAM = {
-  title: "Day 4 · from a question to a grounded answer on Bedrock",
+  title: "Day 5 · from a question to a grounded answer on Bedrock",
   width: 500, height: 530,
   nodes: [
     { id:"rag", step:0, kind:"example", x:14, y:14, w:472, h:48, label:"RAG\n  retrieve · augment · generate", detail:"The model's training stops at a cut-off date, so the shop's own articles are found and pasted into the prompt as context before the model answers." },
     { id:"chat", step:1, x:14, y:86, w:148, h:52, label:"Chat model\n  Nova Lite", detail:"Messages in, one message out. US$0.06 per million input tokens and US$0.24 per million output tokens." },
-    { id:"embed", step:1, x:176, y:86, w:148, h:52, label:"Embedding model\n  Titan V2", detail:"Text in, a list of numbers out. US$0.02 per million input tokens. Friday's page embeds." },
+    { id:"embed", step:1, x:176, y:86, w:148, h:52, label:"Embedding model\n  Titan V2", detail:"Text in, a list of numbers out. US$0.02 per million input tokens. Monday's page embeds." },
     { id:"store", step:1, x:338, y:86, w:148, h:52, label:"Vector store\n  Chroma, not a model", detail:"Stores vectors with their text and finds the nearest ones. Runs on your laptop, so a search costs nothing." },
     { id:"iam", step:2, x:14, y:162, w:226, h:56, label:"Account and IAM\n  payment · InvokeModel · quotas", detail:"A payment method on the account, a policy allowing bedrock:InvokeModel on the model ARN, and per-minute quotas." },
     { id:"endpoint", step:2, x:260, y:162, w:226, h:56, label:"bedrock-runtime\n  us-east-1 · on-demand tokens", detail:"The in-Region endpoint for Nova Lite. Each reply reports its tokens in usage, and the account pays per token." },

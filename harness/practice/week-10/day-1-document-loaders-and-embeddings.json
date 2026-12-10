@@ -1,6 +1,6 @@
 {
-  "day": "w09d5",
-  "page": "docs/weeks/week-09/day-5-document-loaders-and-embeddings.html",
+  "day": "w10d1",
+  "page": "docs/weeks/week-10/day-1-document-loaders-and-embeddings.html",
   "assessed": "2026-12-03",
   "verdict": "partial",
   "summary": "The day lends itself to five standard-library tasks on the plain logic under each block (a csv.DictReader loader with CSVLoader's column rules, a character splitter with overlap and start_index, scaling a vector to length 1, ranking by cosine distance, and a reset-then-upsert rebuild over a dict), and not to the LangChain, Bedrock and Chroma calls themselves, which cannot run in the page, nor to the overview step, which is vocabulary and phases.",

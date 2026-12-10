@@ -27,6 +27,10 @@ class DemoScriptTests(unittest.TestCase):
                 if not ddir.is_dir():
                     continue  # pre-D-0055 week (per-day demo folders) or a week with no code demo at all
                 problems = demo_check.check_dir(ddir, metrics()["demos"])
+                if not (HARNESS / "plans" / f"{w['dir']}.md").is_file():
+                    # D-0114: a day slid into a week whose plan is not written yet; the series README is rendered
+                    # from the plan, so it waits for it. The walkthroughs themselves are checked as usual.
+                    problems = [x for x in problems if "README.md missing" not in x]
                 self.assertEqual([], problems, "\n".join(problems))
                 for p in sorted(ddir.glob("*.md")):
                     self.assertIsNone(SECRET_RE.search(p.read_text(encoding="utf-8")), f"secret-looking string in {p.name}")

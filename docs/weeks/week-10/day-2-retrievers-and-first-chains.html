@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tc-day" content="w10d1">
-<title>W9·D5 — Retrievers &amp; the first chains | 2494 · Gen-AI Python</title>
+<meta name="tc-day" content="w10d2">
+<title>W10·D2 — Retrievers &amp; the first chains | 2494 · Gen-AI Python</title>
 <link rel="stylesheet" href="../../assets/css/style.css?v=20261208">
 <script src="../../assets/js/theme.js?v=20261208"></script>
 </head>
@@ -33,13 +33,13 @@
       <div class="lede">
         <h1>Retrievers &amp; the first chains: the help-centre chatbot answers from its own articles</h1>
         <div class="meta">
-          <span><b>Week 10</b> · Day 1</span>
-          <span>Mon Dec 14, 2026</span>
+          <span><b>Week 10</b> · Day 2</span>
+          <span>Tue Dec 15, 2026</span>
           <span>LangChain</span>
           <span><b>~35 min</b> · reference notes @150 wpm · diagram · check</span>
           <span class="verified">Sources checked 2026-12-03 · python 3.12.10 · langchain-core 1.9.0 · langchain 1.5.2 · langchain-aws 1.10.0 · langchain-chroma 1.2.0 · chromadb 1.5.9</span>
         </div>
-        <p class="summary">This page starts from Friday's result: a script that embedded the help-centre
+        <p class="summary">This page starts from Monday's result: a script that embedded the help-centre
         articles and the forum posts with Bedrock into two Chroma collections on your own machine. It turns that store
         into a retriever, adds multi-query retrieval, explains how LangChain chains are built from runnables with the
         pipe, and finishes with a retrieval chain that answers a customer's message from the articles. The curriculum
@@ -53,7 +53,7 @@
       <section class="step" data-diagram="0" data-step="0">
         <div class="tag">Retrievers</div>
         <h2>Retrievers: a question in, documents out</h2>
-        <p>Friday's page ended with two Chroma collections on disk and a search run by hand. This step wraps that
+        <p>Monday's page ended with two Chroma collections on disk and a search run by hand. This step wraps that
         search in a retriever, the piece a chain can call like any other step.</p>
         <h3>What a retriever is</h3>
         <p>A retriever is an object that takes a question as text and returns a list of documents that match it.
@@ -63,7 +63,7 @@
         <code>VectorStoreRetriever</code>.<sup class="cite"><a href="#src-2">2</a></sup></p>
         <p>The store already has search methods, so why wrap them? Each search method takes its own arguments and
         returns its own shape. A retriever has one entry point, <code>invoke(question)</code>, and always answers with
-        a list of <code>Document</code> objects, the text-plus-metadata records Friday loaded. With one shape, a chain
+        a list of <code>Document</code> objects, the text-plus-metadata records Monday loaded. With one shape, a chain
         can treat search as one more step.</p>
 <pre><code>from store import open_store
 
@@ -73,7 +73,7 @@ print([d.metadata["source"] for d in docs])
 print([d.id for d in docs])</code></pre>
 <pre class="out">['kb-012', 'kb-029', 'kb-011']
 ['kb-012', 'kb-029', 'kb-011']</pre>
-        <p><code>open_store</code> is Friday's helper that opens a named collection with the Bedrock embedding model.
+        <p><code>open_store</code> is Monday's helper that opens a named collection with the Bedrock embedding model.
         <code>search_kwargs={"k": 3}</code> asks for three documents; leave it out and you get four, the
         default.<sup class="cite"><a href="#src-2">2</a></sup> The question shares no word with the article that
         answers it, yet <code>kb-012</code>, Refund timelines, comes first at a cosine distance of 0.808, where lower
@@ -403,7 +403,7 @@ RunnableParallel</pre>
         model's message goes to the parser. <code>make_model()</code> builds <code>ChatBedrockConverse</code>, the
         "Bedrock chat model integration built on the Bedrock converse
         API",<sup class="cite"><a href="#src-17">17</a></sup> here with Nova Lite,
-        <code>amazon.nova-lite-v1:0</code>.<sup class="cite"><a href="#src-18">18</a></sup> Last Thursday's page covers
+        <code>amazon.nova-lite-v1:0</code>.<sup class="cite"><a href="#src-18">18</a></sup> Last Friday's page covers
         the model and the prompt in full.</p>
         <p>The parser is easy to forget. The old class returned a dict with a <code>text</code> key, so code
         read <code>result["text"]</code>. A pipe that ends in <code>StrOutputParser()</code> returns the plain string,
@@ -601,7 +601,7 @@ print(make_full_chain().invoke({"message": "my money hasnt come back from the re
         <p><code>input("Customer: ")</code> prints its prompt, waits, and returns what was typed as a string, and
         <code>.strip()</code> removes spaces at either end. An empty string counts as false in an <code>if</code>, so
         <code>if not message</code> is true and <code>break</code> leaves the <code>while True</code> loop. The chain is built once, before the
-        loop, and each message is answered on its own: the loop keeps no memory of earlier messages, which Wednesday's page
+        loop, and each message is answered on its own: the loop keeps no memory of earlier messages, which Thursday's page
         adds.</p>
 <pre><code>cd rag-chatbot
 source .venv/Scripts/activate
@@ -783,7 +783,7 @@ assert unique_union([["kb-006", "kb-025", "kb-029"], ["kb-001", "kb-006", "kb-00
   </div>
 </main>
 
-<footer class="foot">2494 · Gen-AI Python Developer Training · Week 10 Day 1</footer>
+<footer class="foot">2494 · Gen-AI Python Developer Training · Week 10 Day 2</footer>
 
 <!-- quiz modal -->
 <div id="quiz-modal" class="modal-overlay" hidden>
@@ -798,7 +798,7 @@ assert unique_union([["kb-006", "kb-025", "kb-029"], ["kb-001", "kb-006", "kb-00
 <div id="goals-modal" class="modal-overlay" hidden>
   <div class="modal-card">
     <button class="modal-close" type="button" aria-label="Close">✕</button>
-    <h2>Day 1 — goals</h2>
+    <h2>Day 2 — goals</h2>
     <div class="ma-k">By the end of today you can</div>
     <ul class="goals-list">
       <li>Turn a Chroma store into a retriever and explain what k, a metadata filter and MMR change about what it returns</li>
@@ -812,9 +812,9 @@ assert unique_union([["kb-006", "kb-025", "kb-029"], ["kb-001", "kb-006", "kb-00
 </div>
 
 <script>
-window.NEXT = { label: "Back to program →", href: "../../index.html" };
+window.NEXT = { label: "Day 3 — Chains & structured output →", href: "day-3-chains-and-structured-output.html" };
 window.DIAGRAM = {
-  title: "Day 1 · from a retriever to a chain that answers",
+  title: "Day 2 · from a retriever to a chain that answers",
   width: 500, height: 520,
   nodes: [
     { id:"store", step:0, kind:"example", x:14, y:14, w:472, h:44, label:"THURSDAY'S STORE\n  chroma/ · help_centre · forum", detail:"Two Chroma collections embedded with Titan Text Embeddings V2, cosine distance, opened with open_store(name)." },
@@ -842,7 +842,7 @@ window.DIAGRAM = {
     { id:"e11", step:6, from:"fail", to:"check", dir:"-" }
   ],
   captions: [
-    "A retriever wraps Friday's store: a question in, a list of documents out, shaped by k, a filter or MMR. <span style='opacity:.7'>(tap nodes for detail)</span>",
+    "A retriever wraps Monday's store: a question in, a list of documents out, shaped by k, a filter or MMR. <span style='opacity:.7'>(tap nodes for detail)</span>",
     "Multi-query has a model reword the question three times, searches with all four in one batch and keeps each document once.",
     "Every step is a Runnable: the pipe joins them in sequence, a dict runs them side by side, and the passthrough carries the question.",
     "The one-step chain is prompt, model and parser; fed by retrieval through a dict, it answers from the help-centre articles.",

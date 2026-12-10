@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tc-day" content="w09d5">
-<title>W9·D4 — Data connections: loaders, embeddings &amp; the vector store | 2494 · Gen-AI Python</title>
+<meta name="tc-day" content="w10d1">
+<title>W10·D1 — Data connections: loaders, embeddings &amp; the vector store | 2494 · Gen-AI Python</title>
 <link rel="stylesheet" href="../../assets/css/style.css?v=20261208">
 <script src="../../assets/js/theme.js?v=20261208"></script>
 </head>
@@ -33,8 +33,8 @@
       <div class="lede">
         <h1>Data connections: loaders, embeddings &amp; the vector store, from two CSV files to vectors on your disk</h1>
         <div class="meta">
-          <span><b>Week 9</b> · Day 5</span>
-          <span>Fri Dec 11, 2026</span>
+          <span><b>Week 10</b> · Day 1</span>
+          <span>Mon Dec 14, 2026</span>
           <span>LangChain</span>
           <span><b>~36 min</b> · reference notes @150 wpm · diagram · check</span>
           <span class="verified">Sources checked 2026-12-03 · python 3.12.10 · langchain-core 1.9.0 · langchain-aws 1.10.0 · langchain-community 0.4.2 · langchain-text-splitters 1.2.0 · langchain-chroma 1.2.0 · chromadb 1.5.9 · numpy 2.5.5</span>
@@ -67,7 +67,7 @@
           <li>a retriever takes a question and hands back the closest chunks.</li>
         </ul>
         <p>The course calls the first four blocks data connections, because together they connect your own files to a
-        model that has never seen them. The fifth, the retriever, is Monday's. Keeping the blocks apart means a PDF loader or
+        model that has never seen them. The fifth, the retriever, is Tuesday's. Keeping the blocks apart means a PDF loader or
         a different store replaces one block and leaves the rest alone.</p>
         <p>The vector store does the similarity calculation itself, and the embedding model only turns text into
         numbers.<sup class="cite"><a href="#src-2">2</a></sup> The store compares those numbers and ranks them.</p>
@@ -87,7 +87,7 @@
         stays simple and always consistent for 230 records; a team with millions updates only the records that changed,
         keyed by id.</p>
         <h3>Where this page's code runs</h3>
-        <p>Every example runs on your own machine, in the <code>rag-chatbot</code> folder with Thursday's Python 3.12
+        <p>Every example runs on your own machine, in the <code>rag-chatbot</code> folder with Friday's Python 3.12
         virtual environment active. A new Git Bash window needs four lines before Python touches AWS:</p>
 <pre><code>cd rag-chatbot
 source .venv/Scripts/activate
@@ -96,7 +96,7 @@ export PYTHONUTF8=1
 python --version</code></pre>
 <pre class="out">Python 3.12.10</pre>
         <p>The version line proves <code>python</code> is the virtual environment's 3.12 and not the course's 3.15.
-        The two exports are Thursday's: the profile boto3 reads and UTF-8 mode, which matters here because two forum
+        The two exports are Friday's: the profile boto3 reads and UTF-8 mode, which matters here because two forum
         posts hold non-ASCII text. The examples below are
         short scripts: save each one in <code>rag-chatbot</code> and run it with <code>python</code>.</p>
         <h3>Week 8's pipeline placed on the blocks</h3>
@@ -236,8 +236,8 @@ print(len(docs), docs[0].metadata)</code></pre>
         <p>A text holding a comma survives because the writer's default, <code>QUOTE_MINIMAL</code>, quotes any field
         that holds the delimiter, a quote or a line ending.<sup class="cite"><a href="#src-8">8</a></sup></p>
         <h3>Which metadata to keep</h3>
-        <p>Keep in <code>metadata</code> what you will filter on and what you will cite. Monday narrows a search to one
-        <code>category</code> of article or one <code>topic</code> of the forum, and next week's answers name the
+        <p>Keep in <code>metadata</code> what you will filter on and what you will cite. Tuesday narrows a search to one
+        <code>category</code> of article or one <code>topic</code> of the forum, and this week's answers name the
         <code>source</code> they came from. Any other column only makes every record bigger.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>A Document is page_content, a metadata dict and an optional id.</li>
@@ -496,7 +496,7 @@ print(round(float(np.dot(query, article)), 3))</code></pre>
         <ul>
           <li><code>EMBED_MODEL_ID = "amazon.titan-embed-text-v2:0"</code></li>
           <li><code>CHROMA_DIR = "chroma"</code>, the folder the collections live in</li>
-          <li><code>REGION = "us-east-1"</code>, set on Thursday.</li>
+          <li><code>REGION = "us-east-1"</code>, set on Friday.</li>
         </ul>
 <pre><code>"""Open the project's Chroma collections."""
 
@@ -570,7 +570,7 @@ I can't get into my account | kb-001 0.692</pre>
         <h3>Local and hosted stores</h3>
         <p>This Chroma store is a folder of files read by one program on one machine, which suits a project that one
         person runs. A service that many users query at once needs a store that runs as a server or a hosted service.
-        Week 8's Pinecone is the hosted option; whether this project moves to it is next week's question. On sight, a
+        Week 8's Pinecone is the hosted option; whether this project moves to it is a question for later this week. On sight, a
         <code>persist_directory</code> argument means a local folder.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>A vector store keeps text, metadata, an id and a vector together, on disk, and ranks them.</li>
@@ -698,7 +698,7 @@ python ingest.py</code></pre>
         id.<sup class="cite"><a href="#src-22">22</a></sup> Either way, ids that come from the data, such as
         <code>kb-001</code> or <code>post-3-452</code>, are what make a record findable again.</p>
         <p><code>python ingest.py</code> has to run before anything opens a collection, because a store opened before
-        ingestion is empty. Monday's retriever opens these same two collections by
+        ingestion is empty. Tuesday's retriever opens these same two collections by
         name.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>ingest.py loads, splits, embeds and stores both collections in one run of about a minute.</li>
@@ -716,13 +716,6 @@ python ingest.py</code></pre>
           that changed and delete the ones that were removed, by id.</p>
         </div>
       </section>
-
-      <div class="callout mindset">
-        <div class="k">Weekly feedback form</div>
-        <p>Week 9 ends with this page. Before Check yourself, take ten minutes for the
-        <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=iuJja_motUeqQJfiMSFRZMU3bOO2vNdAiSFsti9sgKVUQkhYWEhIRzJSWjNOVVM5REFOU0tWT0JXQyQlQCN0PWcu&amp;route=shorturl" target="_blank" rel="noopener">weekly feedback form</a>
-        (it opens in a new tab): what helped this week, what did not, and what you would change.</p>
-      </div>
 
       <section class="practice" id="practice" hidden>
         <div class="tag">Practice</div>
@@ -865,7 +858,7 @@ assert store["post-3-0"] == "The launch slipped two weeks.", "an id that comes b
   </div>
 </main>
 
-<footer class="foot">2494 · Gen-AI Python Developer Training · Week 9 Day 5</footer>
+<footer class="foot">2494 · Gen-AI Python Developer Training · Week 10 Day 1</footer>
 
 <!-- quiz modal -->
 <div id="quiz-modal" class="modal-overlay" hidden>
@@ -880,7 +873,7 @@ assert store["post-3-0"] == "The launch slipped two weeks.", "an id that comes b
 <div id="goals-modal" class="modal-overlay" hidden>
   <div class="modal-card">
     <button class="modal-close" type="button" aria-label="Close">✕</button>
-    <h2>Day 5 — goals</h2>
+    <h2>Day 1 — goals</h2>
     <div class="ma-k">By the end of today you can</div>
     <ul class="goals-list">
       <li>Explain the indexing phase as load, split, embed and store, and why ingestion runs apart from answering questions</li>
@@ -893,12 +886,12 @@ assert store["post-3-0"] == "The launch slipped two weeks.", "an id that comes b
 </div>
 
 <script>
-window.NEXT = { label: "Week 10, Day 1 — Retrievers & the first chains →", href: "../week-10/day-1-retrievers-and-first-chains.html" };
+window.NEXT = { label: "Day 2 — Retrievers & the first chains →", href: "day-2-retrievers-and-first-chains.html" };
 window.DIAGRAM = {
-  title: "Day 5 · from two CSV files to two collections",
+  title: "Day 1 · from two CSV files to two collections",
   width: 500, height: 420,
   nodes: [
-    { id:"blocks", step:0, kind:"example", x:14, y:14, w:472, h:50, label:"DATA CONNECTIONS\n  load · split · embed · store  (retrieve: Monday)", detail:"The indexing phase runs when the source changes; the query phase runs for every question. Week 8's vectors cannot be reused: MiniLM wrote 384 numbers, Titan V2 writes 1,024." },
+    { id:"blocks", step:0, kind:"example", x:14, y:14, w:472, h:50, label:"DATA CONNECTIONS\n  load · split · embed · store  (retrieve: Tuesday)", detail:"The indexing phase runs when the source changes; the query phase runs for every question. Week 8's vectors cannot be reused: MiniLM wrote 384 numbers, Titan V2 writes 1,024." },
     { id:"load", step:1, x:24, y:88, w:200, h:56, label:"Document loader\n  CSVLoader · 30 + 200 rows\n  page_content · metadata", detail:"source_column becomes metadata['source']; content_columns become 'column: value' lines; metadata_columns are copied as strings. id is None until stored." },
     { id:"split", step:2, x:276, y:88, w:200, h:56, label:"Text splitter\n  500 chars · overlap 50\n  start_index", detail:"200 posts become 389 chunks of 48 to 500 characters. Articles stay whole: the longest is 255 characters. Ids like post-3-452." },
     { id:"embed", step:3, x:24, y:176, w:200, h:56, label:"BedrockEmbeddings\n  Titan V2 · 1,024 numbers\n  length 1.0", detail:"embed_query for one text, embed_documents for a list; one call per text. US$0.02 per million tokens. One model per collection." },

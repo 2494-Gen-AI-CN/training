@@ -73,6 +73,10 @@ class TrainerTests(unittest.TestCase):
                 elif week_demos(w["dir"]).is_dir():
                     plan_file = HARNESS / "plans" / f"week-{w['week']:02d}.md"
                     blocks = plan_check.day_rows(plan_check.load_plan(plan_file), d["id"])["blockRows"] if plan_file.is_file() else []
+                    if not plan_file.is_file():
+                        # D-0114: a day slid into a week whose plan is not written yet: every walkthrough on disk
+                        # has its section; the plan's own match is checked once the plan exists
+                        blocks = [{"name": p.stem} for p in sorted(week_demos(w["dir"]).glob("[0-9][0-9]-*.md"))]
                     self.assertTrue(blocks, f"{d['id']} has no block in the week plan")
                     for b in blocks:
                         self.assertRegex(text, re.compile(rf"^## Demo: {re.escape(b['name'])}\.md", re.M), f"no section for walkthrough {b['name']}.md")
@@ -81,7 +85,7 @@ class TrainerTests(unittest.TestCase):
                     # D-0096: presentation order and content notes; earlier runbooks keep the shape they were delivered with
                     self.assertIn("](crib-sheet.md)", head, "line 3 links the crib sheet (D-0096)")
                     self.assertNotRegex(text, re.compile(r"^\s*- (\*\*)?(Teach|Say|Bridge|Behind this):", re.M), "notes, not a script (D-0096)")
-                    # D-0112: the sprint slot may fall before the handoff (W9D5's is before lunch), so each is ordered
+                    # D-0112: the sprint slot may fall before the handoff (the Bedrock day's is before lunch, D-0114), so each is ordered
                     # against the setup check and the reference sections, not against the other
                     for mid in ("## Notes page handoff", SPRINT):
                         order = [text.index(h) for h in ("## Setup check", mid, "## Common questions", "## If running long / short")]

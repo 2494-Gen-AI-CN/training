@@ -1,6 +1,6 @@
 {
-  "day": "w10d3",
-  "page": "docs/weeks/week-10/day-3-conversation-memory-and-streamlit.html",
+  "day": "w10d4",
+  "page": "docs/weeks/week-10/day-4-conversation-memory-and-streamlit.html",
   "assessed": "2026-12-08",
   "verdict": "full",
   "summary": "The day lends itself to four small pure-Python tasks on the list handling the memory code does (messages kept apart by thread id, the history text the clean step reads, a window trimmed on read, and the ids a summary fold removes) and three choice tasks on judgements the page names the wrong ways for (which thread a follow-up needs, where the Streamlit page keeps its graph and thread id, and the order of a first LangChain pull request); it does not lend itself to running LangGraph, trim_messages, Streamlit or a Bedrock call, since none of them loads in the page.",
@@ -16,7 +16,7 @@
       "step": 1,
       "title": "A conversation's messages: a graph, a checkpointer and a thread",
       "suitable": true,
-      "reason": "LangGraph cannot load in the page, but what the checkpointer does per thread is plain Python a check can read: a dict of thread id to a list of messages, appended to rather than replaced, with no thread id refused. The page names the mistakes (a call without a thread_id raises ValueError, a typo such as \"T1\" starts a new empty thread); a dict-of-lists sibling uses no TypedDict or operator.add, which stay W10D4's.",
+      "reason": "LangGraph cannot load in the page, but what the checkpointer does per thread is plain Python a check can read: a dict of thread id to a list of messages, appended to rather than replaced, with no thread id refused. The page names the mistakes (a call without a thread_id raises ValueError, a typo such as \"T1\" starts a new empty thread); a dict-of-lists sibling uses no TypedDict or operator.add, which stay W10D5's.",
       "task": "t2"
     },
     {

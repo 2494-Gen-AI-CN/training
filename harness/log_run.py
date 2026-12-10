@@ -50,8 +50,13 @@ STATUSES = ("done", "flagged", "cached", "skipped")
 # while the records written before it keep the ids of their day. runs.jsonl is never rewritten: a record of `week`
 # dated before `before` is read through `days` (old id -> the id the same day carries now) by current_ids() and
 # current_view(), which the tracker and the tests use; validate() accepts the old ids on those records.
+# Entries are in date order and compose: a record older than two re-slots is read through both (D-0114).
+_D0114 = {"w09d4": "w09d5", "w09d5": "w10d1", "w10d1": "w10d2", "w10d2": "w10d3", "w10d3": "w10d4", "w10d4": "w10d5",
+          "w10d5": "w11d1"}
 RESLOTS = [
     {"decision": "D-0112", "before": "2026-12-07", "week": 9, "days": {"w09d3": "w09d4", "w09d4": "w09d5", "w09d5": "w10d1"}},
+    {"decision": "D-0114", "before": "2026-12-10", "week": 9, "days": _D0114},
+    {"decision": "D-0114", "before": "2026-12-10", "week": 10, "days": _D0114},
 ]
 
 
@@ -60,7 +65,9 @@ def _reslot(rec: dict) -> dict:
     out: dict = {}
     for r in RESLOTS:
         if rec.get("week") == r["week"] and str(rec.get("date") or "") < r["before"]:
-            out.update(r["days"])
+            out = {old: r["days"].get(now, now) for old, now in out.items()}   # ids an earlier re-slot moved move again
+            for old, now in r["days"].items():
+                out.setdefault(old, now)
     return out
 
 

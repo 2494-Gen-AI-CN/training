@@ -1,6 +1,6 @@
 {
-  "day": "w10d2",
-  "page": "docs/weeks/week-10/day-2-chains-and-structured-output.html",
+  "day": "w10d3",
+  "page": "docs/weeks/week-10/day-3-chains-and-structured-output.html",
   "assessed": "2026-12-08",
   "verdict": "full",
   "summary": "The day lends itself to three standard-library Python tasks on the parts that are plain code (checking a logged record's citations, a masking regex, reading the audit log) and to four choice tasks on the LangChain and Pydantic judgements (the dict seam, a schema that breaks, router design, never evaluating model text), since LangChain, Pydantic and Bedrock do not run in the browser.",
@@ -51,7 +51,7 @@
       "step": 6,
       "title": "The old math chain and the other older chains you will meet",
       "suitable": true,
-      "reason": "The step is mostly history and porting, and a Python arithmetic task would either be trivial or build the calculator tool that the week plan defers to W10D4. It does teach one judgement with named wrong ways (trust the model's figure, hand its text to eval, copy LLMMathChain from an old tutorial), which fits a choice task.",
+      "reason": "The step is mostly history and porting, and a Python arithmetic task would either be trivial or build the calculator tool that the week plan defers to W10D5. It does teach one judgement with named wrong ways (trust the model's figure, hand its text to eval, copy LLMMathChain from an old tutorial), which fits a choice task.",
       "task": "t7"
     }
   ],
@@ -61,14 +61,14 @@
       "kind": "choice",
       "title": "Named outputs",
       "step": 0,
-      "idea": "The chain now carries a dict with message and question, and the retrieval step from Monday must be added as the docs key. The reader picks the step that fits: an assign whose lambda reads x[\"question\"] and passes that string to multi_query_retrieve.",
+      "idea": "The chain now carries a dict with message and question, and the retrieval step from Tuesday must be added as the docs key. The reader picks the step that fits: an assign whose lambda reads x[\"question\"] and passes that string to multi_query_retrieve.",
       "checks": [
-        "Keeping Monday's lambda question: multi_query_retrieve(question, ...) catches the seam error the page names: the whole dict reaches the rewriter and the retriever, which want a string.",
+        "Keeping Tuesday's lambda question: multi_query_retrieve(question, ...) catches the seam error the page names: the whole dict reaches the rewriter and the retriever, which want a string.",
         "A step that returns a new dict holding only docs catches the dropped-key mistake: the printing loop and the log read question by name and fail with a KeyError.",
         "Replacing the question key with the retrieved documents catches the rename mistake: every step only adds keys, and the answer prompt and the log still read question."
       ],
       "approved": true,
-      "q": "Monday's retrieval step was <code>lambda question: multi_query_retrieve(question, retriever, rewriter)</code>. The chain now carries a dict with <code>message</code> and <code>question</code>, and the printing loop and the log read <code>question</code>, <code>docs</code> and <code>answer</code> by name. Which step adds the retrieved documents?",
+      "q": "Tuesday's retrieval step was <code>lambda question: multi_query_retrieve(question, retriever, rewriter)</code>. The chain now carries a dict with <code>message</code> and <code>question</code>, and the printing loop and the log read <code>question</code>, <code>docs</code> and <code>answer</code> by name. Which step adds the retrieved documents?",
       "starter": "",
       "tests": "",
       "options": [
@@ -78,7 +78,7 @@
         "<code>RunnablePassthrough.assign(question=lambda x: multi_query_retrieve(x[\"question\"], retriever, rewriter))</code>"
       ],
       "answer": 1,
-      "explain": "The input is now a dict, so the step reads the one key it needs, <code>x[\"question\"]</code>, and <code>assign</code> adds the documents under <code>docs</code> while every other key travels on. Monday's lambda would hand the whole dict to the rewriter and the retriever, which want a string, and a step that drops or replaces <code>question</code> breaks every later reader of that key."
+      "explain": "The input is now a dict, so the step reads the one key it needs, <code>x[\"question\"]</code>, and <code>assign</code> adds the documents under <code>docs</code> while every other key travels on. Tuesday's lambda would hand the whole dict to the rewriter and the retriever, which want a string, and a step that drops or replaces <code>question</code> breaks every later reader of that key."
     },
     {
       "id": "t2",

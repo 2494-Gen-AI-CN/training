@@ -1,6 +1,6 @@
 {
-  "day": "w10d5",
-  "page": "docs/weeks/week-10/day-5-multi-agent-patterns-and-crewai.html",
+  "day": "w11d1",
+  "page": "docs/weeks/week-11/day-1-multi-agent-patterns-and-crewai.html",
   "assessed": "2026-12-08",
   "verdict": "full",
   "summary": "The day lends itself to four small pure-Python tasks on the control rules the page states exactly (the critic loop's draft counter, the supervisor's guard, the fan-in rule for a key with and without a reducer, and a namespace store's get and prefix search) and five choice tasks on the judgements it names the wrong ways for (whether to split, which channel reaches another company's agent, what brakes a network, how crewAI reuses a LangChain tool, what protects a thread); it does not lend itself to running any graph, agent, crew or Bedrock call, since LangGraph, LangChain and crewAI cannot load in the page.",

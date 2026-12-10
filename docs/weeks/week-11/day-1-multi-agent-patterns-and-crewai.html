@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tc-day" content="w10d5">
-<title>W10·D5 — Multi-agent patterns, crewAI &amp; agent security | 2494 · Gen-AI Python</title>
+<meta name="tc-day" content="w11d1">
+<title>W11·D1 — Multi-agent patterns, crewAI &amp; agent security | 2494 · Gen-AI Python</title>
 <link rel="stylesheet" href="../../assets/css/style.css?v=20261208">
 <script src="../../assets/js/theme.js?v=20261208"></script>
 </head>
@@ -33,13 +33,13 @@
       <div class="lede">
         <h1>Multi-agent patterns, crewAI &amp; agent security: several agents sharing one job</h1>
         <div class="meta">
-          <span><b>Week 10</b> · Day 5</span>
-          <span>Fri Dec 18, 2026</span>
+          <span><b>Week 11</b> · Day 1</span>
+          <span>Mon Dec 21, 2026</span>
           <span>LangGraph &amp; agentic AI</span>
           <span><b>~45 min</b> · reference notes @150 wpm · diagram · check</span>
           <span class="verified">Sources checked 2026-12-07 · python 3.12.10 · langgraph 1.2.25 · langchain 1.5.2 · langchain-core 1.9.0 · langchain-aws 1.10.0 · crewai 1.15.50</span>
         </div>
-        <p class="summary">This page starts from Thursday's result: one LangGraph graph with a typed state, a conditional
+        <p class="summary">This page starts from Friday's result: one LangGraph graph with a typed state, a conditional
         edge, a checkpointer, a pause for a person and a prebuilt agent with tools. It puts several agents into one
         program: when a split pays, the pipeline and the planner-executor-critic loop, how agents pass information,
         the supervisor, hierarchies and networks, and fan-out with <code>Send</code>. It then covers tools and
@@ -52,7 +52,7 @@
       <section class="step" data-diagram="0" data-step="0">
         <div class="tag">Patterns</div>
         <h2>Why split work across agents, and how to choose a pattern</h2>
-        <p>Thursday's page built one graph around one agent: a typed state, nodes, a conditional edge, a checkpointer,
+        <p>Friday's page built one graph around one agent: a typed state, nodes, a conditional edge, a checkpointer,
         a pause for a person and a prebuilt agent with tools. This page puts several agents into one program, and
         starts with the question an interviewer asks first: when is that worth it?</p>
         <h3>One agent or several</h3>
@@ -138,7 +138,7 @@
         <p>The first team on this page has three roles. A planner decides how to answer a customer, an executor
         writes the reply, and a critic checks it against the refund policy. Every example runs in your own
         <code>rag-chatbot/.venv</code>, with <code>AWS_PROFILE=rag-course</code> exported, as
-        Thursday's did.</p>
+        Friday's did.</p>
         <h3>Three roles over shared state</h3>
         <p>The three agents coordinate through one shared state, a <code>TypedDict</code> that every node reads and
         updates. Each node is a function that makes one Nova Lite call and returns only the keys it changed.</p>
@@ -196,10 +196,10 @@ def critic(state):
     return {"approved": review.approved, "feedback": review.feedback, "log": ["critic"]}</code></pre>
         <p>Defining these prints nothing. Two lines carry the coordination. <code>drafts</code> is a counter in
         state: the executor adds one each time it writes. <code>log</code> carries a reducer, the rule from
-        Thursday's page for joining a node's update with the value already there. With
+        Friday's page for joining a node's update with the value already there. With
         <code>operator.add</code> each node's one-item list is appended, and "The default reducer replaces the left
         value with the right".<sup class="cite"><a href="#src-6">6</a></sup> The critic fills a
-        <code>Review</code> through <code>with_structured_output</code>, Tuesday's way of getting typed fields from
+        <code>Review</code> through <code>with_structured_output</code>, last Wednesday's way of getting typed fields from
         the model.</p>
 <pre><code>def build_graph():
     """Run the planner, the executor and the critic in a line."""
@@ -224,7 +224,7 @@ print(result["log"], result["drafts"], result["approved"], result["feedback"])</
         <code>log</code> is the same three names every run.</p>
         <p>LangGraph's docs call this prompt chaining, "when each
         LLM call processes the output of the previous call".<sup class="cite"><a href="#src-5">5</a></sup> It
-        differs from Monday's pipe of runnables in one way: each step can read every key written before it, not only
+        differs from last Tuesday's pipe of runnables in one way: each step can read every key written before it, not only
         the previous step's output.</p>
         <h3>From pipeline to loop with one edge</h3>
         <p>A pipeline runs every step once and cannot go back. Here the critic gives a verdict and nothing acts on
@@ -420,7 +420,7 @@ print(graph.invoke({"x": ""}))</code></pre>
         subagents".<sup class="cite"><a href="#src-2">2</a></sup> Picture a hub with spokes: the supervisor picks a
         worker, the worker reports back, and the supervisor picks again.</p>
         <h3>Workers built with create_agent</h3>
-        <p>Each worker is a prebuilt agent from Thursday's page: <code>create_agent</code> "Creates an agent graph that
+        <p>Each worker is a prebuilt agent from Friday's page: <code>create_agent</code> "Creates an agent graph that
         calls tools in a loop until a stopping condition is met".<sup class="cite"><a href="#src-12">12</a></sup>
         Each worker gets one tool and a prompt that names its part of the message.</p>
 <pre><code>import operator
@@ -539,7 +539,7 @@ print(sorted(note.split(":")[0] for note in result["notes"]))</code></pre>
         <h3>What the hub costs</h3>
         <p>Every hop returns through the hub, because "results flow back through the main
         agent".<sup class="cite"><a href="#src-1">1</a></sup> One run spent 3 supervisor
-        choices, 2 to 3 calls per worker and 1 reply. Tuesday's router classified once and branched; a supervisor is
+        choices, 2 to 3 calls per worker and 1 reply. Last Wednesday's router classified once and branched; a supervisor is
         a router that runs again after every worker. LangChain also documents a form where each subagent is wrapped
         in a <code>@tool</code> that the main agent calls.<sup class="cite"><a href="#src-2">2</a></sup></p>
         <div class="callout">
@@ -698,7 +698,7 @@ print(build_lookups().invoke({"order_ids": ["1042", "1043", "1044"]})["results"]
         own input".<sup class="cite"><a href="#src-6">6</a></sup> <code>Send</code> belongs on an edge because an
         edge decides what runs next, while a node only updates the state. The lookup reads a dict, so this run makes
         zero model calls, and the output is exact.</p>
-        <p>Monday's <code>retriever.batch</code> also ran searches at once; with <code>Send</code> the number of
+        <p>Last Tuesday's <code>retriever.batch</code> also ran searches at once; with <code>Send</code> the number of
         branches comes from the state on each run.</p>
         <h3>Fan-in needs a reducer</h3>
         <p>The three branches all write <code>results</code> in the same super-step. The reducer
@@ -780,13 +780,13 @@ print([type(m).__name__ for m in result["messages"]])</code></pre>
           reads.<sup class="cite"><a href="#src-18">18</a></sup></li>
           <li>A database, such as an orders table: scope credentials "to only the tables that the agent needs to
           access and consider issuing READ-ONLY credentials".<sup class="cite"><a href="#src-18">18</a></sup></li>
-          <li>A vector store: Monday's help-centre retriever wrapped as a tool lets an agent decide when to search,
+          <li>A vector store: last Tuesday's help-centre retriever wrapped as a tool lets an agent decide when to search,
           which is agentic RAG.</li>
         </ul>
         <p>MCP, from step 3, is the same tool idea made standard across programs: a server lists its tools and any
         MCP host can call them.<sup class="cite"><a href="#src-10">10</a></sup></p>
         <h3>A checkpointer against a store</h3>
-        <p>Wednesday's chat history lasted one run, and Thursday's checkpointer kept one thread. A store is the
+        <p>Last Thursday's chat history lasted one run, and Friday's checkpointer kept one thread. A store is the
         third kind of memory, and it outlives both.</p>
         <table>
           <thead><tr><th></th><th>Checkpointer</th><th>Store</th></tr></thead>
@@ -1018,7 +1018,7 @@ print(result.raw)</code></pre>
         credentials may be used in any way allowed by the permissions they are
         assigned".<sup class="cite"><a href="#src-18">18</a></sup></p>
         <h3>A thread_id is a lookup key</h3>
-        <p>The <code>thread_id</code> from Thursday's checkpointer keeps two conversations apart. It proves nothing
+        <p>The <code>thread_id</code> from Friday's checkpointer keeps two conversations apart. It proves nothing
         about who is asking: whoever knows the id can resume that thread, unless the server checks an owner.
         On LangChain's Agent Server you write an auth handler that stamps each thread with
         <code>metadata["owner"]</code> from the signed-in user and filters threads by it. Self-hosted deployments have
@@ -1038,7 +1038,7 @@ print(result.raw)</code></pre>
           <li>Keys never go into state, prompts or logs. A checkpointer saves state after every step, prompts travel
           to the model provider, and people read logs. The course's code names an AWS profile in the environment and
           holds no key in any file.</li>
-          <li>A risky tool waits for a person. Thursday's <code>interrupt</code> before a refund is the human gate
+          <li>A risky tool waits for a person. Friday's <code>interrupt</code> before a refund is the human gate
           OWASP asks for, to "approve high-impact actions before they are
           taken".<sup class="cite"><a href="#src-34">34</a></sup></li>
           <li>LangChain's policy calls the combination defence in depth: narrow credentials, read-only tools and a
@@ -1046,8 +1046,8 @@ print(result.raw)</code></pre>
         </ul>
         <p>The cost is friction: narrow permissions and approvals make an agent slower to use. OWASP's answer is to
         keep approvals for high-impact actions and to limit functionality, permissions and autonomy everywhere
-        else.<sup class="cite"><a href="#src-34">34</a></sup> Watching agents once they are deployed is week 11's
-        subject.</p>
+        else.<sup class="cite"><a href="#src-34">34</a></sup> Watching agents once they are deployed is a subject for
+        later this week.</p>
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>Each agent acts as one identity holding only the permissions its tools need.</li>
           <li>A thread_id separates conversations; only a server-side owner check protects them.</li>
@@ -1064,13 +1064,6 @@ print(result.raw)</code></pre>
           agent shouldn't have a refund tool without a human approving it first.</p>
         </div>
       </section>
-
-      <div class="callout mindset">
-        <div class="k">Weekly feedback form</div>
-        <p>Week 10 ends with this page. Before Check yourself, take ten minutes for the
-        <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=iuJja_motUeqQJfiMSFRZMU3bOO2vNdAiSFsti9sgKVUQkhYWEhIRzJSWjNOVVM5REFOU0tWT0JXQyQlQCN0PWcu&amp;route=shorturl" target="_blank" rel="noopener">weekly feedback form</a>
-        (it opens in a new tab): what helped this week, what did not, and what you would change.</p>
-      </div>
 
       <section class="practice" id="practice" hidden>
         <div class="tag">Practice</div>
@@ -1255,7 +1248,7 @@ assert store.get(("customer-17", "preferences"), "contact") == {"channel": "chat
   </div>
 </main>
 
-<footer class="foot">2494 · Gen-AI Python Developer Training · Week 10 Day 5</footer>
+<footer class="foot">2494 · Gen-AI Python Developer Training · Week 11 Day 1</footer>
 
 <!-- quiz modal -->
 <div id="quiz-modal" class="modal-overlay" hidden>
@@ -1270,7 +1263,7 @@ assert store.get(("customer-17", "preferences"), "contact") == {"channel": "chat
 <div id="goals-modal" class="modal-overlay" hidden>
   <div class="modal-card">
     <button class="modal-close" type="button" aria-label="Close">✕</button>
-    <h2>Day 5 — goals</h2>
+    <h2>Day 1 — goals</h2>
     <div class="ma-k">By the end of today you can</div>
     <ul class="goals-list">
       <li>Explain when splitting work across agents pays, and choose between the pipeline, supervisor, hierarchical, network and fan-out patterns</li>
@@ -1279,14 +1272,14 @@ assert store.get(("customer-17", "preferences"), "contact") == {"channel": "chat
       <li>Tell a checkpointer from a long-term store, and describe crewAI's agents, tasks, crews and flows and how they meet LangChain and LangGraph</li>
       <li>Give each agent a least-privilege identity, and explain why a thread_id is not authentication</li>
     </ul>
-    <p class="goals-foot">This page closes week 10.</p>
+    <p class="goals-foot">This page opens week 11.</p>
   </div>
 </div>
 
 <script>
 window.NEXT = { label: "Back to program →", href: "../../index.html" };
 window.DIAGRAM = {
-  title: "Day 5 · from one agent to a team",
+  title: "Day 1 · from one agent to a team",
   width: 500, height: 520,
   nodes: [
     { id:"why", step:0, kind:"example", x:14, y:14, w:472, h:50, label:"ONE AGENT OR SEVERAL\n  context · ownership · parallel · about 15x a chat's tokens", detail:"Split for context isolation, separate ownership or parallel parts. One agent with both tools answered the two-part message in 2 calls; the supervisor team took 8 to 9." },

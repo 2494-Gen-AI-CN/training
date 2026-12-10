@@ -1,6 +1,6 @@
 {
-  "day": "w10d4",
-  "page": "docs/weeks/week-10/day-4-agentic-ai-and-langgraph-fundamentals.html",
+  "day": "w10d5",
+  "page": "docs/weeks/week-10/day-5-agentic-ai-and-langgraph-fundamentals.html",
   "assessed": "2026-12-08",
   "verdict": "partial",
   "summary": "The day lends itself to one pure-Python task on the reducer rule (an update joins a key that has a reducer and replaces one that has none) and six choice tasks on judgements the page names the wrong ways for (who picks the next step, what needs a graph, where a bad branch name fails, which thread id to send, where the interrupt goes, how to port old agent code); it does not lend itself to running any graph, agent, tool call or Bedrock call, since LangGraph and LangChain cannot load in the page, and the overview step is history and vocabulary.",
@@ -9,7 +9,7 @@
       "step": 0,
       "title": "LLMs, chains and agents, and the four core components",
       "suitable": true,
-      "reason": "create_agent and @tool need LangChain and Bedrock, so no Python task. The step teaches a judgement the reader can get wrong, who picks the next step, and the page names the tempting wrong answer: Tuesday's router is not an agent. A choice task asks which of four programs for the order 1042 question is the agent.",
+      "reason": "create_agent and @tool need LangChain and Bedrock, so no Python task. The step teaches a judgement the reader can get wrong, who picks the next step, and the page names the tempting wrong answer: Wednesday's router is not an agent. A choice task asks which of four programs for the order 1042 question is the agent.",
       "task": "t1"
     },
     {
@@ -58,7 +58,7 @@
       "step": 7,
       "title": "create_agent against a hand-built graph",
       "suitable": true,
-      "reason": "Porting old agent code needs LangChain to run, but the page's table of old forms names each wrong port (AgentExecutor raises ImportError from langchain.agents, initialize_agent is deprecated, create_react_agent with prompt= warns LangGraphDeprecatedSinceV10). A choice task on which port to write fits, as W10D1's LLMChain task did.",
+      "reason": "Porting old agent code needs LangChain to run, but the page's table of old forms names each wrong port (AgentExecutor raises ImportError from langchain.agents, initialize_agent is deprecated, create_react_agent with prompt= warns LangGraphDeprecatedSinceV10). A choice task on which port to write fits, as W10D2's LLMChain task did.",
       "task": "t7"
     }
   ],
@@ -68,7 +68,7 @@
       "kind": "choice",
       "title": "Agentic AI",
       "step": 0,
-      "idea": "Scenario: four programs answer \"Where is order 1042 and can I still return it?\": one MODEL.invoke call, a clean | retrieve | answer chain, Tuesday's router that picks one of two chains, and create_agent(MODEL, tools=[order_status]). The question asks which one lets the model decide the next step. Right answer: the create_agent program, where the model chooses to call order_status and when to stop.",
+      "idea": "Scenario: four programs answer \"Where is order 1042 and can I still return it?\": one MODEL.invoke call, a clean | retrieve | answer chain, Wednesday's router that picks one of two chains, and create_agent(MODEL, tools=[order_status]). The question asks which one lets the model decide the next step. Right answer: the create_agent program, where the model chooses to call order_status and when to stop.",
       "checks": [
         "The router catches the reader who takes a branch for autonomy: the page says a router is not an agent, since it picks one of two branches the developer wrote and calls no tool.",
         "The clean | retrieve | answer chain catches the reader who thinks retrieval makes a program agentic: its steps are fixed by the developer in advance, and no help article knows where order 1042 is.",
@@ -81,7 +81,7 @@
       "options": [
         "A single <code>MODEL.invoke([...])</code> call with the message.",
         "The chain <code>clean | retrieve | answer</code> over the help-centre articles.",
-        "Tuesday's router, where a model label picks one of two chains.",
+        "Wednesday's router, where a model label picks one of two chains.",
         "<code>create_agent(MODEL, tools=[order_status])</code>, which may look the order up."
       ],
       "answer": 3,
@@ -94,7 +94,7 @@
       "step": 1,
       "idea": "Scenario: the chatbot team lists features and asks which one a forward-once chain cannot express. Right answer: a checker reads each draft answer and sends it back to be rewritten, with the error kept, until it passes.",
       "checks": [
-        "Sending help-centre questions down one path and other messages down another catches the reader who thinks Tuesday's router already loops: a branch is still forward-only, it picks a path, runs it once and stops.",
+        "Sending help-centre questions down one path and other messages down another catches the reader who thinks Wednesday's router already loops: a branch is still forward-only, it picks a path, runs it once and stops.",
         "Running clean, route, rewrite and answer on every message with four calls known up front catches the reader who reaches for a graph everywhere: when every request needs the same steps and the cost must be known, a chain stays the right tool.",
         "Adding a fifth step to the pipe that masks emails before the answer catches the reader who confuses more steps with going back: a longer chain still runs forward once and has no edge back to an earlier step."
       ],

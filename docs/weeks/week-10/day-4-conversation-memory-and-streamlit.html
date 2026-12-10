@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tc-day" content="w10d3">
-<title>W10·D3 — Conversation memory &amp; Streamlit | 2494 · Gen-AI Python</title>
+<meta name="tc-day" content="w10d4">
+<title>W10·D4 — Conversation memory &amp; Streamlit | 2494 · Gen-AI Python</title>
 <link rel="stylesheet" href="../../assets/css/style.css?v=20261208">
 <script src="../../assets/js/theme.js?v=20261208"></script>
 </head>
@@ -33,13 +33,13 @@
       <div class="lede">
         <h1>Conversation memory &amp; Streamlit: the help-centre chatbot remembers, then moves to a web page</h1>
         <div class="meta">
-          <span><b>Week 10</b> · Day 3</span>
-          <span>Wed Dec 16, 2026</span>
+          <span><b>Week 10</b> · Day 4</span>
+          <span>Thu Dec 17, 2026</span>
           <span>LangGraph &amp; agentic AI</span>
           <span><b>~39 min</b> · reference notes @150 wpm · diagram · check</span>
           <span class="verified">Sources checked 2026-12-07 · python 3.12.10 · langgraph 1.2.25 · langgraph-checkpoint 4.3.2 · langchain-core 1.9.0 · langchain-aws 1.10.0 · streamlit 1.68.0</span>
         </div>
-        <p class="summary">Tuesday's page left a help-centre chain that masks each customer message, routes it and
+        <p class="summary">Wednesday's page left a help-centre chain that masks each customer message, routes it and
         returns a cited answer with one log line per message, but answers every message alone. This page wraps that
         chain in a small LangGraph graph whose checkpointer keeps each conversation under a thread id. It then
         compares three ways to choose what goes back to the model (keep everything, keep the last few, summarise),
@@ -52,7 +52,7 @@
       <section class="step" data-diagram="0" data-step="0">
         <div class="tag">Introduction to memory</div>
         <h2>Introduction to memory: the model keeps nothing between calls</h2>
-        <p>Tuesday's page ended with a chain that masks a customer's message, cleans it into one question, routes
+        <p>Wednesday's page ended with a chain that masks a customer's message, cleans it into one question, routes
         it, retrieves articles and returns a cited answer, with one log line per answer. Each message is still
         answered alone. This step explains why, and what "memory" means in a chatbot.</p>
         <h3>Every call stands alone</h3>
@@ -64,13 +64,13 @@
         <p>So a chatbot's memory lives in the program, not in the model. LangChain calls it short-term memory,
         which "lets your application remember previous interactions within a single thread or
         conversation".<sup class="cite"><a href="#src-2">2</a></sup> A thread is one conversation. Memory that
-        lasts "across different conversations or sessions" is long-term memory, a separate idea that Friday's page
+        lasts "across different conversations or sessions" is long-term memory, a separate idea that next Monday's page
         names.<sup class="cite"><a href="#src-3">3</a></sup></p>
         <p>The turns sent back follow one rule that matters later on this page: for Nova, "the first message must
         always use the user role".<sup class="cite"><a href="#src-1">1</a></sup> A user turn is what the customer
         wrote; an assistant turn is a reply the model wrote earlier.</p>
         <h3>Why a follow-up needs the conversation</h3>
-        <p>The help-centre chain cleans every message into one clear question before it searches, as Monday's page
+        <p>The help-centre chain cleans every message into one clear question before it searches, as Tuesday's page
         built it. Customers do not write each message as a standalone question. They write "How long does a refund
         take?" and then "and what if I paid with store credit?", and the second message only makes sense next to
         the first.</p>
@@ -104,7 +104,7 @@ If I paid with store credit, how would that affect my order or purchase in the o
           <thead><tr><th>Word</th><th>Meaning</th><th>In the chatbot</th></tr></thead>
           <tbody>
             <tr><td>state</td><td>"the shared data that nodes read and update"<sup class="cite"><a href="#src-4">4</a></sup></td><td>the conversation's messages, the last clean question, the cited ids</td></tr>
-            <tr><td>node</td><td>a function that "implement[s] a step of the graph"<sup class="cite"><a href="#src-4">4</a></sup></td><td><code>answer</code>, which runs Tuesday's chain once</td></tr>
+            <tr><td>node</td><td>a function that "implement[s] a step of the graph"<sup class="cite"><a href="#src-4">4</a></sup></td><td><code>answer</code>, which runs Wednesday's chain once</td></tr>
             <tr><td>checkpointer</td><td>saves a snapshot of the state after each step</td><td>an in-memory store of every conversation</td></tr>
             <tr><td>thread</td><td>one conversation, named by its <code>thread_id</code></td><td><code>"terminal"</code>, <code>"t1"</code>, or one id per browser tab</td></tr>
           </tbody>
@@ -181,11 +181,11 @@ class ChatState(MessagesState):
     sources: list[str]</code></pre>
         <p><code>class ChatState(MessagesState):</code> makes a class that extends <code>MessagesState</code>: it
         has the <code>messages</code> key and three more, each with a type annotation. Every extra key holds a plain
-        string or list of strings. Tuesday's <code>CitedAnswer</code> is a Pydantic object. In a run on the course
+        string or list of strings. Wednesday's <code>CitedAnswer</code> is a Pydantic object. In a run on the course
         pins, an object like it in saved state printed "Deserializing unregistered type ... This will be blocked in a
         future version" on every read. So the state keeps the answer's text and its ids only.</p>
         <h3>A small graph around the chain</h3>
-        <p><code>build_graph</code> takes Tuesday's full chain and the model as arguments and wraps the chain in one
+        <p><code>build_graph</code> takes Wednesday's full chain and the model as arguments and wraps the chain in one
         node. <code>memory.py</code> never imports <code>chatbot.py</code>, so the two files cannot import each
         other in a loop.</p>
 <pre><code>def build_graph(chain, model, mode):
@@ -213,7 +213,7 @@ class ChatState(MessagesState):
           becomes the <code>history</code> text (step 3).</li>
           <li><code>state.get("summary")</code> returns <code>None</code> when the key was never written, so the
           summary line is added only in summary mode (step 5).</li>
-          <li>The chain runs once, and the node writes Tuesday's log line itself.</li>
+          <li>The chain runs once, and the node writes Wednesday's log line itself.</li>
           <li>The return adds one <code>AIMessage</code> with the answer's text; the reducer appends it.</li>
         </ul>
         <p>The builder lines name the node, join <code>START</code>, "the virtual entry that delivers user input into
@@ -554,7 +554,7 @@ The customer inquired about the status of order 1042, which had not yet arrived,
           "Continually summarizes the conversation history". It is deprecated since 0.3.1, removal in 2.0.0, with
           <code>create_agent</code> "with checkpointing or the <code>Store</code> API" as the
           alternative.<sup class="cite"><a href="#src-17">17</a></sup> The current form is a <code>summary</code>
-          key, one summary call, and <code>RemoveMessage</code> for the folded messages. Thursday's page meets the
+          key, one summary call, and <code>RemoveMessage</code> for the folded messages. Friday's page meets the
           built-in agent form of the same idea.</p>
         </div>
         <div class="recap"><div class="k">Takeaways</div><ul>
@@ -944,7 +944,7 @@ assert fold_update(msgs, "Order 1042 ...") == {"summary": "Order 1042 ...", "rem
   </div>
 </main>
 
-<footer class="foot">2494 · Gen-AI Python Developer Training · Week 10 Day 3</footer>
+<footer class="foot">2494 · Gen-AI Python Developer Training · Week 10 Day 4</footer>
 
 <!-- quiz modal -->
 <div id="quiz-modal" class="modal-overlay" hidden>
@@ -959,7 +959,7 @@ assert fold_update(msgs, "Order 1042 ...") == {"summary": "Order 1042 ...", "rem
 <div id="goals-modal" class="modal-overlay" hidden>
   <div class="modal-card">
     <button class="modal-close" type="button" aria-label="Close">✕</button>
-    <h2>Day 3 — goals</h2>
+    <h2>Day 4 — goals</h2>
     <div class="ma-k">By the end of today you can</div>
     <ul class="goals-list">
       <li>Explain why a chat model needs the program to send the conversation back, and keep each conversation in a LangGraph checkpointer under its own thread id</li>
@@ -971,13 +971,13 @@ assert fold_update(msgs, "Order 1042 ...") == {"summary": "Order 1042 ...", "rem
 </div>
 
 <script>
-window.NEXT = { label: "Day 4 — Agentic AI concepts & LangGraph fundamentals →", href: "day-4-agentic-ai-and-langgraph-fundamentals.html" };
+window.NEXT = { label: "Day 5 — Agentic AI concepts & LangGraph fundamentals →", href: "day-5-agentic-ai-and-langgraph-fundamentals.html" };
 window.DIAGRAM = {
-  title: "Day 3 · a chatbot that remembers, on a web page",
+  title: "Day 4 · a chatbot that remembers, on a web page",
   width: 500, height: 560,
   nodes: [
     { id:"call", step:0, kind:"example", x:14, y:14, w:472, h:50, label:"EVERY CALL STANDS ALONE\n  the program sends the turns back", detail:"Nova's API is stateless. Without the earlier turn, \"and what if I paid with store credit?\" loses the refund." },
-    { id:"graph", step:1, x:100, y:92, w:300, h:56, label:"StateGraph(ChatState)\n  START → answer\n  InMemorySaver", detail:"The answer node wraps Tuesday's unchanged chain, writes the log line and returns question, sources and one AIMessage." },
+    { id:"graph", step:1, x:100, y:92, w:300, h:56, label:"StateGraph(ChatState)\n  START → answer\n  InMemorySaver", detail:"The answer node wraps Wednesday's unchanged chain, writes the log line and returns question, sources and one AIMessage." },
     { id:"thread", step:1, x:100, y:168, w:300, h:44, label:"chat_turn: mask, then invoke\n  one thread_id per conversation", detail:"The config's thread_id picks the conversation; get_state reads it back. No config raises ValueError." },
     { id:"buffer", step:2, x:14, y:244, w:150, h:56, label:"Buffer\n  every message\n  +38 tokens a turn", detail:"recall returns every earlier message; get_buffer_string turns them into Human and AI lines for the clean step." },
     { id:"window", step:3, x:175, y:244, w:150, h:56, label:"Window\n  trim_messages\n  last 4, on read", detail:"max_tokens=4 with token_counter=len counts messages; start_on=\"human\" drops a leading reply; the checkpoint keeps all." },
