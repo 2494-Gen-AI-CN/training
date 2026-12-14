@@ -62,8 +62,8 @@ class PlanFileTests(unittest.TestCase):
                     for st in d["subtopics"]:
                         self.assertIn((d["id"], st.strip().lower()), covered, f"{d['id']} subtopic '{st}' not in the coverage map")
                 concept_week = all(d.get("demoFormat") in plan_check.NO_BLOCK_FORMATS for d in wk["days"] if d.get("kind") != "holiday")
-                if not concept_week:   # D-0082, D-0085: a concept or notebook week has no thread
-                    self.assertTrue(plan["threads"], "plan needs at least one thread")
+                if not concept_week:   # D-0082, D-0085: a concept or notebook week has no thread; D-0116: standalone walkthroughs alone will do
+                    self.assertTrue(plan["threads"] or plan["standalone"], "plan needs at least one thread or a standalone walkthrough")
                 prev_last = plan_check.previous_last_block(plan["week"])
                 for t in plan["threads"]:
                     prev = None
@@ -163,19 +163,21 @@ class PlanArgsTests(unittest.TestCase):
 
     def test_day_args_are_gated_on_the_plan(self):
         # a week with no plan is BLOCKED; the escape is explicit and logged
-        wk = next(w for w in curriculum()["weeks"] if not (PLANS / f"week-{w['week']:02d}.md").is_file())
-        no_plan_week = str(wk["week"])
-        slot = str(next(d["day"] for d in wk["days"] if d.get("kind") != "holiday"))
-        res = run_args(no_plan_week, slot, "--today", "2026-10-19")
-        self.assertEqual(2, res.returncode, res.stderr)
-        self.assertIn("BLOCKED", res.stderr)
-        self.assertIn("--no-plan", res.stderr)
-        res = run_args(no_plan_week, slot, "--today", "2026-10-19", "--no-plan")
-        self.assertEqual(0, res.returncode, res.stderr)
-        self.assertIn("WARNING", res.stderr)
-        a = json.loads(res.stdout)
-        self.assertTrue(a["noPlan"])
-        self.assertIsNone(a["weekPlan"])
+        # every week has a plan since week 11's landed (D-0116): the BLOCKED half runs only while a planless week exists
+        wk = next((w for w in curriculum()["weeks"] if not (PLANS / f"week-{w['week']:02d}.md").is_file()), None)
+        if wk is not None:
+            no_plan_week = str(wk["week"])
+            slot = str(next(d["day"] for d in wk["days"] if d.get("kind") != "holiday"))
+            res = run_args(no_plan_week, slot, "--today", "2026-10-19")
+            self.assertEqual(2, res.returncode, res.stderr)
+            self.assertIn("BLOCKED", res.stderr)
+            self.assertIn("--no-plan", res.stderr)
+            res = run_args(no_plan_week, slot, "--today", "2026-10-19", "--no-plan")
+            self.assertEqual(0, res.returncode, res.stderr)
+            self.assertIn("WARNING", res.stderr)
+            a = json.loads(res.stdout)
+            self.assertTrue(a["noPlan"])
+            self.assertIsNone(a["weekPlan"])
         # a planned week passes the plan and the day's rows through
         for p in sorted(PLANS.glob("week-*.md")) if PLANS.is_dir() else []:
             plan = plan_check.load_plan(p)

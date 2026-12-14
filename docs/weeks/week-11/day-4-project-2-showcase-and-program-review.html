@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tc-day" content="w11d4">
+<title>W11·D4 — Project 2 showcase &amp; program review | 2494 · Gen-AI Python</title>
+<link rel="stylesheet" href="../../assets/css/style.css?v=20261214">
+<script src="../../assets/js/theme.js?v=20261214"></script>
+</head>
+<body>
+<a class="skip-link" href="#reading-main">Skip to content</a>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="brand"><a href="../../index.html"><b>2494</b>·Gen-AI</a></span>
+    <a class="topnav" href="../../index.html">Home</a>
+  </div>
+  <nav class="topbar-center">
+    <a class="topnav" href="https://github.com/2494-Gen-AI-CN/demos" target="_blank" rel="noopener">Demos</a>
+    <a class="topnav" href="../../exit-criteria/index.html">Exit criteria</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="progressbar"><i></i></span></div>
+</div>
+
+<main class="lesson2" id="reading-main">
+  <div class="reading2col">
+
+    <nav class="toc" aria-label="On this page"></nav>
+
+    <article class="reading-col">
+      <div class="lede">
+        <h1>Project 2 showcase &amp; program review: presenting an LLM application and the eleven weeks as one map</h1>
+        <div class="meta">
+          <span><b>Week 11</b> · Day 4</span>
+          <span>Thu Dec 24, 2026</span>
+          <span>Multi-agent systems, SageMaker overview &amp; Project 2</span>
+          <span><b>~41 min</b> · reference notes @150 wpm · diagram · check</span>
+          <span class="verified">Sources checked 2026-12-14 · python 3.15 · langchain 1.5.2 · langgraph 1.2.25 · boto3 1.44.18</span>
+        </div>
+        <p class="summary">This page assumes Tuesday's overview: SageMaker AI trains and serves your own machine learning
+        models, and Project 2 builds on nothing from it. It is study material for after the Project 2 showcase, the last
+        day of the training. It covers presenting an LLM application to a mixed audience, running it live so a slow call
+        does not end the slot, what a reviewer asks about a RAG chatbot and an agent workflow, and telling the project
+        in an interview. It closes with the eleven weeks as one map and the showcase checklist. Afterwards you can
+        explain your application to a manager in two sentences and place any week of the course in a project's
+        code.</p>
+        <div class="ix-legend"></div>
+      </div>
+
+      <section class="step" data-diagram="0" data-step="0">
+        <div class="tag">Presenting</div>
+        <h2>Presenting an LLM application to a mixed audience</h2>
+        <p>Project 2 ends with a presentation of 5 to 7 minutes, questions included: a live run from your own laptop
+        with the README open, and no slide deck. This step covers what you say and in what order.</p>
+        <h3>Who is in the audience</h3>
+        <p>Google's technical writing course warns that an expert's understanding of a topic ruins their explanations
+        to newcomers.<sup class="cite"><a href="#src-1">1</a></sup> You have spent weeks inside your graph, so steps that
+        feel obvious to you are new to most listeners.</p>
+        <p>A showcase audience is mixed. Some listeners have built the same kind of chain, some have never called an LLM
+        API (sent text to a hosted model from code and read its reply), and a manager or an interviewer may watch a
+        recording later. Google's advice for that case: as the audience widens, assume that you must explain
+        more.<sup class="cite"><a href="#src-1">1</a></sup></p>
+        <p>So the opening names the user and the job before any tool. Two openings for the same invented
+        application:</p>
+        <table>
+          <thead><tr><th>Opening</th><th>What a listener learns from it</th></tr></thead>
+          <tbody>
+            <tr><td>"This is a chatbot built with LangChain, LangGraph, Chroma and Bedrock."</td><td>Four tool names, and no
+            user, job or refusal.</td></tr>
+            <tr><td>"Staff at a small clinic ask it about booking rules. It answers from the clinic's twelve policy pages,
+            shows which page it used, and says 'I do not know' when no page covers the question."</td><td>Who uses it,
+            what it reads, how you can check an answer, and what it does when it cannot answer.</td></tr>
+          </tbody>
+        </table>
+        <h3>The six beats, in order</h3>
+        <p>The Project 2 spec fixes the order of the
+        presentation. Each beat answers a question a listener would otherwise interrupt to ask:</p>
+        <ol>
+          <li>The business and its user in two sentences: who asks, what they ask, what the application must never do.</li>
+          <li>The diagram of one request's path, read from <code>START</code> to an outcome.</li>
+          <li>A live scenario that goes well.</li>
+          <li>A live scenario where the application refuses, pauses or loops.</li>
+          <li>The improvement table: one change, measured on the same scenarios before and after.</li>
+          <li>What you would not ship yet.</li>
+        </ol>
+        <p>Six beats in a 6-minute slot leaves about a minute each, which is why the opening is two sentences
+        long. Beat 4 is the one people drop first, and it matters most. A happy path shows that the model can talk.
+        The refusal, the pause before the side-effect tool or the loop that stops shows that your code is in charge.</p>
+        <p>A simulated action says it is simulated. After a person types "approve", an option B graph reports one line
+        written to a local file, never "your refund has been issued".</p>
+        <h3>What the model decides and what your code decides</h3>
+        <p>Anthropic's engineering guide separates a workflow, where LLMs and tools are orchestrated through predefined
+        code paths, from an agent, where the LLM dynamically directs its own process and tool use.<sup class="cite"><a href="#src-2">2</a></sup></p>
+        <p>The guide advises the simplest solution possible, adding complexity only when it demonstrably improves
+        outcomes, since agentic systems trade latency and cost for performance.<sup class="cite"><a href="#src-2">2</a></sup> So a presenter says which parts are which.</p>
+        <p>In an option B graph, the classify node's route and the cap on drafts are fixed in code, and the worker that decides
+        which tool to call is the agent part. An option A chatbot is a workflow end to end: retrieve, answer, check the
+        citations.</p>
+        <p>The spec's rule is that the model proposes and your code decides. On screen that rule is a function you can
+        point to, such as <code>after_review</code> returning <code>END</code> once the revision
+        counter reaches 3, or the check that flags a cited id that was never retrieved.</p>
+        <h3>What is not ready to ship</h3>
+        <p>The last beat is said plainly, with what each gap would change for a user. The UK Government Analysis
+        Function's guidance says that being upfront about limitations reduces the risk of incorrect use leading to
+        inappropriate decisions.<sup class="cite"><a href="#src-3">3</a></sup> Three lines that fit most Project 2 builds:</p>
+        <ul>
+          <li>Conversations live in <code>InMemorySaver</code>, which keeps checkpoints in RAM; when the process
+          restarts, they are all lost.<sup class="cite"><a href="#src-4">4</a></sup> A user mid-conversation would have
+          to start again. A persistent checkpointer such as <code>SqliteSaver</code> or <code>PostgresSaver</code> is the
+          production choice.<sup class="cite"><a href="#src-4">4</a></sup></li>
+          <li>The application runs only on your laptop; it is not deployed anywhere.</li>
+          <li>The evidence is eight questions or four requests, run a few times each, so a rare failure may not have
+          shown up yet.</li>
+        </ul>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>Open with the user and the job in two sentences; tool names come later, on the diagram.</li>
+          <li>Run the six beats in the spec's order, and never drop the refusal, pause or loop.</li>
+          <li>Say which steps your code fixes and which the model chooses.</li>
+          <li>Name each limit with what it would change for a real user.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>It's an assistant for a clinic's front-desk staff. They ask it about booking rules, it answers only from
+          the clinic's own policy pages and shows which page it used, and it must never guess: if no page covers the
+          question, it says it doesn't know.</p>
+          <p>The model writes the answer and picks which documents it cites. My code decides everything around that:
+          what gets retrieved, whether a cited document was actually retrieved, and when to refuse. In an agent
+          version the model picks tools, while the route, the retry limit and the approval stay in plain Python.</p>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="1">
+        <div class="tag">Presenting</div>
+        <h2>Running the application in front of an audience</h2>
+        <p>Beats 3 and 4 are live runs: real inputs, real model calls, on a video call. A model call goes over the
+        network to Bedrock, so it can be slow or fail for reasons outside your code.</p>
+        <h3>A terminal prepared before the call</h3>
+        <p>A common failure comes before the first model call: the virtual environment is not active, or the
+        profile is not exported. Run every setup line before the call, in the terminal you will share:</p>
+<pre><code>cd P2
+source .venv/Scripts/activate
+export AWS_PROFILE=rag-course
+export PYTHONUTF8=1
+python --version</code></pre>
+        <p>The <code>source</code> line switches this shell to the project's virtual environment, so <code>python</code>
+        now means its Python 3.12. <code>AWS_PROFILE</code> names the profile every Bedrock call signs in with, and
+        <code>PYTHONUTF8</code> turns on UTF-8 mode, as on <a href="../week-10/day-1-document-loaders-and-embeddings.html">week
+        10's day 1</a>. The
+        last line should print a version starting <code>Python 3.12</code>. Anything else means the activate line did
+        not work, and you find out now instead of mid-slot.</p>
+        <p>The rest of the setup is a short checklist:</p>
+        <ul>
+          <li>the terminal font enlarged, so a listener on a small laptop screen can read a node name</li>
+          <li>the scenario inputs in a text file, ready to paste, so nothing is typed under pressure</li>
+          <li>the saved output of one full scenario run open in a second tab</li>
+          <li>one application window shared, never the whole desktop</li>
+        </ul>
+        <p>Zoom's share picker, for one, can share your entire screen or specific application
+        windows.<sup class="cite"><a href="#src-5">5</a></sup> Sharing one window keeps notifications, other tabs and any
+        AWS console page showing your account number off the call.</p>
+        <h3>Progress on screen while a call runs</h3>
+        <p>Twenty seconds of a silent terminal looks like a crash. With <code>stream_mode="updates"</code>, LangGraph
+        streams the update to the state after each step of the graph, keyed by the name of the node that made
+        it.<sup class="cite"><a href="#src-6">6</a></sup> The other common mode, <code>"values"</code>, streams the whole
+        state after each step, which is too much text to read aloud.<sup class="cite"><a href="#src-6">6</a></sup></p>
+        <p>With updates, an option B run prints its node names one at a time as each node finishes: the classify node,
+        then the worker, then the drafter. While the next model call runs, the listener can see where the request is
+        and you can say what the next node will do.</p>
+        <p>Short replies help too: the course capped each Nova Lite call at <code>max_tokens=300</code>, which keeps every
+        call quick.<sup class="cite"><a href="#src-7">7</a></sup></p>
+        <h3>When a call stalls: the saved output</h3>
+        <p>The saved output is a file in <code>P2/</code> holding everything one full scenario run printed. A
+        live run proves the code works now; a saved output proves only that it worked once. So you run live first, open
+        the saved output only when a call stalls, and say which one the audience is looking at.</p>
+        <p>One prepared sentence does that without fuss: "The model call is slow on this connection, so here is the same
+        scenario from the run I saved before the call. The path is the same." Then you go on with the beat.</p>
+        <h3>How long a stalled call waits, and what its error means</h3>
+        <p>The interviewer's next question after "it stalled" is "how long would it have waited?" Boto3, the AWS library
+        under the Bedrock calls, retries a failed call in standard mode by default, with 3 attempts in
+        all.<sup class="cite"><a href="#src-8">8</a></sup> Each attempt waits up to 60 seconds to connect and 60
+        seconds to read the reply, and both defaults live in <code>Config</code>, the settings object a boto3 client
+        accepts, imported from the botocore package below.<sup class="cite"><a href="#src-9">9</a></sup></p>
+<pre><code>from botocore.config import Config
+
+print(Config().connect_timeout, Config().read_timeout)</code></pre>
+<pre class="out">60 60</pre>
+        <p><code>Config()</code> with no arguments holds the defaults, and both values are seconds. Passing
+        <code>Config(connect_timeout=..., read_timeout=...)</code> changes them for a
+        client.<sup class="cite"><a href="#src-9">9</a></sup> Work the worst case: a call whose reply never comes waits
+        60 seconds, and with 3 attempts that is about 3 × 60 = 180 seconds, plus short waits between tries. Three minutes
+        is half a slot, so the saved output opens long before any error appears.</p>
+        <p>When an error does arrive, its name tells you whose problem it is:<sup class="cite"><a href="#src-10">10</a></sup></p>
+        <table>
+          <thead><tr><th>Error</th><th>HTTP status</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td><code>ThrottlingException</code></td><td>429</td><td>Your requests exceeded your account's quotas</td></tr>
+            <tr><td><code>ServiceUnavailable</code></td><td>503</td><td>High demand on AWS's side, not related to your account's quotas</td></tr>
+            <tr><td><code>AccessDeniedException</code></td><td>403</td><td>Missing permissions, or temporary credentials that have expired</td></tr>
+          </tbody>
+        </table>
+        <p>AWS's advised remedy for 429, 500 and 503 errors is to retry with exponential backoff and jitter: wait longer
+        after each failed try, with a little randomness added so many clients do not retry at the same
+        moment.<sup class="cite"><a href="#src-10">10</a></sup> A 403 is a setup problem, which is why the profile is
+        checked before the call.</p>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>Activate the environment and export the profile before the call, then share one window.</li>
+          <li>Streaming updates prints each node as it finishes, so progress stays visible.</li>
+          <li>A stalled call can wait minutes by default; open the saved output and say so.</li>
+          <li>429 is your quota, 503 is AWS demand, 403 is permissions or credentials.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>If a call hangs in front of a client, I say so in one sentence, open the saved output of the same scenario
+          from my repository, and carry on with the explanation. By default boto3 can wait a minute per attempt and try
+          three times, so waiting it out would eat the meeting.</p>
+          <p>A 429 is a throttling error: my account went over its quota, so it's my usage, not my code and not an AWS
+          outage. A production version would retry with exponential backoff and jitter, and I'd look at the quota if it
+          kept happening.</p>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="2">
+        <div class="tag">Review</div>
+        <h2>What a reviewer asks about a RAG chatbot and an agent workflow, and why</h2>
+        <p>After each run come the questions. They are predictable, because each one tests a specific way an LLM
+        application goes wrong. Knowing the reason behind a question lets you answer what the reviewer is
+        worried about.</p>
+        <h3>Four questions about a grounded answer</h3>
+        <p>LangSmith's guide to evaluating a RAG application names four ways to judge an answer. Its first step is to
+        create a dataset of questions and expected answers, which is what <code>scenarios.md</code>
+        is.<sup class="cite"><a href="#src-11">11</a></sup> Each way of judging is a reviewer's question with a column of
+        the option A results table behind it:</p>
+        <table>
+          <thead><tr><th>Check</th><th>The reviewer asks</th><th>Where your table answers it</th></tr></thead>
+          <tbody>
+            <tr><td>Correctness</td><td>Was the answer right? This needs a reference answer.</td><td>Expected against actual result</td></tr>
+            <tr><td>Relevance</td><td>Did it answer the question that was asked?</td><td>The answer text</td></tr>
+            <tr><td>Groundedness</td><td>Does the answer agree with the retrieved text?</td><td>Cited ids against retrieved ids</td></tr>
+            <tr><td>Retrieval relevance</td><td>Were the right documents found?</td><td>Retrieved ids</td></tr>
+          </tbody>
+        </table>
+        <p>The guide defines groundedness as how well the response agrees with the retrieved context, and retrieval
+        relevance as how relevant the retrieved documents are to the
+        query.<sup class="cite"><a href="#src-11">11</a></sup> Take an invented row. The retriever returned
+        <code>policy-03</code> and <code>policy-07</code>, and the answer cites <code>policy-03</code>, so the citation
+        is grounded. Had it cited <code>policy-11</code>, which was never retrieved, your code flags it.</p>
+        <p>That is why the spec asks for both id columns: the last two checks can be read off them without judging any
+        wording.</p>
+        <h3>Documents that carry instructions</h3>
+        <p>Step 9 of <a href="day-1-multi-agent-patterns-and-crewai.html">day 1's multi-agent page</a> showed that text a
+        model reads can carry instructions, and OWASP is clear that RAG and fine-tuning do not fully mitigate prompt
+        injection.<sup class="cite"><a href="#src-12">12</a></sup> So a reviewer may ask "what if a document tells the
+        model to do something?" The answer is what the application can do at all: it can only answer, its cited ids are
+        checked whatever it says, and it has no tool to call.</p>
+        <h3>Three questions about an agent workflow</h3>
+        <p>Anthropic's guide notes that an agent's autonomy means higher costs and the potential for compounding errors,
+        where one bad step feeds the next.<sup class="cite"><a href="#src-2">2</a></sup> Each of a reviewer's three
+        agent questions checks one way that freedom goes wrong:</p>
+        <ul>
+          <li>What stops the loop? The guide says it is common to include stopping conditions, such as a maximum number
+          of iterations, to maintain control.<sup class="cite"><a href="#src-2">2</a></sup> Yours is the revision counter
+          that <code>after_review</code> reads.</li>
+          <li>What runs without a person? Nothing consequential: the graph pauses before the side-effect tool.</li>
+          <li>How does a listener follow the path? The guide asks you to show the agent's planning steps
+          explicitly.<sup class="cite"><a href="#src-2">2</a></sup> Your streamed node names and the saved trace do that.</li>
+        </ul>
+        <p>The pause is LangGraph's <code>interrupt()</code>, which stops the graph and waits for input. It needs a
+        checkpointer and a thread id, and the value passed to <code>Command(resume=...)</code> becomes the return value
+        of the interrupt call.<sup class="cite"><a href="#src-13">13</a></sup> On resume, the runtime restarts the
+        whole node from the beginning, so anything with a side effect belongs after the
+        interrupt.<sup class="cite"><a href="#src-13">13</a></sup> Put the line that writes the simulated refund before
+        it, and one approval writes two lines to the file.</p>
+        <h3>The next question: what stops it doing too much</h3>
+        <p>After "what can it do?", a reviewer asks "what stops it doing too much?", the risk OWASP calls LLM06:2025
+        Excessive Agency, which step 9 of <a href="day-1-multi-agent-patterns-and-crewai.html">day 1's page</a> set out.
+        Three of OWASP's mitigations for it are already in the spec:<sup class="cite"><a href="#src-14">14</a></sup></p>
+        <table>
+          <thead><tr><th>OWASP mitigation</th><th>Where it shows in a Project 2 build</th></tr></thead>
+          <tbody>
+            <tr><td>Limit tools to the minimum necessary</td><td>Two tools: one only reads, one writes to a local file</td></tr>
+            <tr><td>A human approves high-impact actions before they are taken</td><td>The <code>interrupt</code> before the side-effect tool</td></tr>
+            <tr><td>Authorization in downstream systems, rather than relying on an LLM to decide</td><td>The route, the limit and the approval are lines of Python</td></tr>
+          </tbody>
+        </table>
+        <p>Option A has the smallest surface of all: no tool, so the worst it can do is give a wrong answer, which the citation check
+        and the "I do not know" rule are there to catch.</p>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>Correctness, relevance, groundedness and retrieval relevance each match a column of the results table.</li>
+          <li>Retrieved documents can carry instructions, so the citation check is code, not trust.</li>
+          <li>An agent needs a coded stop, a person before any action, and a visible path.</li>
+          <li>Side effects go after the interrupt, because the node restarts on resume.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>For a RAG chatbot I'd check four things: was the answer right, did it answer the question, did it stay
+          inside the retrieved documents, and were the right documents retrieved. I log the retrieved ids and the cited
+          ids for every answer, so the last two I can read straight off the log.</p>
+          <p>If my reviewer step approved a draft that broke the policy, that's a model checking a model. For the rules
+          the policy states outright I'd add a plain Python check after the reviewer, and a draft that fails it goes to a
+          person instead of the user.</p>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="3">
+        <div class="tag">Interview</div>
+        <h2>Telling the project in an interview</h2>
+        <p>The showcase and an interview tell the same story to different listeners. "Tell me about a project where you
+        built something with an LLM" is a behavioural question: it asks about something you did.
+        <a href="../week-08/day-5-project-1-showcase.html">Week 8's showcase page</a> taught the STAR shape that answers
+        it; this step fits that shape to Project 2.</p>
+        <h3>One story in STAR shape</h3>
+        <p>STAR splits an answer into Situation, Task, Action and Result. The University of Washington's career centre
+        gives the situation about 20% of the time, the task 10%, the action 60% and the result 10%. It calls the action,
+        the steps you personally took, the most important part, and asks for numbers in the result where
+        possible.<sup class="cite"><a href="#src-15">15</a></sup> In a two-minute answer that is 24 seconds, 12, 72 and
+        12.</p>
+        <table>
+          <thead><tr><th>Part</th><th>Share</th><th>Option A (illustrative)</th><th>Option B (illustrative)</th></tr></thead>
+          <tbody>
+            <tr><td>Situation</td><td>About 20%</td><td>A clinic's front desk answers the same booking questions all day</td><td>A small shop's support desk handles refund requests that need an order lookup and a policy check</td></tr>
+            <tr><td>Task</td><td>About 10%</td><td>An assistant that answers only from the clinic's policies and refuses otherwise</td><td>A graph that drafts a reply, checks it against the policy, and waits for a person before any refund</td></tr>
+            <tr><td>Action</td><td>About 60%</td><td>I chunked by section, added a citation check, and raised the number of results from 3 to 5 and measured it</td><td>I split classify, lookup, draft and review into nodes, capped the review loop at three drafts, and put the pause before the refund tool</td></tr>
+            <tr><td>Result</td><td>About 10%</td><td>7 of 8 scenarios as expected, one run under one cent</td><td>4 of 4 scenarios took the expected route, one run under one cent</td></tr>
+          </tbody>
+        </table>
+        <p>The common slip is a minute on the stack and ten seconds on the result. The action gets the time because it
+        is where an interviewer learns how you think, so each action names a choice and its reason.</p>
+        <h3>"I", the course's code and your own lines</h3>
+        <p>MIT's career office suggests preparing three to five stories as bullet notes and using "I" statements to show
+        ownership. It warns against memorised scripts, which may limit your ability to adapt to the question
+        asked.<sup class="cite"><a href="#src-16">16</a></sup></p>
+        <p>Project 2 started from code typed during the course, which the spec allows. Its rules also say the business,
+        the data, the prompts, the schemas and the scenarios are your own, and that you can explain every line you
+        kept. Say where the line falls, plainly: "The graph's shape came from the course. The categories, the policy,
+        the records the tools read and the scenarios are mine."</p>
+        <p>Amazon's interview guide asks for precise metrics and data that quantify your impact: "Don't just list what
+        you did, but demonstrate the impact of your actions."<sup class="cite"><a href="#src-17">17</a></sup> Your
+        README already holds two such numbers: the improvement table's before and after, and what one scenario run
+        cost. "I raised the number of results" is an activity. "Raising it from 3 to 5 took the correctly answered
+        questions from, say, 5 of 8 to 7 of 8" is a result (illustrative numbers).</p>
+        <h3>The follow-ups: design, safety and what you would change</h3>
+        <p>Google's guide to structured interviewing mixes behavioural questions ("Tell me about a time") with
+        hypothetical ones ("What would you do if"). Interviewers plan follow-ups to draw out a high level of detail, and
+        score each answer as outstanding, solid, borderline or poor.<sup class="cite"><a href="#src-18">18</a></sup> So
+        the story has to hold up three questions deep. An LLM project draws three kinds:</p>
+        <ul>
+          <li>Design: why a workflow here and an agent there? Start from the simplest version and add an agent's freedom
+          only where the route cannot be written in advance, as step 1 put it.<sup class="cite"><a href="#src-2">2</a></sup></li>
+          <li>Safety: what can it touch? Answer with the least privilege from day 1's step 9, applied to Project 2: the
+          course's profile reaches two Bedrock models and nothing else, and a person approves the one consequential
+          action.</li>
+          <li>Hypothetical: what would you change before real customers used it? Your "not ready to ship" list from the
+          presentation is the answer, item by item.</li>
+        </ul>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>STAR gives the action about 60% of the answer, and the result ends on a number.</li>
+          <li>Say which lines came from the course and which choices are yours.</li>
+          <li>Prepare bullet notes, not a script, and expect design, safety and hypothetical follow-ups.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>I built an assistant for a clinic's front desk that answers booking questions only from the clinic's policy
+          pages. I chunked the pages by section, added a check that every cited page was actually retrieved, and tested
+          eight written scenarios. After I raised the number of results from three to five, seven of the eight came
+          back as expected, and one run cost under a cent.</p>
+          <p>The hardest decision was what to do when the documents don't cover a question. I chose to have it say "I
+          don't know" rather than guess, and I made that a schema field my code checks, so it isn't left to the
+          model's mood.</p>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="4">
+        <div class="tag">Program review</div>
+        <h2>The program review: eleven weeks as one map</h2>
+        <p>Eleven weeks of topics are easier to recall as three projects, where each week is something in a file you
+        wrote. The tables below place each week's addition where it shows up in a project's code, so an interview
+        question about any topic can start from a project you can open.</p>
+        <h3>Weeks 1 to 5 in Project 0's code</h3>
+        <p>Project 0 took a dataset to a warehouse: a
+        config-driven Python job with pandas checks, pytest tests, a BigQuery star schema and SQL files.</p>
+        <table>
+          <thead><tr><th>Week</th><th>What it added</th><th>Where it shows up</th></tr></thead>
+          <tbody>
+            <tr><td><a href="../week-01/day-2-orientation-agile-and-git.html">1</a></td><td>Agile, Git and Python fundamentals</td><td>The repository's branches and commits, and the job's first functions</td></tr>
+            <tr><td><a href="../week-02/day-1-modules-packaging-and-pip.html">2</a></td><td>Python advanced: modules, files and JSON, pytest, pandas</td><td>The config file the job reads, the pandas checks, the tests</td></tr>
+            <tr><td><a href="../week-03/day-1-sql-and-rdbms-intro.html">3</a></td><td>SQL with MySQL</td><td>The SQL files: keys, joins, views</td></tr>
+            <tr><td><a href="../week-04/day-1-cloud-computing-concepts.html">4</a></td><td>Data fundamentals, cloud concepts, warehousing and ETL</td><td>The BigQuery star schema and the load job</td></tr>
+            <tr><td><a href="../week-05/day-1-gen-ai-and-prompt-engineering.html">5</a></td><td>Gen AI introduction</td><td>The Project 0 showcase that closed the week</td></tr>
+          </tbody>
+        </table>
+        <p>The Python tutorial describes itself as designed for programmers who are new to the Python
+        language,<sup class="cite"><a href="#src-20">20</a></sup> which is how weeks 1 and 2 taught it: the syntax first,
+        then the idioms. Pro Git's example of a feature branch is made with <code>git checkout -b iss53</code> and merged
+        with <code>git merge iss53</code>.<sup class="cite"><a href="#src-21">21</a></sup> Week 1's branch-then-merge is
+        the same move as week 11's merge of <code>feature/multi-agent</code> into <code>main</code>.</p>
+        <h3>Weeks 6 to 8 in Project 1's code</h3>
+        <p>Project 1 was a Keras notebook with a baseline,
+        a held-out test set and an improvement row.</p>
+        <table>
+          <thead><tr><th>Week</th><th>What it added</th><th>Where it shows up</th></tr></thead>
+          <tbody>
+            <tr><td><a href="../week-06/day-1-ml-intro-and-supervised-learning.html">6</a></td><td>AI/ML fundamentals</td><td>The baseline and the held-out test set</td></tr>
+            <tr><td><a href="../week-07/day-1-mlp-backprop-and-digit-classifier.html">7</a></td><td>TensorFlow</td><td>The model cells, training, and the improvement row</td></tr>
+            <tr><td><a href="../week-08/day-1-feature-engineering-and-model-evaluation.html">8</a></td><td>Feature engineering and vector databases</td><td>The feature work before the model; Chroma returns in Project 2</td></tr>
+          </tbody>
+        </table>
+        <p>Keras is the high-level API of the TensorFlow platform, and its core structures are layers and
+        models.<sup class="cite"><a href="#src-22">22</a></sup> Chroma's <code>PersistentClient</code> keeps its database
+        files in a folder on disk, saved automatically and loaded on start if the folder
+        exists.<sup class="cite"><a href="#src-23">23</a></sup> That week 8 store is the store behind option A.</p>
+        <h3>Weeks 9 to 11 in Project 2's code</h3>
+        <table>
+          <thead><tr><th>Week</th><th>What it added</th><th>Where it shows up</th></tr></thead>
+          <tbody>
+            <tr><td><a href="../week-09/day-5-langchain-bedrock-and-prompts.html">9</a></td><td>LangChain on Bedrock, and prompts</td><td>Every model call and prompt template</td></tr>
+            <tr><td><a href="../week-10/day-1-document-loaders-and-embeddings.html">10</a></td><td>Loaders, embeddings and Chroma; retrievers, chains and structured output; memory and Streamlit; agentic AI and LangGraph</td><td>Option A's ingest, chain, schema, checkpointer and chat page; option B's state, nodes and edges</td></tr>
+            <tr><td><a href="day-1-multi-agent-patterns-and-crewai.html">11</a></td><td>Multi-agent patterns, and the SageMaker overview</td><td>Option B's roles, the critic loop with its counter, the tool workers</td></tr>
+          </tbody>
+        </table>
+        <p>LangChain's agents are built on top of LangGraph,<sup class="cite"><a href="#src-24">24</a></sup> and LangGraph
+        is a low-level orchestration framework and runtime for long-running, stateful
+        agents.<sup class="cite"><a href="#src-25">25</a></sup></p>
+        <p>Amazon SageMaker AI, renamed from Amazon SageMaker on December 3, 2024, is a fully managed service to build, train
+        and deploy machine learning models.<sup class="cite"><a href="#src-26">26</a></sup> It closes the map as the place
+        a model like Project 1's would be trained and served. Project 2 builds on nothing from it.</p>
+        <h3>What survives for an interview</h3>
+        <p>The earlier projects' running pieces expire. BigQuery sandbox tables, views and partitions automatically
+        expire after 60 days.<sup class="cite"><a href="#src-27">27</a></sup> Project 0 tables loaded between 2 and 13
+        November 2026 are gone in early to mid January 2027: 2 November plus 60 days is 1 January. Colab's virtual
+        machines are deleted when idle for a while, and a notebook can run for at most 12
+        hours.<sup class="cite"><a href="#src-28">28</a></sup></p>
+        <p>What lasts is the repository: code, SQL files, saved charts, READMEs and saved outputs. That is why each
+        project's spec asked for a run from a fresh clone, and why the repository, not the warehouse, is what you show
+        an interviewer.</p>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>Project 0 holds weeks 1 to 5, Project 1 weeks 6 to 8, Project 2 weeks 9 to 11.</li>
+          <li>Git branches, commits and a README run through all three projects.</li>
+          <li>Sandbox tables expire after 60 days, so the repository is what survives.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>From a raw CSV, I'd load and check it with pandas, which is week 2, model it as a star schema and write the
+          SQL, weeks 3 and 4, and load it into BigQuery with a repeatable job. For an answer a manager can read I'd either
+          chart the result or, as in my last project, put a grounded chatbot over the documents, which is weeks 9 and 10.</p>
+          <p>Week 10 shows up most in my Project 2 code: the state, the nodes and the conditional edges are all
+          LangGraph, and week 11 added the review loop with its counter on top.</p>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="5">
+        <div class="tag">Program review</div>
+        <h2>The program review continued: what each QC asked and what to reread</h2>
+        <p>Before a technical interview you can study each week again from the QC study pages, the interview bank,
+        and the notes pages for the weeks no QC covered.</p>
+        <h3>Four QC groups and their study pages</h3>
+        <p>A QC (quality check) was the review of a group of weeks, and each group has a study page listing the exit
+        criteria it checked:</p>
+        <table>
+          <thead><tr><th>QC</th><th>Study page</th></tr></thead>
+          <tbody>
+            <tr><td>QC 1</td><td><a href="../../exit-criteria/qc-1-git-agile-python.html">Python, Git &amp; Agile</a></td></tr>
+            <tr><td>QC 2</td><td><a href="../../exit-criteria/qc-2-sql.html">SQL</a></td></tr>
+            <tr><td>QC 3</td><td><a href="../../exit-criteria/qc-3-data-and-gen-ai-fundamentals.html">Data fundamentals &amp; Gen AI fundamentals</a></td></tr>
+            <tr><td>QC 4</td><td><a href="../../exit-criteria/qc-4-ai-ml-tensorflow-vector-dbs.html">AI/ML fundamentals, TensorFlow &amp; vector databases</a></td></tr>
+          </tbody>
+        </table>
+        <p>The four pages follow the map's first two rows: QC 1 to QC 3 cover Project 0's weeks, and QC 4 covers
+        Project 1's.</p>
+        <h3>The interview bank, week by week</h3>
+        <p>The <a href="../../interview/index.html">interview practice page</a> holds 319 questions for weeks 1 to 8,
+        counted on 14 December 2026:</p>
+        <table>
+          <thead><tr><th>Week</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+          <tbody>
+            <tr><td>Questions</td><td>52</td><td>25</td><td>45</td><td>57</td><td>16</td><td>40</td><td>36</td><td>48</td></tr>
+          </tbody>
+        </table>
+        <p>Each question is at most 40 words, a good answer covers two to five stated facts, and about a third carry a
+        follow-up. That shape copies how interviewers work. Google's guide to structured interviewing describes planned
+        follow-ups that draw out a high level of detail, scored on a shared scale from outstanding to
+        poor.<sup class="cite"><a href="#src-18">18</a></sup> So practise aloud: answer, then answer the follow-up,
+        then open the points and see which facts you missed.</p>
+        <h3>Weeks 9 to 11: the notes pages and their checks</h3>
+        <p>Weeks 9 to 11 have no QC group and no bank entries. Their study material is the notes pages, each ending in a
+        Check yourself block:</p>
+        <ul>
+          <li><a href="../week-09/day-5-langchain-bedrock-and-prompts.html">LangChain, Bedrock and prompts</a> for model
+          calls and templates</li>
+          <li><a href="../week-10/day-1-document-loaders-and-embeddings.html">Loaders and embeddings</a> to
+          <a href="../week-10/day-4-conversation-memory-and-streamlit.html">memory and Streamlit</a> for option A</li>
+          <li><a href="../week-10/day-5-agentic-ai-and-langgraph-fundamentals.html">LangGraph fundamentals</a> and
+          <a href="day-1-multi-agent-patterns-and-crewai.html">multi-agent patterns</a> for option B</li>
+          <li><a href="day-2-sagemaker-and-mlops-overview.html">The SageMaker and MLOps overview</a>, read-only</li>
+        </ul>
+        <h3>One week to revisit first</h3>
+        <p>A program review is a retrospective on eleven weeks. The Scrum Guide gives the Sprint Retrospective one
+        purpose: to plan ways to increase quality and effectiveness.<sup class="cite"><a href="#src-29">29</a></sup> For
+        one person, that plan is a single week to revisit first and a way to practise it.</p>
+        <p>Pick the week whose questions you answer least surely, not the one you enjoyed most. Then size the work. Week
+        3's 45 questions at nine a day take five days, each day ending with its study page's Check yourself. A week with
+        no bank entries is practised the same way from its notes page's Check yourself questions.</p>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>Four QC study pages cover weeks 1 to 8; the bank adds 319 practice questions.</li>
+          <li>Weeks 9 to 11 are studied from their notes pages and Check yourself blocks.</li>
+          <li>Pick one week to revisit first, the weakest one, and practise it aloud.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>Before a technical interview I'd revisit SQL first, because it's the week I used least after Project 0, and
+          week 3's 45 questions in the interview bank show me quickly where I'm unsure. I'd answer them out loud, then the follow-ups, and
+          write the joins and subqueries again from scratch rather than rereading them.</p>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="6">
+        <div class="tag">Showcase</div>
+        <h2>The Project 2 showcase: the checklist and what to keep</h2>
+        <h3>The hand-in checklist</h3>
+        <p>Everything goes in <code>P2/</code> of your learner repository, pushed to <code>main</code>. The
+        spec's hand-in list:</p>
+        <ul>
+          <li>the code, <code>requirements.txt</code> and the data</li>
+          <li><code>scenarios.md</code>, with expected and actual results</li>
+          <li>a sample of the log (option A) or of a run's trace (option B), and the saved output of one full scenario run</li>
+          <li>a README with the business and its user, the diagram, fresh-clone steps including the profile to set, the
+          results table, the improvement and the limitations</li>
+        </ul>
+        <p>The Scrum Guide calls the Sprint Review a working session that a team should avoid limiting to a
+        presentation.<sup class="cite"><a href="#src-29">29</a></sup> A showcase works the same way, so the questions
+        after each run are part of it, and the README is where a questioner can check every number you said.</p>
+        <h3>The fresh-clone run</h3>
+        <p>The spec's first test is that the project works from a fresh clone. <code>git clone</code> clones a repository
+        into a newly created directory and checks out an initial
+        branch,<sup class="cite"><a href="#src-30">30</a></sup> so the clone holds exactly what is pushed, and nothing
+        that exists only on your laptop:</p>
+<pre><code>git clone &lt;your learner repo URL&gt; p2-check
+cd p2-check/P2
+python -m venv .venv
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+export AWS_PROFILE=rag-course</code></pre>
+        <p>The third line makes a new virtual environment, and it must run a Python 3.12, the version the spec names.
+        Python's docs describe a virtual environment as never checked into Git, disposable, and not movable or copyable,
+        and say it is recreated with <code>pip install -r requirements.txt</code>.<sup class="cite"><a href="#src-31">31</a></sup>
+        After the export, follow the README word for word: the ingest for option A, then one scenario. If it behaves as
+        your table says, the clone passed.</p>
+        <h3>Pins that keep the clone on the tested versions</h3>
+        <p>pip's user guide says requirements files hold the result of <code>pip freeze</code> to achieve repeatable
+        installs, with a pinned version of everything that was installed.<sup class="cite"><a href="#src-32">32</a></sup>
+        Run it inside the environment your scenarios ran in:</p>
+<pre><code>python -m pip freeze &gt; requirements.txt</code></pre>
+        <p>The <code>&gt;</code> writes the list into the file, one <code>name==version</code> line per installed
+        package, so packages that arrived as dependencies are pinned too. The course pin
+        <code>langchain==1.5.2</code> requires a langgraph from 1.2.12 up to, but not including,
+        1.3.0,<sup class="cite"><a href="#src-33">33</a></sup> so a clone gets langgraph 1.2.25. PyPI's newest langgraph
+        is already 1.3.3.<sup class="cite"><a href="#src-34">34</a></sup> PyPI's newest langchain, 1.6.0, requires
+        langgraph 1.3.2 or later,<sup class="cite"><a href="#src-35">35</a></sup> so a <code>requirements.txt</code> that
+        leaves langchain unpinned gives a clone made today langchain 1.6.0 and a 1.3 langgraph, versions your scenarios
+        never ran on.</p>
+        <h3>What stays out of Git, and the README that rebuilds it</h3>
+        <p>The virtual environment, the Chroma folder, the logs and any key stay out of the repository. A
+        <code>.gitignore</code> file names intentionally untracked files; files Git already tracks are not
+        affected,<sup class="cite"><a href="#src-36">36</a></sup> so a folder committed by mistake must be untracked as
+        well as listed. Chroma's database lives in its folder on disk,<sup class="cite"><a href="#src-23">23</a></sup>
+        so with that folder ignored a fresh clone has an empty collection until the ingest runs.</p>
+        <p>So the README rebuilds each missing piece, in order: the environment, the pins, the profile, the ingest,
+        then one scenario. GitHub's guidance on READMEs says one typically covers what the project does, why it is
+        useful, how to get started and where to get help.<sup class="cite"><a href="#src-37">37</a></sup></p>
+        <p>For the diagram, GitHub draws a fenced code block marked <code>mermaid</code>, so the text from
+        <code>draw_mermaid()</code> pasted into one shows as the graph.<sup class="cite"><a href="#src-38">38</a></sup>
+        No access key, secret or account number goes in any file; the profile name is
+        enough.<sup class="cite"><a href="#src-19">19</a></sup></p>
+        <h3>What to keep after the showcase</h3>
+        <p>The repository is the portfolio piece. Keep <code>main</code> clean, the README current and the saved output
+        committed. Before an interview, rerun one scenario from a fresh clone, because model availability on Bedrock and
+        package versions on PyPI keep moving, and an interviewer may ask you to show it running.</p>
+        <div class="recap"><div class="k">Takeaways</div><ul>
+          <li>The hand-in is code, pins, data, scenarios, a log or trace sample, saved output and a README.</li>
+          <li>A fresh clone in a new folder with a new environment proves it runs for someone else.</li>
+          <li>Pin everything with pip freeze, so a clone gets the versions the scenarios ran on.</li>
+          <li>Ignored folders are rebuilt by the README, step by step.</li>
+        </ul></div>
+        <div class="callout interview">
+          <div class="k">Say it in an interview</div>
+          <p>I know it runs for someone else because I clone it into an empty folder, make a new virtual environment,
+          install from requirements.txt and follow my own README word for word until one scenario runs.</p>
+          <p>My requirements.txt is pip freeze from the environment my scenarios ran in, so every package is pinned,
+          dependencies included. If a clone pulled a newer LangGraph, the graph could behave differently from the
+          results in my table, so pinning is what keeps the clone and the table in agreement.</p>
+        </div>
+      </section>
+
+      <div class="callout mindset">
+        <div class="k">Weekly feedback form</div>
+        <p>Week 11 ends with this page, and so does the training. Before Check yourself, take ten minutes for the
+        <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=iuJja_motUeqQJfiMSFRZMU3bOO2vNdAiSFsti9sgKVUQkhYWEhIRzJSWjNOVVM5REFOU0tWT0JXQyQlQCN0PWcu&amp;route=shorturl" target="_blank" rel="noopener">weekly feedback form</a>
+        (it opens in a new tab): what helped this week, what did not, and what you would change.</p>
+      </div>
+
+      <section class="practice" id="practice" hidden>
+        <div class="tag">Practice</div>
+        <h2>Practice</h2>
+        <div class="ix-task ix-choice" data-kind="choice" data-id="t1" data-title="What the model decides" data-q="You present an option B graph: a classify node routes a refund request, a worker handles it, a drafter writes the reply and a reviewer loop runs at most three drafts. The model proposes and your code decides, so which part do you name as the one the model directs?">
+          <ol class="task-options">
+            <li><label><input type="radio" name="t1" value="0"> The classify node's route, which sends the request to a worker</label></li>
+            <li><label><input type="radio" name="t1" value="1"> The cap on drafts, which ends the reviewer loop after three</label></li>
+            <li><label><input type="radio" name="t1" value="2"> The worker deciding which tool to call for the request</label></li>
+            <li><label><input type="radio" name="t1" value="3"> The check that flags a cited id that was never retrieved</label></li>
+          </ol>
+<pre class="task-answer" hidden><code>{"answer": 2, "explain": "The worker that decides which tool to call is the agent part, where the model directs its own tool use. The classify route and the cap on drafts are fixed in code, as is the citation check: each is a function you can point to, such as &lt;code&gt;after_review&lt;/code&gt; returning &lt;code&gt;END&lt;/code&gt; once the counter reaches 3."}</code></pre>
+        </div>
+      </section>
+
+      <section class="step" data-diagram="0" data-step="7">
+        <div class="tag">Check yourself</div>
+        <h2>Check yourself</h2>
+        <p>Ten questions, at least one per section. Answer each out loud before you open it.</p>
+        <details class="check"><summary>Your opening line is "This is a chatbot built with LangChain, LangGraph, Chroma and Bedrock." What is missing, and what should two opening sentences say?</summary><p>The user and the job are missing; it is a tool list. Two sentences should say who uses the application, what they ask it, and what it must never do, such as answering without a source.</p></details>
+        <details class="check"><summary>Which of the six beats is the one presenters drop, and why does it matter most?</summary><p>The live scenario where the application refuses, pauses or loops. A happy path shows the model can talk; the refusal, the pause before the side-effect tool or the capped loop shows your code is in charge.</p></details>
+        <details class="check"><summary>A model call stalls in the middle of your slot. Why not wait for the error, and what do you do instead?</summary><p>With boto3's defaults a call can wait 60 seconds per attempt over 3 attempts, about three minutes, which is half the slot. Say in one sentence that the call is slow, open the saved output of the same scenario, say that is what the audience is seeing, and carry on.</p></details>
+        <details class="check"><summary>A call fails with <code>ThrottlingException</code>. Is that your code, your account or AWS, and what would a production version do?</summary><p>It is HTTP 429: your requests went over your account's quotas. A production version retries with exponential backoff and jitter, waiting longer after each try with some randomness added.</p></details>
+        <details class="check"><summary>Name the four ways to judge a RAG answer. Which two can you read straight off a log of retrieved and cited ids?</summary><p>Correctness, relevance, groundedness and retrieval relevance. Groundedness (were the cited ids among those retrieved?) and retrieval relevance (were the right documents retrieved?) come from the id columns without judging the wording.</p></details>
+        <details class="check"><summary>Why must the line that writes the simulated refund come after <code>interrupt()</code> in its node, not before?</summary><p>On resume, LangGraph restarts the whole node from the beginning. A write placed before the interrupt runs once before the pause and again after "approve", so one approval writes two lines.</p></details>
+        <details class="check"><summary>In a two-minute STAR answer about Project 2, how long is the action, and what does the result end on?</summary><p>About 60%, roughly 72 seconds, naming your own choices with "I" and a reason for each. The result ends on a number, such as the improvement table's before and after or what one run cost.</p></details>
+        <details class="check"><summary>Why is the repository, and not the Project 0 BigQuery dataset, what you show an interviewer in February 2027?</summary><p>Sandbox tables expire after 60 days, so tables loaded in early November 2026 are gone by mid January 2027. The repository keeps the code, SQL files, README and saved outputs, and runs again from a fresh clone.</p></details>
+        <details class="check"><summary>Weeks 9 to 11 have no QC group and no interview bank entries. How do you practise them before an interview?</summary><p>From their notes pages: reread the page for the week, then answer its Check yourself questions out loud before opening each one. Pair it with a rerun of your own Project 2, which uses all three weeks.</p></details>
+        <details class="check"><summary>A fresh clone installs cleanly, but your option A chatbot answers "I do not know" to every question. What is the likely cause?</summary><p>The Chroma folder is git-ignored, so the clone's collection is empty until the ingest runs. The README needs the ingest step in its run order, and the clone test means following the README word for word.</p></details>
+      </section>
+
+      <section class="reading-sources" aria-label="Sources and deeper dive">
+        <h2>Sources &amp; deeper dive</h2>
+        <ul>
+          <li id="src-1"><a href="https://developers.google.com/tech-writing/one/audience" target="_blank" rel="noopener">Audience (Google Technical Writing One)</a> — defining an audience by role and distance from the knowledge.</li>
+          <li id="src-2"><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents (Anthropic)</a> — workflows against agents, the simplest solution first, and stopping conditions.</li>
+          <li id="src-3"><a href="https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/" target="_blank" rel="noopener">Communicating quality, uncertainty and change (Government Analysis Function)</a> — why limitations are stated up front.</li>
+          <li id="src-4"><a href="https://docs.langchain.com/oss/python/langgraph/persistence" target="_blank" rel="noopener">Persistence (LangGraph docs)</a> — <code>InMemorySaver</code> loses its checkpoints on restart; persistent checkpointers.</li>
+          <li id="src-5"><a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0060596" target="_blank" rel="noopener">Sharing your screen or desktop on Zoom (Zoom Support)</a> — one platform's choice between sharing the screen and sharing one window.</li>
+          <li id="src-6"><a href="https://docs.langchain.com/oss/python/langgraph/streaming" target="_blank" rel="noopener">Streaming (LangGraph docs)</a> — the <code>updates</code> and <code>values</code> stream modes.</li>
+          <li id="src-7"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html" target="_blank" rel="noopener">Amazon Bedrock: Nova Lite model card</a> — the course's chat model and its limits.</li>
+          <li id="src-8"><a href="https://docs.aws.amazon.com/boto3/latest/guide/retries.html" target="_blank" rel="noopener">Retries (Boto3 1.44.23 docs)</a> — standard retry mode and how attempts are counted (unchanged across boto3 1.44, the course pin 1.44.18 included).</li>
+          <li id="src-9"><a href="https://docs.aws.amazon.com/botocore/latest/reference/config.html" target="_blank" rel="noopener">Config Reference (botocore 1.44.23 docs)</a> — <code>connect_timeout</code> and <code>read_timeout</code> and their defaults (unchanged across the 1.44 line, the course pin 1.44.18 included).</li>
+          <li id="src-10"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html" target="_blank" rel="noopener">Troubleshooting Amazon Bedrock API Error Codes (AWS docs)</a> — 429, 503 and 403, and backoff with jitter.</li>
+          <li id="src-11"><a href="https://docs.langchain.com/langsmith/evaluate-rag-tutorial" target="_blank" rel="noopener">Evaluate a RAG application (LangSmith docs)</a> — correctness, relevance, groundedness and retrieval relevance.</li>
+          <li id="src-12"><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/" target="_blank" rel="noopener">LLM01:2025 Prompt Injection (OWASP Gen AI Security Project)</a> — indirect injection through files and why RAG does not remove it.</li>
+          <li id="src-13"><a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">Interrupts (LangGraph docs)</a> — pausing, resuming with <code>Command</code>, and the node that restarts.</li>
+          <li id="src-14"><a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" target="_blank" rel="noopener">LLM06:2025 Excessive Agency (OWASP Gen AI Security Project)</a> — root causes and mitigations, a person approving high-impact actions among them.</li>
+          <li id="src-15"><a href="https://careers.uw.edu/resources/star-method-of-interviewing/" target="_blank" rel="noopener">STAR Method of Interviewing (UW Career &amp; Internship Center)</a> — the time each part of a STAR answer gets.</li>
+          <li id="src-16"><a href="https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews/" target="_blank" rel="noopener">The STAR method for behavioral interviews (MIT CAPD)</a> — bullet-note stories, "I" statements, no scripts.</li>
+          <li id="src-17"><a href="https://www.aboutamazon.com/news/workplace/amazon-interview-guide" target="_blank" rel="noopener">Amazon interview guide (About Amazon)</a> — metrics that show the impact of what you did.</li>
+          <li id="src-18"><a href="https://rework.withgoogle.com/intl/en/guides/a-guide-to-structured-interviewing-for-better-hiring-practices" target="_blank" rel="noopener">A guide to structured interviewing (Google re:Work)</a> — behavioural and hypothetical questions, planned follow-ups, a shared rating scale.</li>
+          <li id="src-19"><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" target="_blank" rel="noopener">Security best practices in IAM (AWS docs)</a> — least privilege and temporary credentials.</li>
+          <li id="src-20"><a href="https://docs.python.org/3/tutorial/index.html" target="_blank" rel="noopener">The Python Tutorial (Python 3.15 docs)</a> — Python for programmers new to the language.</li>
+          <li id="src-21"><a href="https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging" target="_blank" rel="noopener">Basic Branching and Merging (Pro Git)</a> — a feature branch made and merged.</li>
+          <li id="src-22"><a href="https://www.tensorflow.org/guide/keras" target="_blank" rel="noopener">Keras: The high-level API for TensorFlow (TensorFlow guide)</a> — layers and models, Project 1's core.</li>
+          <li id="src-23"><a href="https://docs.trychroma.com/docs/run-chroma/clients" target="_blank" rel="noopener">Chroma Clients (Chroma docs)</a> — <code>PersistentClient</code> and its folder on disk.</li>
+          <li id="src-24"><a href="https://docs.langchain.com/oss/python/langchain/overview" target="_blank" rel="noopener">LangChain overview (LangChain docs)</a> — LangChain's agents run on LangGraph.</li>
+          <li id="src-25"><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph overview (LangGraph docs)</a> — what LangGraph is for.</li>
+          <li id="src-26"><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html" target="_blank" rel="noopener">What is Amazon SageMaker AI? (AWS docs)</a> — the managed ML service and its 2024 rename.</li>
+          <li id="src-27"><a href="https://docs.cloud.google.com/bigquery/docs/sandbox" target="_blank" rel="noopener">Try BigQuery using the sandbox (Google Cloud docs)</a> — the 60-day expiry of sandbox tables.</li>
+          <li id="src-28"><a href="https://research.google.com/colaboratory/faq.html" target="_blank" rel="noopener">Colab FAQ (Google Research)</a> — idle virtual machines and the 12-hour limit.</li>
+          <li id="src-29"><a href="https://scrumguides.org/scrum-guide.html" target="_blank" rel="noopener">The Scrum Guide</a> — the Sprint Review as a working session, and the Retrospective's purpose.</li>
+          <li id="src-30"><a href="https://git-scm.com/docs/git-clone" target="_blank" rel="noopener">git-clone (Git docs)</a> — what a clone creates and checks out.</li>
+          <li id="src-31"><a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener">venv (Python 3.15 docs)</a> — a virtual environment is disposable and never committed.</li>
+          <li id="src-32"><a href="https://pip.pypa.io/en/stable/user_guide/" target="_blank" rel="noopener">User Guide (pip docs)</a> — requirements files and <code>pip freeze</code> for repeatable installs.</li>
+          <li id="src-33"><a href="https://pypi.org/pypi/langchain/1.5.2/json" target="_blank" rel="noopener">langchain 1.5.2 on PyPI (JSON)</a> — the langgraph range the course pin allows.</li>
+          <li id="src-34"><a href="https://pypi.org/pypi/langgraph/json" target="_blank" rel="noopener">langgraph on PyPI (JSON)</a> — the newest langgraph release.</li>
+          <li id="src-35"><a href="https://pypi.org/pypi/langchain/1.6.0/json" target="_blank" rel="noopener">langchain 1.6.0 on PyPI (JSON)</a> — the newest langchain and the langgraph range it requires.</li>
+          <li id="src-36"><a href="https://git-scm.com/docs/gitignore" target="_blank" rel="noopener">gitignore (Git docs)</a> — ignored files, and why tracked files are not affected.</li>
+          <li id="src-37"><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" target="_blank" rel="noopener">About the repository README file (GitHub Docs)</a> — what a README typically covers.</li>
+          <li id="src-38"><a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams" target="_blank" rel="noopener">Creating diagrams (GitHub Docs)</a> — Mermaid blocks drawn in a README.</li>
+        </ul>
+      </section>
+
+    </article>
+
+    <aside class="side">
+      <div class="side-diagram">
+        <div class="stage-title">Live diagram</div>
+        <svg id="diagram"></svg>
+        <div class="stage-caption"></div>
+      </div>
+
+      <div class="side-cards">
+        <button class="activity-card accent" type="button" data-modal="quiz-modal">
+          <div class="ac-k">✓ Comprehension check</div>
+          <div class="ac-t">6 quick questions</div>
+          <div class="ac-meta">~5 min · after you have read the page</div>
+        </button>
+      </div>
+
+      <div class="side-nav">
+        <a class="snav-btn" href="../../index.html">◂ Back to Program</a>
+        <button class="snav-btn goals" type="button" data-modal="goals-modal">◎ Daily goals</button>
+        <a class="snav-btn snav-next"></a>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="foot">2494 · Gen-AI Python Developer Training · Week 11 Day 4</footer>
+
+<!-- quiz modal -->
+<div id="quiz-modal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <button class="modal-close" type="button" aria-label="Close">✕</button>
+    <section id="quiz"></section>
+    <div class="modal-next"></div>
+  </div>
+</div>
+
+<!-- daily goals modal -->
+<div id="goals-modal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <button class="modal-close" type="button" aria-label="Close">✕</button>
+    <h2>Day 4 — goals</h2>
+    <div class="ma-k">By the end of today you can</div>
+    <ul class="goals-list">
+      <li>Present an LLM application in the spec's six beats, opening with its user and what it must never do</li>
+      <li>Run the application live with the shell prepared, and fall back to the saved output when a call stalls</li>
+      <li>Answer a reviewer's questions about a RAG chatbot or an agent workflow, and tell the project as a STAR story</li>
+      <li>Place each of the eleven weeks in a project's code and pick the week to revisit first</li>
+      <li>Prove Project 2 runs from a fresh clone with pinned requirements and a README that rebuilds what Git ignores</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+window.NEXT = { label: "Back to program →", href: "../../index.html" };
+window.DIAGRAM = {
+  title: "Day 4 · from one presentation to eleven weeks you can explain",
+  width: 500, height: 560,
+  nodes: [
+    { id:"opening", step:0, x:24, y:14, w:200, h:48, label:"Opening\n  user · job · must never", detail:"Two sentences: who uses it, what they ask, what it must never do. Tool names wait for the diagram." },
+    { id:"beats", step:0, x:276, y:14, w:200, h:48, label:"Six beats\n  path · good run · refusal · table", detail:"The spec's order: the business and its user, one request's path, a good run, a refusal, pause or loop, the improvement table, what is not ready to ship." },
+    { id:"prep", step:1, x:24, y:88, w:200, h:48, label:"Prepared shell\n  venv · profile · one window", detail:"Activate the environment and export AWS_PROFILE before the call; big font, inputs ready to paste, one application window shared." },
+    { id:"stall", step:1, x:276, y:88, w:200, h:48, label:"Stall plan\n  saved output · 429 / 503 / 403", detail:"boto3 can wait 60 s per attempt over 3 attempts. Open the saved output and say so. 429 is your quota, 503 is AWS demand, 403 is permissions." },
+    { id:"rag", step:2, x:24, y:162, w:200, h:48, label:"RAG questions\n  right · relevant · grounded · found", detail:"Correctness, relevance, groundedness and retrieval relevance; the retrieved and cited id columns answer the last two." },
+    { id:"agent", step:2, x:276, y:162, w:200, h:48, label:"Agent questions\n  stop · person · path", detail:"A counter in code stops the loop, interrupt() waits for a person before the side effect, and streamed node names show the path." },
+    { id:"star", step:3, x:24, y:236, w:452, h:44, label:"STAR STORY\n  action about 60% · \"I\" · a number · three follow-ups deep", detail:"Situation 20%, task 10%, action 60%, result 10% ending on a number. Bullet notes, not a script." },
+    { id:"p0", step:4, x:24, y:306, w:140, h:48, label:"Project 0\n  weeks 1 to 5", detail:"Python job, pandas checks, pytest tests, SQL files and a BigQuery star schema." },
+    { id:"p1", step:4, x:180, y:306, w:140, h:48, label:"Project 1\n  weeks 6 to 8", detail:"A Keras notebook with a baseline, a held-out test set and an improvement row." },
+    { id:"p2", step:4, x:336, y:306, w:140, h:48, label:"Project 2\n  weeks 9 to 11", detail:"P2/: a chain or a graph on Bedrock, scenarios, an improvement table." },
+    { id:"study", step:5, x:24, y:380, w:452, h:44, label:"STUDY PLAN\n  QC 1 to 4 pages · 319 bank questions · notes pages for weeks 9 to 11", detail:"Pick the weakest week first and practise it aloud, follow-ups included." },
+    { id:"clone", step:6, x:24, y:446, w:452, h:44, label:"FRESH CLONE\n  pip freeze pins · README rebuilds what Git ignores · saved output", detail:"Clone into an empty folder, new environment, install the pins, export the profile, ingest, run one scenario." },
+    { id:"check", step:7, x:24, y:510, w:452, h:40, label:"CHECK YOURSELF\n  answer out loud, then open" }
+  ],
+  edges: [
+    { id:"e1", step:0, from:"opening", to:"beats", label:"then" },
+    { id:"e2", step:1, from:"beats", to:"prep", label:"beats 3 and 4 run live" },
+    { id:"e3", step:1, from:"prep", to:"stall", label:"if a call stalls" },
+    { id:"e4", step:2, from:"stall", to:"agent", label:"then the questions" },
+    { id:"e5", step:2, from:"rag", to:"agent", dir:"-" },
+    { id:"e6", step:3, from:"rag", to:"star", label:"answers feed the story" },
+    { id:"e7", step:4, from:"star", to:"p2", label:"the project told" },
+    { id:"e8", step:4, from:"p0", to:"p1", dir:"-" },
+    { id:"e9", step:4, from:"p1", to:"p2", dir:"-" },
+    { id:"e10", step:5, from:"p1", to:"study", label:"reread" },
+    { id:"e11", step:6, from:"study", to:"clone", dir:"-" },
+    { id:"e12", step:7, from:"clone", to:"check", dir:"-" }
+  ],
+  captions: [
+    "A presentation opens with the user and the job, then follows the spec's six beats in order. <span style='opacity:.7'>(tap nodes for detail)</span>",
+    "The live run survives a slow call: the shell is ready before the call, and the saved output is one tab away.",
+    "Reviewers ask four questions of a grounded answer and three of an agent, each testing one way it can go wrong.",
+    "In an interview the same project becomes a STAR story: most of the time on your own choices, ending on a number.",
+    "The eleven weeks map onto three projects: weeks 1 to 5, 6 to 8 and 9 to 11.",
+    "The QC pages, the interview bank and the later notes pages are where each week is studied again.",
+    "The showcase checklist ends in a fresh clone: pinned requirements and a README that rebuilds what Git ignores.",
+    "You can now present an LLM application and handle a stalled call. You can also tell the project in an interview and place every week of the course in your code."
+  ]
+};
+window.QUIZ = {
+  id: "w11-d4",
+  title: "Check your understanding",
+  questions: [
+    { type: "scq", stem: "In a LangGraph run streamed with stream_mode=\"updates\", what appears after each step of the graph?",
+      options: ["The whole state, every key", "The update to the state that step made, keyed by the node's name", "Only the final reply, once the graph ends", "The model's tokens one at a time"], answer: 1,
+      explain: "updates streams each step's changes keyed by node name, so a listener sees one node at a time. values is the mode that streams the whole state after each step." },
+    { type: "scq", stem: "A Bedrock call fails with HTTP 503 ServiceUnavailable in the middle of a presentation. What does it mean?",
+      options: ["Your requests went over your account's quotas", "High demand on AWS's side, not related to your account's quotas", "Your profile lacks a permission or its temporary credentials expired", "Your requirements.txt installed the wrong LangGraph"], answer: 1,
+      explain: "503 is AWS-side demand. 429 ThrottlingException is your quota, and 403 AccessDeniedException is permissions or expired credentials. For 429, 500 and 503, AWS advises retries with exponential backoff and jitter." },
+    { type: "tf", stem: "Adding chroma/ to .gitignore after the folder was committed stops Git from tracking it.", answer: false,
+      explain: "A .gitignore pattern does not affect files Git already tracks. A folder committed by mistake has to be untracked as well as listed." },
+    { type: "mcq", stem: "OWASP's LLM06:2025 Excessive Agency names three root causes. Which are they? Select all that apply.",
+      options: ["Excessive functionality", "Excessive permissions", "Excessive autonomy", "Excessive context length"], answer: [0, 1, 2],
+      explain: "Too many tools, too many permissions and too much freedom to act. Context length is not one of them." },
+    { type: "match", stem: "Match each part of a STAR answer to its share of the time and what it holds.",
+      pairs: [
+        { l: "Situation", r: "about 20%: the business and its problem" },
+        { l: "Task", r: "about 10%: what you set out to build" },
+        { l: "Action", r: "about 60%: the choices you made, with \"I\" and a reason" },
+        { l: "Result", r: "about 10%: a number, such as 7 of 8 scenarios" }
+      ],
+      explain: "The action is the most important part and gets most of the time; the result ends on a number from your own table." },
+    { type: "open", stem: "In two or three sentences: in your Project 2 application, what does the model decide, and what does your code decide?",
+      hint: "The model proposes; name the lines of Python that decide.",
+      model: "The model writes the answer or the draft, and in an agent chooses which tool to call. My code decides the route, the cap on retries, which cited ids count as valid, whether a question is refused, and whether the side-effect tool runs, which waits for a person's approval." }
+  ]
+};
+</script>
+
+<script src="../../assets/js/diagram.js?v=20261214"></script>
+<script src="../../assets/js/scrolly.js?v=20261214"></script>
+<script src="../../assets/js/modals.js?v=20261214"></script>
+<script src="../../assets/js/quiz.js?v=20261214"></script>
+<script src="../../assets/js/widgets.js?v=20261214"></script>
+<script src="../../assets/js/glossary.js?v=20261214"></script>
+</body>
+</html>

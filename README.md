@@ -17,9 +17,10 @@ Training runs **Tue 2026-10-13 → Thu 2026-12-24**, Monday to Friday, Eastern t
 | Tue 2026-12-08 | Interviews (no lesson, D-0110) |
 | Wed 2026-12-09 | Interviews (no lesson, D-0112) |
 | Thu 2026-12-10 | QC session (no lesson, D-0114) |
+| Wed 2026-12-23 | Project 2 work day (no lesson, D-0116) |
 | Fri 2026-12-25 | Christmas Day |
 
-So week 1 is Tue–Fri, week 9 is Fri Dec 11 only and week 11 (Dec 21–24) is Mon–Thu. In week 7, Thu 2026-11-26 and Fri 2026-11-27 (US Thanksgiving) have no call: the trainer is off and they are project days with a notes page each. The [notes site](https://2494-gen-ai-cn.github.io/training/) calendar shows the date on every day and highlights today.
+So week 1 is Tue–Fri, week 9 is Fri Dec 11 only and week 11 (Dec 21–24) is Mon, Tue and Thu, with Project 2 work on the Wednesday. In week 7, Thu 2026-11-26 and Fri 2026-11-27 (US Thanksgiving) have no call: the trainer is off and they are project days with a notes page each. The [notes site](https://2494-gen-ai-cn.github.io/training/) calendar shows the date on every day and highlights today.
 
 ## How each day works
 
@@ -79,7 +80,7 @@ Folders are named `week-01/day-2-orientation-agile-and-git`, so the path tells y
 | 6–7 | ML fundamentals, deep learning, TensorFlow |
 | 8 | Feature engineering, model evaluation, vector databases |
 | 9–10 | LangChain, LangGraph and agentic AI |
-| 11 | AWS SageMaker and MLOps |
+| 11 | Multi-agent systems, a SageMaker and MLOps overview, Project 2 showcase |
 
 Projects: Project 0 (weeks 1–5), Project 1 (weeks 6–8), Project 2 (weeks 9–11).
 

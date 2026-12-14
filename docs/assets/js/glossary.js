@@ -463,6 +463,21 @@
     { term: "super-step", def: "One round of a LangGraph run in which every node that is ready runs, and their updates are merged into the state before the next round starts.", aka: ["superstep"] },
     { term: "TypedDict", def: "A Python way to list a dictionary's keys and the type of each for readers and type checkers, while at run time it stays a plain dict.", aka: ["typed dict"] },
     { term: "ReAct", def: "A pattern in which a model alternates between reasoning about what to do next and acting, such as calling a tool, and reads each result before its next step.", aka: ["reason and act", "ReAct loop"] },
+        { term: "MLOps", def: "The practices that make training, releasing and watching machine learning models repeatable: versioned data and models, automated training, gated deployment and monitoring.", aka: ["machine learning operations", "ML operations"] },
+    { term: "execution role", def: "An IAM role that SageMaker itself assumes to read training data, pull containers and write model artifacts on your behalf, unlike a user's own access keys.", aka: ["SageMaker execution role", "IAM role", "service role"] },
+    { term: "training job", def: "A managed run in which SageMaker starts a machine, runs your training script inside a container, writes the model to S3 and stops the machine.", aka: ["training jobs", "SageMaker training job", "ModelTrainer", "Estimator"] },
+    { term: "SavedModel", def: "TensorFlow's language-neutral export of a model's graph and weights in a folder, which TensorFlow Serving loads to answer requests.", aka: ["TensorFlow SavedModel", "saved_model.pb", "model.export"] },
+    { term: "inference endpoint", def: "A named HTTPS address in front of a deployed model that returns predictions, built from a model, an endpoint configuration and the endpoint itself.", aka: ["endpoint", "real-time endpoint", "serverless endpoint", "SageMaker endpoint"] },
+    { term: "cold start", def: "The extra wait on the first request after an idle period while a serverless service starts compute and loads the model.", aka: ["cold starts", "warm-up latency"] },
+    { term: "Model Registry", def: "SageMaker's catalogue of model versions, grouped by problem, where each version carries an approval status that can gate deployment.", aka: ["model package group", "model version", "model package", "approval status"] },
+    { term: "blue/green deployment", def: "Releasing a new model on a second fleet and shifting traffic to it all at once, as a canary or in linear steps, rolling back if an alarm fires.", aka: ["canary deployment", "linear deployment", "automatic rollback", "deployment guardrails"] },
+    { term: "live run", def: "Running your application on real inputs in front of an audience, with a saved copy of an earlier run ready in case a call stalls.", aka: ["live scenario", "live run of a scenario"] },
+    { term: "saved output", def: "A file in the repository holding everything one complete scenario run printed, opened in place of a live run when a call is too slow.", aka: ["saved run", "fallback output"] },
+    { term: "fresh clone", def: "Cloning a repository into an empty folder and following only its README, with a new virtual environment, to prove the project runs for someone else.", aka: ["fresh-clone run", "clean clone"] },
+    { term: "test scenario", def: "One written input and the result you expect from it, recorded before the run and compared with what actually happened.", aka: ["test scenarios", "scenarios.md", "expected and actual results"] },
+    { term: "improvement table", def: "A before-and-after table of one change measured on the same test scenarios, with a sentence on whether it helped.", aka: ["before-and-after table"] },
+    { term: "excessive agency", def: "An application that can do damage because it has more tools, permissions or freedom to act than its job needs.", aka: ["LLM06"] },
+    { term: "exponential backoff", def: "Retrying a failed call after a wait that grows with each attempt, often with a little randomness added, so a busy service can recover.", aka: ["retry with backoff", "backoff and jitter"] },
     // GLOSSARY:END
   ];
 

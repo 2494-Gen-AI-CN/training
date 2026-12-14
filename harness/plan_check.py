@@ -31,7 +31,8 @@ Checks (stdlib only):
               notebook (a notebook week) there is no thread, block or walkthrough: the Threads heading carries one
               line saying so, the ladder, stop-point, conventions and never-pre-provide tables may be empty (headers
               kept), and every coverage row is facilitation | notes, or `notebook` on a notebook day (the exit map's
-              Where accepts `notebook` on a notebook day too). A none or notebook day never has a ladder row
+              Where accepts `notebook` on a notebook day too). A none or notebook day never has a ladder row. A week with no
+              thread in scope whose walkthroughs are all standalone needs no '### <thread-id>' block (D-0116)
   exitmap   - from curriculum exitCriteria.fromWeek (D-0063) the LAST section "## Exit criteria map" carries every
               criterion of the week's exit-criteria group exactly once (ID, Tier and Criterion as the source file
               has them), in one of three Day forms: a day id of this week (Where = a walkthrough of that day |
@@ -316,7 +317,8 @@ def check_plan(path: Path, metrics: dict | None = None, root: Path = ROOT) -> li
             if need not in body:
                 p.append(f"{name}: Per-day shape {did} lacks '{need}'")
     # threads
-    if not plan["threads"] and not concept_week:
+    # D-0116: a week whose only walkthroughs are standalone (week 11: no thread is in scope) needs no thread block
+    if not plan["threads"] and not concept_week and not plan["standalone"]:
         p.append(f"{name}: Threads section has no '### <thread-id>' block")
     expected: dict[str, tuple[str, str]] = {}  # walkthrough -> (thread, starts from)
     prev_last = previous_last_block(plan["week"], root)

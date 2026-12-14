@@ -1,0 +1,133 @@
+{
+  "day": "w11d2",
+  "page": "docs/weeks/week-11/day-2-sagemaker-and-mlops-overview.html",
+  "assessed": "2026-12-14",
+  "verdict": "partial",
+  "summary": "The day lends itself to three small standard-library Python tasks on rules the page states exactly (the SavedModel layout at the root of model.tar.gz, reading an endpoint's predictions list, and which registry version a rejection rolls back to) and one choice task on drift checks for a serverless endpoint; it does not lend itself to anything that launches a job, deploys an endpoint or calls AWS, since SageMaker, boto3 and the SDK cannot run in the page, and its vocabulary steps belong in the quiz.",
+  "steps": [
+    {
+      "step": 0,
+      "title": "Managed ML services and where SageMaker sits",
+      "suitable": false,
+      "reason": "The step is a map of services and names (what a managed service runs, SageMaker AI against Bedrock, Vertex AI, the SDK v3 packages), so nothing shows up as behaviour, and its one judgement, SageMaker or Bedrock, is the first Check yourself question. Pure vocabulary recall, which belongs in the quiz.",
+      "task": null
+    },
+    {
+      "step": 1,
+      "title": "Studio, the domain and the execution role",
+      "suitable": false,
+      "reason": "The judgement the page teaches here (the job runs as the execution role, and AmazonSageMakerFullAccess reaches only buckets named sagemaker or aws-glue) is exactly the second Check yourself question, so a bucket-name function or a choice on AccessDenied would repeat it. The rest is IAM and Studio vocabulary.",
+      "task": null
+    },
+    {
+      "step": 2,
+      "title": "The lifecycle, the project folder and the data",
+      "suitable": false,
+      "reason": "A function that reads SM_CHANNEL_TRAIN and SM_MODEL_DIR from a dict with defaults would run, but the page shows only the defaults printing and names no wrong way to read them, and where the script finds its data is the third Check yourself question. Left out under the session's cap of four tasks, behind steps 3 to 6.",
+      "task": null
+    },
+    {
+      "step": 3,
+      "title": "Training: the SavedModel artifact and a training job",
+      "suitable": true,
+      "reason": "Building the archive needs TensorFlow, but the layout TensorFlow Serving looks for is a rule over file paths a function can return: a numbered folder at the archive root holding saved_model.pb and variables/. The page and the brief name the wrong layouts (a .keras file, a SavedModel with no version folder), and Check yourself asks what the archive holds, not how to tell a servable one from a broken one.",
+      "task": "t1"
+    },
+    {
+      "step": 4,
+      "title": "Endpoints: real-time, serverless and testing predictions",
+      "suitable": true,
+      "reason": "The call needs a live endpoint, but its answer is plain data the page describes exactly: a predictions list with one list of ten scores per input, and the digit is the index of the largest score. A function over that dict leaves AWS out; serverless against real-time is the fifth Check yourself question, so the task keeps to reading the answer.",
+      "task": "t2"
+    },
+    {
+      "step": 5,
+      "title": "Experiments, the Model Registry and rollback",
+      "suitable": true,
+      "reason": "The registry needs boto3, but its rollback rule is exact and a function can return it: moving a version to Rejected deploys the latest version whose status is Approved. Check yourself asks what the status gates, not which version a rollback lands on.",
+      "task": "t3"
+    },
+    {
+      "step": 6,
+      "title": "Monitoring and Pipelines",
+      "suitable": true,
+      "reason": "Nothing here runs in the page, and the pipeline step types are the seventh Check yourself question. The monitoring half teaches a judgement the page names the wrong ways for: data capture is not on serverless, Model Monitor is closed to new customers, the old test set stays the same while live answers drift, and labels arrive late. A choice task asks how to watch the serverless digit endpoint for drift.",
+      "task": "t4"
+    },
+    {
+      "step": 7,
+      "title": "MLOps orientation and deploying an LLM agent",
+      "suitable": false,
+      "reason": "Where a LangGraph agent that calls Bedrock runs, and how it is monitored, is the last Check yourself question, and the MLOps practices list is vocabulary. Deploying the learner's own Project 2 app is deferred to W11D4 by the week plan.",
+      "task": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "kind": "python",
+      "title": "SavedModel and model.tar.gz",
+      "step": 3,
+      "idea": "The reader writes servable(names), which takes the list of paths inside a model.tar.gz and returns True when TensorFlow Serving can load it: some numbered folder at the root holds saved_model.pb and a file under variables/. servable([\"1/saved_model.pb\", \"1/variables/variables.index\"]) returns True; servable([\"model.keras\"]) returns False.",
+      "checks": [
+        "An archive holding only a .keras file returns False, the week 7 save that TensorFlow Serving cannot load.",
+        "An archive with saved_model.pb and variables/ at the root and no numbered folder returns False, the layout the serving container does not look for.",
+        "A numbered folder holding saved_model.pb but no variables/ file returns False, so a check that looks only for saved_model.pb fails."
+      ],
+      "approved": false,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t2",
+      "kind": "python",
+      "title": "Sending one prediction",
+      "step": 4,
+      "idea": "The reader writes predicted_digits(response), which takes an endpoint's answer already read into a dict, {\"predictions\": [[ten scores], ...]}, and returns a list with one digit per input: the index of the largest of its ten scores. An answer whose single list peaks at index 7 returns [7].",
+      "checks": [
+        "The result holds the index of the largest score, 7, never the score itself, such as 0.98.",
+        "An answer with three inputs returns three digits in order, so code that reads only the first list of predictions fails.",
+        "The result is a list even for one input, matching the instances list the request sent."
+      ],
+      "approved": false,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t3",
+      "kind": "python",
+      "title": "The Model Registry and rollback",
+      "step": 5,
+      "idea": "The reader writes rollback_version(versions), which takes a model package group's versions as a list of dicts such as {\"version\": 3, \"status\": \"Rejected\"} and returns the number of the latest version whose status is Approved, or None when no version is. With versions 1 Approved, 2 Approved, 3 Rejected, it returns 2.",
+      "checks": [
+        "A PendingManualApproval version is never chosen, even when it is the newest, since only an approved version ships.",
+        "A Rejected version is never chosen, so the version just rejected is not redeployed.",
+        "With the versions listed out of order, the highest approved number wins, so taking the last approved entry in the list fails.",
+        "A group with no approved version returns None instead of raising or returning a pending one."
+      ],
+      "approved": false,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    },
+    {
+      "id": "t4",
+      "kind": "choice",
+      "title": "The proactive monitoring pattern",
+      "step": 6,
+      "idea": "The digit model runs on a serverless endpoint, and the team wants to catch handwriting that drifts away from the training digits before users complain. The right answer: log the inputs in the calling application and compare them on a schedule with a baseline computed from the training dataset, alerting when a constraint breaks.",
+      "checks": [
+        "Turning on data capture for the endpoint catches the belief that serverless has every real-time feature; data capture is not available on serverless endpoints.",
+        "Setting up a SageMaker Model Monitor schedule catches treating Model Monitor as a current feature; it is no longer open to new customers.",
+        "Re-scoring the model each week on week 7's test set catches the belief that an old test set shows drift; its accuracy stays the same while live answers get worse.",
+        "Waiting for each prediction's true label and tracking accuracy catches ignoring that labels arrive late, so model quality is measured long after data quality."
+      ],
+      "approved": false,
+      "q": "",
+      "starter": "",
+      "tests": ""
+    }
+  ]
+}

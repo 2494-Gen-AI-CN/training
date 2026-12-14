@@ -32,6 +32,11 @@
       "scope": "qc"
     },
     {
+      "date": "2026-12-23",
+      "label": "Project 2 work day",
+      "scope": "project"
+    },
+    {
       "date": "2026-12-25",
       "label": "Christmas Day",
       "scope": "ca"
@@ -1227,7 +1232,7 @@
       "dir": "week-11",
       "phase": "llm",
       "project": "P2",
-      "theme": "AWS SageMaker & MLOps",
+      "theme": "Multi-agent systems, SageMaker overview & Project 2",
       "days": [
         {
           "day": 1,
@@ -1261,14 +1266,14 @@
         },
         {
           "day": 2,
-          "slug": "day-2-sagemaker-orientation-and-training",
+          "slug": "day-2-sagemaker-and-mlops-overview",
           "id": "w11d2",
           "kind": "lesson",
           "gate": "full",
-          "demoFormat": "walkthrough",
-          "status": "planned",
-          "title": "SageMaker orientation & model training",
-          "subtitle": "managed ML services · Studio setup & IAM · project structure · SageMaker lifecycle · SavedModel packaging · Estimators & Python SDK",
+          "demoFormat": "none",
+          "status": "authored",
+          "title": "SageMaker & MLOps overview",
+          "subtitle": "managed ML services · Studio & IAM roles · the lifecycle: data / train / deploy / monitor · training jobs · endpoints · Experiments & Model Registry · Pipelines & CI/CD",
           "subtopics": [
             "Vertex AI",
             "Introduction to AWS SageMaker and managed ML services",
@@ -1276,54 +1281,49 @@
             "Project structure and dataset preparation for ML",
             "Overview of the SageMaker lifecycle (data / train / deploy / monitor)",
             "Preparing TensorFlow models for deployment (SavedModel, .tar.gz)",
-            "Using SageMaker Estimators and the Python SDK for training jobs"
-          ],
-          "notes": "DAY SHAPE (D-0114): two curriculum days in one, the SageMaker orientation and the training half of 'Model training & deployment'. "
-        },
-        {
-          "day": 3,
-          "slug": "day-3-deployment-registry-and-monitoring",
-          "id": "w11d3",
-          "kind": "lesson",
-          "gate": "full",
-          "demoFormat": "walkthrough",
-          "status": "planned",
-          "title": "Deployment, model registry & monitoring",
-          "subtitle": "real-time & serverless endpoints · testing · SageMaker Experiments · Model Registry · endpoint rollback · proactive monitoring",
-          "subtopics": [
+            "Using SageMaker Estimators and the Python SDK for training jobs",
             "Creating real-time and serverless inference endpoints",
             "Testing predictions and optimizing performance",
             "Tracking experiments with SageMaker Experiments",
             "Managing model versions with the Model Registry",
             "Endpoint deployment and rollback strategies",
-            "Proactive monitoring pattern"
-          ],
-          "notes": "DAY SHAPE (D-0114): the deployment half of 'Model training & deployment' and all of 'Model registry & monitoring' in one day. "
-        },
-        {
-          "day": 4,
-          "slug": "day-4-sagemaker-pipelines-cicd-and-mlops-wrap-up",
-          "id": "w11d4",
-          "kind": "review",
-          "gate": "full",
-          "demoFormat": "walkthrough",
-          "status": "planned",
-          "title": "SageMaker Pipelines, CI/CD & MLOps wrap-up",
-          "subtitle": "pipeline steps: prep / train / evaluate / register / deploy · registry integration · MLOps orientation · Project 2 showcase · program review",
-          "subtopics": [
+            "Proactive monitoring pattern",
             "Introduction to SageMaker Pipelines for MLOps automation",
             "Creating pipeline steps: data prep / train / evaluate / register / deploy",
             "Integrating Model Registry with deployment workflows",
-            "MLOps orientation",
-            "Project 2 showcase & program review"
-          ]
+            "MLOps orientation"
+          ],
+          "notes": "DAY SHAPE (D-0116): the curriculum's four SageMaker days as ONE half-day overview. No learner hands-on: the learners run nothing, install nothing and need no SageMaker access or spend; nothing in Project 2 uses SageMaker (D-0115). AM: the setup check (Project 2 state only), then one facilitation block that walks the lifecycle in order (data, train, deploy, monitor) with a demo the TRAINER runs on the trainer's own AWS account on the shared screen: one training job through the SageMaker Python SDK on week 7's small Keras digit model, the model artifact (.tar.gz) in S3, a serverless endpoint and one prediction against it, the model registered in the Model Registry, a pipeline's graph shown in Studio, then every resource deleted on screen and the cost read out. Experiments, real-time endpoints against serverless, rollback, monitoring, Pipelines steps and CI/CD are explained and shown in the console, not built. Vertex AI is named once as Google Cloud's counterpart. PM: sprint / project work, Project 2. OVERVIEW DEPTH on the notes page too: what each service is for, how the pieces connect, what a team would choose and why, and how to talk about it in an interview; every code block is one a reader can read without an account, and the page never tells the reader to run something on SageMaker. The research brief verifies every class, argument and console name against the current SageMaker Python SDK and AWS documentation (the SDK's v3 reorganised its interfaces; state which version the page's code is written for), and states what the demo costs."
+        },
+        {
+          "day": 3,
+          "kind": "holiday"
+        },
+        {
+          "day": 4,
+          "slug": "day-4-project-2-showcase-and-program-review",
+          "id": "w11d4",
+          "kind": "lesson",
+          "gate": "full",
+          "demoFormat": "none",
+          "status": "authored",
+          "title": "Project 2 showcase & program review",
+          "subtitle": "presenting an LLM application · a live run that survives the call · telling the project in an interview · eleven weeks in review · Project 2 showcase",
+          "subtopics": [
+            "Presenting an LLM application",
+            "Running a live demo of an LLM application",
+            "Telling the project in an interview",
+            "Program review",
+            "Project 2 showcase"
+          ],
+          "notes": "DAY SHAPE (D-0116, after the showcase days W5D5 (D-0082) and W8D5 (D-0102)): the last day of the training; no new technical content and no demo. AM: the setup check (each learner's Project 2 runs from a fresh clone, the hand-in folder `projects/P2/` is pushed, the saved output of one scenario run is in the repository), one short facilitation on presenting an LLM application (the business and its user in two sentences, the path of one request, a scenario that goes well and one where the application refuses, pauses or loops, the improvement table, what is not ready to ship), then sprint / project work: finishing and rehearsal. PM: the presentations, 5 to 7 minutes each, solo, a live run and no slide deck, then the program review and the feedback form. The notes page is study material for after the day: presenting an LLM application to a mixed audience, what a reviewer asks about a RAG chatbot and about an agent workflow and why, telling the project in an interview, and a review of the eleven weeks as one map (what each week added and where it shows up in the two projects' code), written from the earlier weeks' pages and briefs with nothing new taught."
         },
         {
           "day": 5,
           "kind": "holiday"
         }
       ],
-      "notes": "WEEK SHAPE (D-0114): Thu 2026-12-10 was lost to the QC session, so every day from W9D4 on slid one slot. W11D1 (Mon 2026-12-21) is week 10's second agentic day, multi-agent patterns with crewAI and agent security (authored with week 10; week 10's notes carry its LangGraph 1.x currency rules), and the four SageMaker days are taught in three: W11D2 the orientation and model training, W11D3 deployment, the Model Registry and monitoring, W11D4 Pipelines, CI/CD, the Project 2 showcase and the program review. Fri 2026-12-25 is Christmas Day. "
+      "notes": "WEEK SHAPE (D-0114, D-0116): W11D1 (Mon 2026-12-21) is week 10's second agentic day, multi-agent patterns with crewAI and agent security (authored with week 10; week 10's notes carry its LangGraph 1.x currency rules). The curriculum's SageMaker days are ONE half-day overview on W11D2 (Tue 2026-12-22), a facilitation with a demo the trainer runs alone on the trainer's own account; the learners run nothing on SageMaker and the afternoon is Project 2 work. Wed 2026-12-23 is a Project 2 work day with no lesson and no notes page. W11D4 (Thu 2026-12-24), the last day of the training, is Project 2 work and rehearsal, the Project 2 showcase and the program review. Fri 2026-12-25 is Christmas Day. Why: W9D5 ran over into Mon 2026-12-14, the training has no extension, and nothing in Project 2 builds on SageMaker (D-0115). No exit-criteria group file exists for week 11."
     }
   ]
 }
