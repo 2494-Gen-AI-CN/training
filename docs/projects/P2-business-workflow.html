@@ -71,7 +71,7 @@
       <h1>Project 2: An AI-Assisted Business Workflow</h1>
       <div class="meta"><span><b>Project 2</b></span><span>Weeks 9–11</span><span class="pj-status published">Published</span></div>
       <div class="pj-intro">
-<p>In a team of three, pick a business that is not the course's help centre and build one system for it with LangChain and LangGraph on Amazon Bedrock: a workflow that takes a request from intake to an outcome a person can check. It answers from the business's own documents, sends each request down the right route, uses tools, reviews its own draft, and stops for a person before anything consequential. The work runs from Wednesday 16 December 2026 to the showcase on Thursday 24 December 2026.</p>
+<p>In a team of three or four, pick a business that is not the course's help centre and build one system for it with LangChain and LangGraph on Amazon Bedrock: a workflow that takes a request from intake to an outcome a person can check. It answers from the business's own documents, sends each request down the right route, uses tools, reviews its own draft, and stops for a person before anything consequential. The work runs from Wednesday 16 December 2026 to the showcase on Thursday 24 December 2026.</p>
 <p>This is more than a chatbot. A request comes in, the system works out what kind of request it is, and different requests visibly end in different places: answered with sources, completed, rejected, or handed to a person.</p>
       </div>
     </div>
@@ -170,11 +170,37 @@ Review the draft against the policy
     <section class="step" id="team">
       <h2>Team</h2>
 <ul>
-<li>Teams of three, assigned by your trainer. Where the numbers need it, one team has four.</li>
+<li>Teams of three or four, assigned by your trainer.</li>
 <li>One public repository per team in the course's GitHub organisation, named <code>p2-&lt;team name&gt;</code>. Every member has write access.</li>
 <li>Nobody commits to <code>main</code> directly. Work goes on a feature branch and arrives by pull request, and a teammate reads each pull request before it is merged.</li>
-<li>Every member has merged pull requests of their own, spread across the week. One way to split the work: one member owns the documents and retrieval, one the graph and its tools, one the page, the scenarios and the measurements. Swap reviews across those lines so that each of you can explain all three.</li>
+<li>Every member has merged pull requests of their own, spread across the week. One way to split the work: one member owns the documents and retrieval, one the graph and its tools, one the page, the scenarios and the measurements. In a team of four, the page goes to one member and the scenarios and the measurements to another. Swap reviews across those lines so that each of you can explain every part.</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Team</th>
+<th>Members</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Team 1</td>
+<td>Hodo Abdirizak, David Lu, Astha Patel, Michael Skinner</td>
+</tr>
+<tr>
+<td>Team 2</td>
+<td>Kiranjot Assi, Thanujann Dayaparan, Paul Ly, Gerardo Mora Govea</td>
+</tr>
+<tr>
+<td>Team 3</td>
+<td>Sukhman Brar, Tristain Nguyen, Shashwat Sharma</td>
+</tr>
+<tr>
+<td>Team 4</td>
+<td>Badr Al-Dhaibani, Achint Pal Singh, Pranav Patel</td>
+</tr>
+</tbody>
+</table>
     </section>
 
     <section class="step" id="data">
@@ -278,7 +304,7 @@ Review the draft against the policy
 <li>It is one system: the answer from the documents, the tools, the review and the approval are parts of one graph, not separate programs.</li>
 <li>It knows its limits: the unanswerable question is refused, the failed tool ends somewhere sensible, the consequential action waits for a person, the loop ends.</li>
 <li>Each of you can explain it: every node, prompt and check has a reason, and you can say what the model decides and what your code decides.</li>
-<li>The team worked as a team: the pull requests show three people building and reviewing.</li>
+<li>The team worked as a team: the pull requests show every member building and reviewing.</li>
 <li>The improvement is measured honestly, including when it did not help.</li>
 </ul>
     </section>

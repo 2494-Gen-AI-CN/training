@@ -8,7 +8,7 @@ checkpoints:
 - w11d4 Showcase
 ---
 
-In a team of three, pick a business that is not the course's help centre and build one system for it with LangChain and LangGraph on Amazon Bedrock: a workflow that takes a request from intake to an outcome a person can check. It answers from the business's own documents, sends each request down the right route, uses tools, reviews its own draft, and stops for a person before anything consequential. The work runs from Wednesday 16 December 2026 to the showcase on Thursday 24 December 2026.
+In a team of three or four, pick a business that is not the course's help centre and build one system for it with LangChain and LangGraph on Amazon Bedrock: a workflow that takes a request from intake to an outcome a person can check. It answers from the business's own documents, sends each request down the right route, uses tools, reviews its own draft, and stops for a person before anything consequential. The work runs from Wednesday 16 December 2026 to the showcase on Thursday 24 December 2026.
 
 This is more than a chatbot. A request comes in, the system works out what kind of request it is, and different requests visibly end in different places: answered with sources, completed, rejected, or handed to a person.
 
@@ -60,10 +60,17 @@ An idea of your own is welcome when it has documents worth searching, a decision
 
 ## Team
 
-- Teams of three, assigned by your trainer. Where the numbers need it, one team has four.
+- Teams of three or four, assigned by your trainer.
 - One public repository per team in the course's GitHub organisation, named `p2-<team name>`. Every member has write access.
 - Nobody commits to `main` directly. Work goes on a feature branch and arrives by pull request, and a teammate reads each pull request before it is merged.
-- Every member has merged pull requests of their own, spread across the week. One way to split the work: one member owns the documents and retrieval, one the graph and its tools, one the page, the scenarios and the measurements. Swap reviews across those lines so that each of you can explain all three.
+- Every member has merged pull requests of their own, spread across the week. One way to split the work: one member owns the documents and retrieval, one the graph and its tools, one the page, the scenarios and the measurements. In a team of four, the page goes to one member and the scenarios and the measurements to another. Swap reviews across those lines so that each of you can explain every part.
+
+| Team | Members |
+|---|---|
+| Team 1 | Hodo Abdirizak, David Lu, Astha Patel, Michael Skinner |
+| Team 2 | Kiranjot Assi, Thanujann Dayaparan, Paul Ly, Gerardo Mora Govea |
+| Team 3 | Sukhman Brar, Tristain Nguyen, Shashwat Sharma |
+| Team 4 | Badr Al-Dhaibani, Achint Pal Singh, Pranav Patel |
 
 ## Data
 
@@ -145,5 +152,5 @@ Before the showcase:
 - It is one system: the answer from the documents, the tools, the review and the approval are parts of one graph, not separate programs.
 - It knows its limits: the unanswerable question is refused, the failed tool ends somewhere sensible, the consequential action waits for a person, the loop ends.
 - Each of you can explain it: every node, prompt and check has a reason, and you can say what the model decides and what your code decides.
-- The team worked as a team: the pull requests show three people building and reviewing.
+- The team worked as a team: the pull requests show every member building and reviewing.
 - The improvement is measured honestly, including when it did not help.
