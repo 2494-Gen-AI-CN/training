@@ -3,56 +3,56 @@
   "page": "docs/weeks/week-11/day-4-project-2-showcase-and-program-review.html",
   "assessed": "2026-12-14",
   "verdict": "partial",
-  "summary": "The day lends itself to two small Python checks (flagging cited ids that were never retrieved, flagging requirements lines that are not pinned) and two choice tasks on presenting judgements (what the model decides against what the code decides, a STAR result against an activity); the live-run setup, the eleven-week map and the study plan are tools, recall or advice with no behaviour a check can see.",
+  "summary": "Presentation day for the team showcase and the program review (D-0117). One choice task is on the page: t1, what the model decides against what the code decides, approved by the trainer on 2026-12-14 for the page's old solo shape around the option B graph, and reworded to the support desk on the trainer's word on 2026-12-15 (same concept, same answer: the orders worker choosing its tool call), now on step 2, where the page names the desk's agent part. The trainer declined the other three proposals on 2026-12-14 (a grounded-citations check, a STAR result, a pinned requirements check); they are not on the page. The other steps teach presenting, live-run setup, interview telling and study advice, judgements about a team's own system that no check can see on a page.",
   "steps": [
     {
       "step": 0,
-      "title": "Presenting an LLM application to a mixed audience",
-      "suitable": true,
-      "reason": "No behaviour to check, but the step teaches a judgement the reader can get wrong: which part of an option B graph is the agent part and which parts the code fixes. The page names the code-fixed parts (the classify route, the cap on drafts, the citation check), so each is a wrong option; the opening and the dropped beat are already Check yourself questions, so the task avoids them.",
-      "task": "t1"
+      "title": "Presenting an LLM application as a team",
+      "suitable": false,
+      "reason": "Presentation and study day: the notes teach judgements about a team's own system, which no check can see on a page. No task is written for this step.",
+      "task": null
     },
     {
       "step": 1,
-      "title": "Running the application in front of an audience",
+      "title": "Running the application live so a slow model call does not stop it",
       "suitable": false,
-      "reason": "The step teaches a terminal setup, screen sharing, streaming and boto3 defaults, none of which runs in Pyodide; the worst-case wait and the 429 error are already Check yourself questions, and the error table alone is recall. Kept off to hold the day at four tasks.",
+      "reason": "Presentation and study day: the notes teach judgements about a team's own system, which no check can see on a page. No task is written for this step.",
       "task": null
     },
     {
       "step": 2,
-      "title": "What a reviewer asks about a RAG chatbot and an agent workflow, and why",
+      "title": "What a reviewer asks about one joined system, and why",
       "suitable": true,
-      "reason": "The groundedness check the page describes (a cited id that was never retrieved gets flagged) is plain list logic whose return value a check can read, and the wrong directions and edge cases give a different value. It is a sibling of the citation check in a learner's option A code, written on the page's invented policy ids, not the learner's own node.",
-      "task": "t2"
+      "reason": "No behaviour to check, but the step teaches a judgement the reader can get wrong when a reviewer asks what stops the desk doing too much: which part is the agent part. The page says the route, the review cap, the pause and the handoff are workflow and the orders worker choosing its tool calls is the agent part, and its table names the code-decided parts, so each is a wrong option.",
+      "task": "t1"
     },
     {
       "step": 3,
-      "title": "Telling the project in an interview",
-      "suitable": true,
-      "reason": "No behaviour to check, but telling a result from an activity is a judgement the page names with its own pair of lines (\"I raised the number of results\" against a before-and-after count), alongside the stack-first answer and the memorised script. The Check yourself question asks for the time split, not this.",
-      "task": "t3"
+      "title": "Telling a team project in an interview",
+      "suitable": false,
+      "reason": "Presentation and study day: the notes teach judgements about a team's own system, which no check can see on a page. No task is written for this step.",
+      "task": null
     },
     {
       "step": 4,
       "title": "The program review: eleven weeks as one map",
       "suitable": false,
-      "reason": "The step is a map of which week shows up in which project and when sandbox tables expire: recall, which belongs in the quiz and the Check yourself, not a task.",
+      "reason": "Presentation and study day: the notes teach judgements about a team's own system, which no check can see on a page. No task is written for this step.",
       "task": null
     },
     {
       "step": 5,
       "title": "The program review continued: what each QC asked and what to reread",
       "suitable": false,
-      "reason": "The step points to study pages and the interview bank and advises picking the weakest week; it is study advice with no behaviour to check and no named wrong ways beyond one line, so neither kind fits.",
+      "reason": "Presentation and study day: the notes teach judgements about a team's own system, which no check can see on a page. No task is written for this step.",
       "task": null
     },
     {
       "step": 6,
       "title": "The Project 2 showcase: the checklist and what to keep",
-      "suitable": true,
-      "reason": "Pinning shows up as behaviour once requirements.txt lines are plain strings: a function that returns the package names a line leaves unpinned can be checked, and the page's named mistake (langchain left unpinned, so a clone pulls 1.6.0 and a 1.3 langgraph) fails it. The fresh-clone commands, pip freeze and .gitignore are tools that do not run in the page.",
-      "task": "t4"
+      "suitable": false,
+      "reason": "Presentation and study day: the notes teach judgements about a team's own system, which no check can see on a page. No task is written for this step.",
+      "task": null
     }
   ],
   "tasks": [
@@ -60,75 +60,25 @@
       "id": "t1",
       "kind": "choice",
       "title": "What the model decides",
-      "step": 0,
-      "idea": "An option B graph classifies a refund request, a worker picks a tool to call, a drafter writes the reply and a reviewer loop runs at most three drafts; the presenter must name the one part the model directs. The right answer is the worker deciding which tool to call, the agent part; everything else is fixed in code.",
+      "step": 2,
+      "idea": "You present the support desk: classify labels a request and a path map sends it to help_centre, orders or refund, a critic loop allows at most MAX_REVISIONS (2) rewrites, and the audit line flags cited ids that were never retrieved; the presenter must name the agent part, where the model directs its own steps. The right answer is the orders worker choosing to call look_up_order and for which order; everything else listed is fixed in code.",
       "checks": [
-        "Picking the classify node's route catches the reader who thinks the route is the model's, where the page says it is fixed in code.",
-        "Picking the cap on drafts catches the reader who leaves the stop to the model, where the page points to after_review returning END once the counter reaches 3.",
-        "Picking the check that flags a cited id never retrieved catches the reader who trusts the model to police its own citations, where the page makes that check a function of your code."
+        "Picking the path map catches the reader who thinks the route is the model's, where the page says classify proposes and the routing function decides.",
+        "Picking the revision cap catches the reader who leaves the stop to the model, where the page points to the revision counter that after_review reads, ending at sent_to_person once it reaches MAX_REVISIONS.",
+        "Picking the flagged list catches the reader who trusts the model to police its own citations, where the page makes that flag a comparison of the cited ids with the retrieved ids in your code."
       ],
       "approved": true,
-      "q": "You present an option B graph: a classify node routes a refund request, a worker handles it, a drafter writes the reply and a reviewer loop runs at most three drafts. The model proposes and your code decides, so which part do you name as the one the model directs?",
+      "q": "You present the support desk: <code>classify</code> labels a request, a path map sends it to <code>help_centre</code>, <code>orders</code> or <code>refund</code>, a critic loop allows at most <code>MAX_REVISIONS</code> (2) rewrites, and the audit line flags cited ids never retrieved. The model proposes and your code decides, so which part do you name as the agent part, where the model directs its own steps?",
       "starter": "",
       "tests": "",
       "options": [
-        "The classify node's route, which sends the request to a worker",
-        "The cap on drafts, which ends the reviewer loop after three",
-        "The worker deciding which tool to call for the request",
-        "The check that flags a cited id that was never retrieved"
+        "The path map that sends a labelled request to <code>help_centre</code>, <code>orders</code> or <code>refund</code>",
+        "The cap that sends a draft to a person after <code>MAX_REVISIONS</code> rewrites",
+        "The orders worker choosing to call <code>look_up_order</code>, and for which order",
+        "The <code>flagged</code> list of cited ids that were never retrieved"
       ],
       "answer": 2,
-      "explain": "The worker that decides which tool to call is the agent part, where the model directs its own tool use. The classify route and the cap on drafts are fixed in code, as is the citation check: each is a function you can point to, such as <code>after_review</code> returning <code>END</code> once the counter reaches 3."
-    },
-    {
-      "id": "t2",
-      "kind": "python",
-      "title": "Grounded citations",
-      "step": 2,
-      "idea": "The reader writes ungrounded(retrieved, cited), two lists of document ids, returning the cited ids that are not among the retrieved ones, in the order they were cited. Example: ungrounded([\"policy-03\", \"policy-07\"], [\"policy-03\", \"policy-11\"]) returns [\"policy-11\"].",
-      "checks": [
-        "A cited id that was never retrieved is returned, as the page's policy-11 example is flagged.",
-        "A retrieved id that the answer does not cite is not returned, which fails the reader who compares in the wrong direction.",
-        "When every cited id was retrieved the result is an empty list, so a grounded answer is not flagged.",
-        "An answer that cites nothing (the \"I do not know\" case) returns an empty list."
-      ],
-      "approved": false,
-      "q": "",
-      "starter": "",
-      "tests": ""
-    },
-    {
-      "id": "t3",
-      "kind": "choice",
-      "title": "A result, not an activity",
-      "step": 3,
-      "idea": "A trainee's two-minute STAR answer about an option A chatbot needs its last sentence, the result. The right answer is the before-and-after count with a cost, such as raising the number of results from 3 to 5 taking correct answers from 5 of 8 to 7 of 8, one run under a cent.",
-      "checks": [
-        "\"I raised the number of results from 3 to 5\" catches the reader who ends on an activity, the line the page sets against a result.",
-        "A closing sentence listing LangChain, Chroma and Bedrock catches the stack-first slip, a minute on the tools and nothing measured.",
-        "A word-for-word closing line rehearsed before the interview catches the memorised script MIT warns breaks at the first follow-up."
-      ],
-      "approved": false,
-      "q": "",
-      "starter": "",
-      "tests": ""
-    },
-    {
-      "id": "t4",
-      "kind": "python",
-      "title": "Pinned requirements",
-      "step": 6,
-      "idea": "The reader writes unpinned(lines), a list of requirements.txt lines, returning the package names on lines that do not pin an exact version with ==, in file order. Example: unpinned([\"langchain\", \"langgraph==1.2.25\", \"chromadb>=1.0\"]) returns [\"langchain\", \"chromadb\"].",
-      "checks": [
-        "A bare package name such as langchain is returned, the page's named mistake that pulls langchain 1.6.0 into a fresh clone.",
-        "A line pinned with name==version is not returned.",
-        "A range such as >= is returned, since it lets a clone install a version the scenarios never ran on.",
-        "The result holds the package name alone, without the version text."
-      ],
-      "approved": false,
-      "q": "",
-      "starter": "",
-      "tests": ""
+      "explain": "The orders worker is an agent: the model chooses to call <code>look_up_order</code> and with which order id, so it directs its own steps. The path map, the revision cap that <code>after_review</code> reads and the <code>flagged</code> list are lines of Python you can point to; <code>classify</code> only proposes a label."
     }
   ]
 }
