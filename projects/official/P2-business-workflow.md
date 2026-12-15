@@ -106,12 +106,12 @@ Six or more, and among them:
 
 Change one thing and run the same scenarios again: the chunk size, the number of results, the wording of a role's prompt, a field description in a schema, the reviewer's checklist, the retry limit, a guard in a routing function. Show before and after in one table, with a sentence on why it did or did not help.
 
-## A pace that works
+## A suggested order
 
-- By Friday 18 December: the business chosen, the documents written, the ingest script and the grounded answer running on your own data (R-01 to R-03).
-- By Monday 21 December: the graph with its routes, tools and pause on your own business, run from a script (R-04 to R-10).
-- Tuesday 22 and Wednesday 23 December: the page, the failure path, the log, the scenarios and the improvement (R-11 to R-16).
-- Thursday 24 December, morning: a full rehearsal from a fresh clone on the laptop that will present.
+1. The business chosen, the documents written, the ingest script and the grounded answer running on your own data (R-01 to R-03).
+2. The graph with its routes, tools and pause on your own business, run from a script (R-04 to R-10).
+3. The page, the failure path, the log, the scenarios and the improvement (R-11 to R-16).
+4. A full rehearsal from a fresh clone on the laptop that will present, before the showcase.
 
 ## Rules
 
