@@ -1201,7 +1201,8 @@
             "Streamlit",
             "Adding to LangChain open-source project"
           ],
-          "notes": "DAY SHAPE (D-0110, D-0112, D-0114): the last day of the RAG chatbot thread, two blocks: conversation memory as LangGraph short-term memory, a StateGraph around the fixed pipeline with a checkpointer and a thread id (D-0113) (AM), then the Streamlit chat page on top (PM). 'Adding to LangChain open-source project' is notes-only. The curriculum's 'LangChain review' is dropped: its slot went to the interview days."
+          "notes": "DAY SHAPE (D-0110, D-0112, D-0114): the last day of the RAG chatbot thread, two blocks: conversation memory as LangGraph short-term memory, a StateGraph around the fixed pipeline with a checkpointer and a thread id (D-0113) (AM), then the Streamlit chat page on top (PM). 'Adding to LangChain open-source project' is notes-only. The curriculum's 'LangChain review' is dropped: its slot went to the interview days.",
+          "taught": "2026-12-17"
         },
         {
           "day": 5,
