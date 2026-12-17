@@ -1159,7 +1159,8 @@
             "LLMChain",
             "SimpleSequentialChain"
           ],
-          "notes": "DAY SHAPE (D-0110, D-0112, D-0114): week 9's thread continues, the day RAG works: a retriever over W10D1's collection, then the retrieval chain that answers from it. Authored and released with week 9 (its two walkthroughs are week 10's blocks 02 and 03, unchanged). "
+          "notes": "DAY SHAPE (D-0110, D-0112, D-0114): week 9's thread continues, the day RAG works: a retriever over W10D1's collection, then the retrieval chain that answers from it. Authored and released with week 9 (its two walkthroughs are week 10's blocks 02 and 03, unchanged). ",
+          "taught": "2026-12-15"
         },
         {
           "day": 3,
@@ -1178,7 +1179,8 @@
             "MathChain",
             "Structured output design and audit-trail logging for reliability"
           ],
-          "notes": "DAY SHAPE (D-0110, D-0112, D-0114): the thread continues: answers that cite their sources, structured output and a log of what was retrieved."
+          "notes": "DAY SHAPE (D-0110, D-0112, D-0114): the thread continues: answers that cite their sources, structured output and a log of what was retrieved.",
+          "taught": "2026-12-16"
         },
         {
           "day": 4,
