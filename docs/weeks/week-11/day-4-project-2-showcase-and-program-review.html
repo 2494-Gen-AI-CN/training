@@ -72,7 +72,7 @@
             alone.</td></tr>
           </tbody>
         </table>
-        <h3>The spec's flow, and three speakers in fifteen minutes</h3>
+        <h3>The spec's flow, and sharing fifteen minutes</h3>
         <p>The Project 2 spec fixes the order of the presentation. Each beat answers a question a listener would
         otherwise interrupt to ask:</p>
         <ol>
@@ -89,7 +89,7 @@
         <p>Nine beats in 15 minutes leaves under two minutes a beat, which is why the opening is two sentences long.
         Beats 5 and 6 matter most; run them instead of describing them. A run that goes
         well shows the model can talk. A branch, a handoff or a pause shows your code is in charge.</p>
-        <p>Three speakers get about 15 ÷ 3 = 5 minutes each. One split along the spec's suggested division of the work
+        <p>Three speakers get about 15 ÷ 3 = 5 minutes each; four get 15 ÷ 4, a little under four. One three-way split along the spec's suggested division of the work
         (illustrative):</p>
         <table>
           <thead><tr><th>Speaker owns</th><th>Beats</th></tr></thead>
@@ -100,6 +100,8 @@
             is not ready</td></tr>
           </tbody>
         </table>
+        <p>In a team of four, the page goes to one member and the scenarios and the measurements to another. The member
+        who owns the page can take beat 6, the approval.</p>
         <p>A handover is one sentence naming what you built and what comes next: "I built the retrieval; my teammate
         will show the route it feeds."</p>
         <h3>A worked example: the support desk told in that order</h3>
@@ -147,7 +149,7 @@ as expected: failure: an order that does not exist
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>Open with the user, the job and what it must never do, in two sentences.</li>
           <li>Follow the spec's nine beats, and run the branch, the failure and the pause.</li>
-          <li>Three speakers take about five minutes each and hand over in one sentence.</li>
+          <li>Three speakers take about five minutes each, four a little under four, and hand over in one sentence.</li>
           <li>Name each limit with what it would change for a real user.</li>
         </ul></div>
         <div class="callout interview">
@@ -352,7 +354,7 @@ print(Config().connect_timeout, Config().read_timeout)</code></pre>
         <h2>Telling a team project in an interview</h2>
         <p>"Tell me about a team project where you built something with an LLM" is a behavioural question: it asks
         about something you did. <a href="../week-08/day-5-project-1-showcase.html">Week 8's showcase page</a> taught
-        the STAR shape that answers it. This step fits that shape to a project three people built.</p>
+        the STAR shape that answers it. This step fits that shape to a project a team built.</p>
         <h3>One team story in STAR shape</h3>
         <p>STAR splits an answer into Situation, Task, Action and Result. The University of Washington's career centre
         gives the situation about 20% of the time, the task 10%, the action 60% and the result 10%. It calls the
@@ -690,7 +692,7 @@ export AWS_PROFILE=rag-course</code></pre>
         <h2>Check yourself</h2>
         <p>Ten questions, at least one per section. Answer each out loud before you open it.</p>
         <details class="check"><summary>Your team's opening line is "This is a system built with LangChain, LangGraph, Chroma and Bedrock." What is missing, and what should two opening sentences say?</summary><p>The user and the job are missing; it is a list of tools. Two sentences say who uses the system, what they ask of it, and what it must never do on its own, such as placing a large order without a manager.</p></details>
-        <details class="check"><summary>How do three speakers share a 15-minute slot, and what does a handover sound like?</summary><p>About five minutes each, split along who built what: documents and retrieval, then the graph and its tools, then the page, the scenarios and the measurements. A handover is one sentence naming what you built and what comes next, such as "I built the retrieval; my teammate will show the route it feeds."</p></details>
+        <details class="check"><summary>How does a team of three or four share a 15-minute slot, and what does a handover sound like?</summary><p>About five minutes each for three, a little under four for four, split along who built what: documents and retrieval, then the graph and its tools, then the page, the scenarios and the measurements, which a team of four divides between two people. A handover is one sentence naming what you built and what comes next, such as "I built the retrieval; my teammate will show the route it feeds."</p></details>
         <details class="check"><summary>A model call stalls in the middle of your part. Why not wait for the error, and what do you do instead?</summary><p>With boto3's defaults a reply that never comes waits 60 seconds per attempt over 3 attempts, about 180 seconds, most of a five-minute part. Say in one sentence that the call is slow, open the saved output of the same scenario, say that is what the audience is seeing, and go on.</p></details>
         <details class="check"><summary>A call fails with <code>ThrottlingException</code>. Is that your code, your account or AWS, and what would a production version do?</summary><p>It is HTTP 429: your requests went over your account's quotas. A production version retries with exponential backoff and jitter, waiting longer after each try with some randomness added.</p></details>
         <details class="check"><summary>Name the four ways to judge a RAG answer. Which two can you read off a log line that holds the retrieved and cited ids?</summary><p>Correctness, relevance, groundedness and retrieval relevance. Groundedness (were the cited ids among those retrieved?) and retrieval relevance (were the right documents found?) come from the two id lists, and a cited id missing from the retrieved list lands in <code>flagged</code>.</p></details>
@@ -808,7 +810,7 @@ window.DIAGRAM = {
   width: 500, height: 560,
   nodes: [
     { id:"opening", step:0, x:24, y:14, w:200, h:48, label:"Opening\n  user · job · must never", detail:"Two sentences: who uses it, what they ask, what it must never do. Tool names wait for the diagram." },
-    { id:"beats", step:0, x:276, y:14, w:200, h:48, label:"Nine beats, three speakers\n  about 5 minutes each", detail:"The spec's order: business, one request traced, documents, a good run, a branch or failure, the approval, the improvement table, who built what, not ready to ship." },
+    { id:"beats", step:0, x:276, y:14, w:200, h:48, label:"Nine beats, 15 minutes\n  every member speaks", detail:"The spec's order: business, one request traced, documents, a good run, a branch or failure, the approval, the improvement table, who built what, not ready to ship." },
     { id:"prep", step:1, x:24, y:88, w:200, h:48, label:"Prepared laptop\n  venv · profile · one window", detail:"The fresh-clone laptop, the environment active, AWS_PROFILE exported, the page loaded once, a big font, inputs ready to paste." },
     { id:"stall", step:1, x:276, y:88, w:200, h:48, label:"Stall plan\n  saved output · 429 / 503 / 403", detail:"boto3 can wait 60 s per attempt over 3 attempts. Open the saved output and say so. 429 is your quota, 503 is AWS demand, 403 is permissions." },
     { id:"rag", step:2, x:24, y:162, w:200, h:48, label:"Grounded answer\n  right · relevant · grounded · found", detail:"Correctness, relevance, groundedness and retrieval relevance; the retrieved, cited and flagged ids in the log answer the last two." },
@@ -836,7 +838,7 @@ window.DIAGRAM = {
     { id:"e12", step:7, from:"clone", to:"check", dir:"-" }
   ],
   captions: [
-    "A team presentation opens with the user and the job, then follows the spec's nine beats across three speakers. <span style='opacity:.7'>(tap nodes for detail)</span>",
+    "A team presentation opens with the user and the job, then follows the spec's nine beats, with every member speaking. <span style='opacity:.7'>(tap nodes for detail)</span>",
     "The run survives a slow call: the laptop is ready before the presentation, and the saved output is one tab away.",
     "Reviewers ask four questions of a grounded answer and more of the graph, each testing one way it can go wrong.",
     "In an interview the team project becomes a STAR story: the team in one sentence, then your own part.",

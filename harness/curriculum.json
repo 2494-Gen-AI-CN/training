@@ -1245,7 +1245,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "walkthrough",
-          "status": "authored",
+          "status": "live",
           "title": "Multi-agent patterns, crewAI & agent security",
           "subtitle": "planner–executor–critic · shared state · pipeline, supervisor, hierarchical, network, fan-out · crewAI · agent identity & session security",
           "subtopics": [
@@ -1275,7 +1275,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "none",
-          "status": "authored",
+          "status": "live",
           "title": "SageMaker & MLOps overview",
           "subtitle": "managed ML services · Studio & IAM roles · the lifecycle: data / train / deploy / monitor · training jobs · endpoints · Experiments & Model Registry · Pipelines & CI/CD",
           "subtopics": [
@@ -1310,7 +1310,7 @@
           "kind": "lesson",
           "gate": "full",
           "demoFormat": "none",
-          "status": "authored",
+          "status": "live",
           "title": "Project 2 showcase & program review",
           "subtitle": "presenting an LLM application · a live run that survives the call · telling the project in an interview · eleven weeks in review · Project 2 showcase",
           "subtopics": [

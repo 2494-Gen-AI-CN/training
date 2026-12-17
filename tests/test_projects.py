@@ -374,7 +374,13 @@ class ParserTests(_TempRoot):
                                                       status="closed", title="Done sprint"))
         self.put("official/P1-fixture.md", official())
         self.put("official/P2-hidden.md", official(project="P2", status="draft", checkpoints=("w11d4 Showcase",)))
-        marks = bp.calendar_marks(bp.load_specs(self.root, self.cur), self.cur)
+        # a draft may not keep a checkpoint on a live day, so the copy of the curriculum has w11d4 still authored
+        cur = copy.deepcopy(self.cur)
+        for w in cur["weeks"]:
+            for d in w["days"]:
+                if d.get("id") == "w11d4" and d.get("status") == "live":
+                    d["status"] = "authored"
+        marks = bp.calendar_marks(bp.load_specs(self.root, cur), cur)
         self.assertEqual({"2026-10-26": [{"slug": "fixture", "title": "Fixture sprint"}],
                           "2026-10-30": [{"slug": "done", "title": "Done sprint"}]}, marks["due"])
         cp_day = build_index.slot_date(self.cur, 8, 5).isoformat()
