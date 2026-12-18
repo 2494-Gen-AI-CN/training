@@ -89,7 +89,7 @@
         <p>Nine beats in 15 minutes leaves under two minutes a beat, which is why the opening is two sentences long.
         Beats 5 and 6 matter most; run them instead of describing them. A run that goes
         well shows the model can talk. A branch, a handoff or a pause shows your code is in charge.</p>
-        <p>Three speakers get about 15 ÷ 3 = 5 minutes each; four get 15 ÷ 4, a little under four. One three-way split along the spec's suggested division of the work
+        <p>Two speakers get about 15 ÷ 2 = 7.5 minutes each; three get 15 ÷ 3 = 5. One three-way split along the spec's suggested division of the work
         (illustrative):</p>
         <table>
           <thead><tr><th>Speaker owns</th><th>Beats</th></tr></thead>
@@ -100,8 +100,9 @@
             is not ready</td></tr>
           </tbody>
         </table>
-        <p>In a team of four, the page goes to one member and the scenarios and the measurements to another. The member
-        who owns the page can take beat 6, the approval.</p>
+        <p>In a team of two, one member owns the documents and retrieval with the scenarios and the measurements, and
+        the other the graph and its tools with the page. The first can take beats 1 to 3 and 7, the second beats 4 to 6,
+        and each says their own part of beats 8 and 9.</p>
         <p>A handover is one sentence naming what you built and what comes next: "I built the retrieval; my teammate
         will show the route it feeds."</p>
         <h3>A worked example: the support desk told in that order</h3>
@@ -149,7 +150,7 @@ as expected: failure: an order that does not exist
         <div class="recap"><div class="k">Takeaways</div><ul>
           <li>Open with the user, the job and what it must never do, in two sentences.</li>
           <li>Follow the spec's nine beats, and run the branch, the failure and the pause.</li>
-          <li>Three speakers take about five minutes each, four a little under four, and hand over in one sentence.</li>
+          <li>Two speakers take about seven and a half minutes each, three about five, and hand over in one sentence.</li>
           <li>Name each limit with what it would change for a real user.</li>
         </ul></div>
         <div class="callout interview">
@@ -692,7 +693,7 @@ export AWS_PROFILE=rag-course</code></pre>
         <h2>Check yourself</h2>
         <p>Ten questions, at least one per section. Answer each out loud before you open it.</p>
         <details class="check"><summary>Your team's opening line is "This is a system built with LangChain, LangGraph, Chroma and Bedrock." What is missing, and what should two opening sentences say?</summary><p>The user and the job are missing; it is a list of tools. Two sentences say who uses the system, what they ask of it, and what it must never do on its own, such as placing a large order without a manager.</p></details>
-        <details class="check"><summary>How does a team of three or four share a 15-minute slot, and what does a handover sound like?</summary><p>About five minutes each for three, a little under four for four, split along who built what: documents and retrieval, then the graph and its tools, then the page, the scenarios and the measurements, which a team of four divides between two people. A handover is one sentence naming what you built and what comes next, such as "I built the retrieval; my teammate will show the route it feeds."</p></details>
+        <details class="check"><summary>How does a team of two or three share a 15-minute slot, and what does a handover sound like?</summary><p>About seven and a half minutes each for two, five each for three, split along who built what: documents and retrieval, then the graph and its tools, then the page, the scenarios and the measurements. In a team of two, one member takes the documents and retrieval with the scenarios and the measurements, and the other the graph and its tools with the page. A handover is one sentence naming what you built and what comes next, such as "I built the retrieval; my teammate will show the route it feeds."</p></details>
         <details class="check"><summary>A model call stalls in the middle of your part. Why not wait for the error, and what do you do instead?</summary><p>With boto3's defaults a reply that never comes waits 60 seconds per attempt over 3 attempts, about 180 seconds, most of a five-minute part. Say in one sentence that the call is slow, open the saved output of the same scenario, say that is what the audience is seeing, and go on.</p></details>
         <details class="check"><summary>A call fails with <code>ThrottlingException</code>. Is that your code, your account or AWS, and what would a production version do?</summary><p>It is HTTP 429: your requests went over your account's quotas. A production version retries with exponential backoff and jitter, waiting longer after each try with some randomness added.</p></details>
         <details class="check"><summary>Name the four ways to judge a RAG answer. Which two can you read off a log line that holds the retrieved and cited ids?</summary><p>Correctness, relevance, groundedness and retrieval relevance. Groundedness (were the cited ids among those retrieved?) and retrieval relevance (were the right documents found?) come from the two id lists, and a cited id missing from the retrieved list lands in <code>flagged</code>.</p></details>
